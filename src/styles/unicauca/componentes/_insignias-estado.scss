@@ -29,3 +29,16 @@ $estados-contrato: (
 
   &--anulado { text-decoration: line-through; }
 }
+
+// Estado de un registro maestro (dependencia, rubro, tercero…): activo o inactivo.
+//   <span class="vri-estado vri-estado--activo">Activa</span>
+$estados-registro: (
+  activo:   ($exito-fondo, $exito-texto),
+  inactivo: (map-get($tonos-neutro, 90), map-get($tonos-neutro, 30)),
+);
+
+.vri-estado {
+  @each $nombre, $colores in $estados-registro {
+    &--#{$nombre} { background: nth($colores, 1); color: nth($colores, 2); }
+  }
+}

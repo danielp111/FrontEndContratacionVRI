@@ -1,0 +1,63 @@
+<div class="paginador">
+  <p class="paginador__resumen texto-body-3 mb-0" aria-live="polite">
+    @if (totalElementos() === 0) {
+      No hay {{ etiqueta() }} para mostrar
+    } @else {
+      Mostrando {{ desde() }} a {{ hasta() }} de {{ totalElementos() }} {{ etiqueta() }}
+    }
+  </p>
+
+  <div class="paginador__tamanio">
+    <label class="form-label mb-0" [for]="idTamanio">Filas por página</label>
+    <select
+      class="form-select form-select-sm"
+      [id]="idTamanio"
+      [value]="tamanio()"
+      (change)="cambiarTamanio($any($event.target).value)"
+    >
+      @for (opcion of tamanios(); track opcion) {
+        <option [value]="opcion" [selected]="opcion === tamanio()">{{ opcion }}</option>
+      }
+    </select>
+  </div>
+
+  @if (totalPaginas() > 1) {
+    <nav aria-label="Paginación">
+      <ul class="pagination mb-0">
+        <li class="page-item" [class.disabled]="pagina() === 0">
+          <button type="button" class="page-link" [disabled]="pagina() === 0" (click)="ir(pagina() - 1)">
+            <span class="material-symbols-outlined" aria-hidden="true">chevron_left</span>
+            <span class="visually-hidden">Página anterior</span>
+          </button>
+        </li>
+        @for (elemento of elementos(); track $index) {
+          @if (elemento === null) {
+            <li class="page-item disabled" aria-hidden="true"><span class="page-link">…</span></li>
+          } @else {
+            <li class="page-item" [class.active]="elemento === pagina()">
+              <button
+                type="button"
+                class="page-link"
+                [attr.aria-current]="elemento === pagina() ? 'page' : null"
+                (click)="ir(elemento)"
+              >
+                <span class="visually-hidden">Página </span>{{ elemento + 1 }}
+              </button>
+            </li>
+          }
+        }
+        <li class="page-item" [class.disabled]="pagina() >= totalPaginas() - 1">
+          <button
+            type="button"
+            class="page-link"
+            [disabled]="pagina() >= totalPaginas() - 1"
+            (click)="ir(pagina() + 1)"
+          >
+            <span class="material-symbols-outlined" aria-hidden="true">chevron_right</span>
+            <span class="visually-hidden">Página siguiente</span>
+          </button>
+        </li>
+      </ul>
+    </nav>
+  }
+</div>

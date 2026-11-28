@@ -15,15 +15,36 @@
 <ul class="vri-sidebar__menu">
   @for (opcion of opciones; track opcion.ruta) {
     <li>
-      <a
-        class="vri-sidebar__item"
-        [routerLink]="opcion.ruta"
-        routerLinkActive="activo"
-        ariaCurrentWhenActive="page"
-      >
-        <span class="material-symbols-outlined" aria-hidden="true">{{ opcion.icono }}</span>
-        {{ opcion.etiqueta }}
-      </a>
+      @if (opcion.hijos) {
+        <button
+          type="button"
+          class="vri-sidebar__item"
+          [class.activo]="grupoActivo(opcion) && !estaAbierto(opcion)"
+          [attr.aria-expanded]="estaAbierto(opcion)"
+          [attr.aria-controls]="idSubmenu(opcion)"
+          (click)="alternar(opcion)"
+        >
+          <span class="material-symbols-outlined" aria-hidden="true">{{ opcion.icono }}</span>
+          {{ opcion.etiqueta }}
+          <span class="material-symbols-outlined flecha" aria-hidden="true">
+            {{ estaAbierto(opcion) ? 'expand_less' : 'expand_more' }}
+          </span>
+        </button>
+        <ul class="vri-sidebar__submenu" [id]="idSubmenu(opcion)" [hidden]="!estaAbierto(opcion)">
+          @for (hijo of opcion.hijos; track hijo.ruta) {
+            <li>
+              <a class="vri-sidebar__item" [routerLink]="hijo.ruta" routerLinkActive="activo" ariaCurrentWhenActive="page">
+                {{ hijo.etiqueta }}
+              </a>
+            </li>
+          }
+        </ul>
+      } @else {
+        <a class="vri-sidebar__item" [routerLink]="opcion.ruta" routerLinkActive="activo" ariaCurrentWhenActive="page">
+          <span class="material-symbols-outlined" aria-hidden="true">{{ opcion.icono }}</span>
+          {{ opcion.etiqueta }}
+        </a>
+      }
     </li>
   }
 </ul>

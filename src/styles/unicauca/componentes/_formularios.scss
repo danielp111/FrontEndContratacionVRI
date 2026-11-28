@@ -8,6 +8,13 @@
   margin-left: 2px;
 }
 
+// Casillas, radios e interruptores: la mano indica que se pueden pulsar, también su etiqueta.
+// Deshabilitados no la llevan (Bootstrap ya les quita los eventos del puntero).
+.form-check-input:not(:disabled),
+.form-check-input:not(:disabled) ~ .form-check-label {
+  cursor: pointer;
+}
+
 .invalid-feedback::before {
   font-family: "Material Symbols Outlined";
   content: "error";
