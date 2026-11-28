@@ -26,6 +26,10 @@ export class TooltipDirective {
         title: this.appTooltip(),
         placement: this.posicionTooltip(),
         trigger: 'hover focus',
+        // Sin animación: si el elemento se destruye mientras el tooltip aparece (p. ej. al hacer
+        // clic en "Editar" y navegar), Bootstrap no deja una transición pendiente sobre un tooltip
+        // ya liberado, que lanzaba "Cannot convert undefined or null to object".
+        animation: false,
       });
 
       // Bootstrap permite cancelar la apertura desde el evento show.
@@ -38,7 +42,9 @@ export class TooltipDirective {
 
       destroyRef.onDestroy(() => {
         elemento.removeEventListener('show.bs.tooltip', alMostrar);
+        this.tooltip?.hide();
         this.tooltip?.dispose();
+        this.tooltip = undefined;
       });
     });
 

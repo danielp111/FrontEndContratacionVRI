@@ -10,4 +10,8 @@ export const RUTAS_MAESTROS: Routes = [
     path: 'dependencias',
     loadChildren: () => import('./dependencias/dependencias.routes').then((m) => m.RUTAS_DEPENDENCIAS),
   },
+  {
+    path: 'rubros',
+    loadChildren: () => import('./rubros/rubros.routes').then((m) => m.RUTAS_RUBROS),
+  },
 ];

@@ -1,0 +1,121 @@
+.encabezado {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 16px;
+  margin-bottom: 8px;
+
+  .vri-titulo-pagina {
+    margin-bottom: 0;
+  }
+}
+
+.filtros {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  gap: 12px 16px;
+  margin: 24px 0 16px;
+
+  &__buscar {
+    flex: 1 1 280px;
+    max-width: 480px;
+  }
+
+  &__estado {
+    flex: 0 0 180px;
+  }
+
+  // Alineado con los campos (debajo de la etiqueta), no con la ayuda del buscador.
+  &__limpiar {
+    margin-top: 30px;
+  }
+}
+
+.estado-carga {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 24px 0;
+  color: var(--vri-texto-secundario);
+}
+
+// Mientras llega la nueva página, la anterior se atenúa en lugar de desaparecer.
+.actualizando {
+  opacity: 0.6;
+  transition: opacity 0.15s;
+}
+
+// Tabla de ancho fijo: el nombre usa el espacio que dejan las demás columnas y se corta con "…".
+// Los anchos van en los encabezados (no en <colgroup>) para que la columna Código pueda ocultarse.
+.tabla-rubros {
+  table-layout: fixed;
+
+  .col-codigo {
+    width: 150px;
+  }
+
+  .col-activo {
+    width: 140px;
+  }
+
+  .col-acciones {
+    width: 88px;
+  }
+
+  @media (max-width: 767.98px) {
+    .col-activo {
+      width: 124px;
+    }
+
+    .col-acciones {
+      width: 80px;
+    }
+  }
+}
+
+.codigo {
+  font-family: var(--vri-fuente-titulos);
+  font-weight: 600;
+  color: var(--vri-primario);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+span.codigo {
+  display: block;
+  font-size: 12px;
+  line-height: 18px;
+}
+
+.nombre {
+  display: block;
+}
+
+.estado-switch {
+  display: inline-block;
+  min-width: 4.5em;
+  white-space: nowrap;
+}
+
+.boton-icono {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 40px;
+  height: 40px;
+  padding: 0;
+
+  .material-symbols-outlined {
+    margin: 0;
+    font-size: 20px;
+    vertical-align: middle;
+  }
+}
+
+.sin-resultados {
+  padding: 24px 8px;
+  text-align: center;
+  color: var(--vri-texto-secundario);
+}
