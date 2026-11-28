@@ -1,0 +1,206 @@
+// =============================================================================
+// Tokens de diseño Unicauca (División TIC, Sistema de Diseño UX-UI 2024)
+// Fuente única de colores, tipografía, radios y medidas. Ningún otro archivo
+// del proyecto debe escribir un color hexadecimal: siempre se usa un token.
+// =============================================================================
+
+// -----------------------------------------------------------------------------
+// Paletas tonales (tono 0 = negro, 100 = blanco). Regla de contraste: el texto y
+// su contenedor deben estar separados por al menos 5 pasos de la escala
+// (0, 10, 20, 25, 30, 35, 40, 50, 60, 70, 80, 90, 95, 98, 99, 100).
+// -----------------------------------------------------------------------------
+$tonos-primario: (
+  10: #030567,
+  20: #1e257b,
+  25: #2b3186,
+  30: #373d92,
+  40: #5056ab,
+  50: #6970c7,
+  60: #828ae3,
+  70: #9da3fe,
+  80: #bec2ff,
+  90: #e0e0ff,
+  95: #f2efff,
+  98: #fbf8ff,
+);
+
+$tonos-secundario: (
+  10: #420003,
+  20: #690007,
+  25: #7c0109,
+  30: #92010e,
+  35: #a60e17,
+  40: #b82021,
+  50: #db3a35,
+  60: #ff554c,
+  70: #fe897f,
+  80: #ffb4ab,
+  90: #ffdad6,
+  95: #ffedea,
+  98: #fff8f7,
+);
+
+$tonos-terciario: (
+  10: #001b3d,
+  20: #003062,
+  25: #013b76,
+  30: #01468b,
+  35: #0053a0,
+  40: #005db5,
+  50: #2577d8,
+  60: #4991f4,
+  70: #78acff,
+  80: #a9c8ff,
+  90: #d6e2ff,
+  95: #ecf0ff,
+  98: #f9f9fe,
+);
+
+$tonos-neutro: (
+  10: #1b1b23,
+  20: #303038,
+  25: #3b3b43,
+  30: #46464f,
+  35: #52515b,
+  40: #5e5d67,
+  50: #928f9a,
+  60: #adaab4,
+  70: #c8c5d0,
+  80: #e4e1ec,
+  90: #f2effa,
+  95: #fbf8ff,
+  98: #fffbff,
+);
+
+$tonos-error: (
+  10: #361000,
+  20: #561f01,
+  30: #793100,
+  35: #8d3800,
+  40: #a04200,
+  50: #c85200,
+  60: #f26500,
+  70: #ff8c52,
+  80: #feb693,
+  90: #ffdbcc,
+  95: #ffede6,
+  98: #fff8f6,
+);
+
+// -----------------------------------------------------------------------------
+// Colores institucionales
+// -----------------------------------------------------------------------------
+$blanco: #ffffff;
+$negro: #000000;
+
+$color-primario: #000066;        // header, sidebar, títulos, botón primario
+$color-primario-light: #5056ac;  // hover de botones y tarjetas, destacados
+$color-primario-dark: #07184a;   // contenedores de texto, fondos oscuros
+$color-secundario: #9d0311;      // rojo institucional: énfasis secundario
+$color-secundario-light: #db141c;// franja del título de página, separador de miga de pan
+$color-secundario-dark: #690007; // contenedores con rojo
+$color-terciario: #1d72d3;       // subtítulos e ilustraciones (azul)
+$color-error: #ff6d0a;           // NARANJA. El rojo es marca, nunca error.
+$color-seguridad: #e0e0ff;       // fondo de notificaciones de seguridad
+$color-accesibilidad: #249300;   // botón de herramientas de accesibilidad
+$color-neutro-hover: #f6f6f6;    // hover en herramientas de accesibilidad
+$color-miga-de-pan: #a7a6b0;     // texto de la miga de pan
+
+// Complementarios: SOLO para ilustraciones, etiquetas/insignias, calendarios y
+// la franja del footer de login. Nunca para botones, textos de cuerpo ni fondos
+// de página.
+$complementario-violeta: #4c19af;
+$complementario-azul-oscuro: #002a9e;
+$complementario-azul: #0051c6;
+$complementario-celeste: #16a8e1;
+$complementario-turquesa: #04b2b5;
+$complementario-verde: #249337;
+$complementario-lima: #8cbb22;
+$complementario-rojo: #e52724;
+$complementario-naranja: #ec6c1f;
+$complementario-amarillo: #f8ae15;
+
+// -----------------------------------------------------------------------------
+// Colores semánticos (notificaciones y validación)
+// Cada uno: fondo del contenedor, borde lateral / título, texto del cuerpo.
+// -----------------------------------------------------------------------------
+$exito-fondo: #d8efd1;
+$exito-acento: #249337;
+$exito-texto: #103717;
+
+$info-fondo: #d6e2ff;
+$info-acento: #0053a0;
+$info-texto: #003062;
+
+$error-fondo: #ffdbcc;
+$error-acento: #8d3800;
+$error-texto: #361000;
+
+$seguridad-fondo: #e0e0ff;
+$seguridad-acento: #373d92;
+$seguridad-texto: #1e257b;
+
+// Advertencia: no está en el sistema de diseño; se usa el amarillo
+// complementario con texto oscuro (pendiente de confirmar con la División TIC).
+$advertencia-fondo: #fef1d3;
+$advertencia-acento: #f8ae15;
+$advertencia-texto: #4a3300;
+
+// -----------------------------------------------------------------------------
+// Texto y superficies
+// -----------------------------------------------------------------------------
+$texto-principal: map-get($tonos-neutro, 10);
+$texto-secundario: map-get($tonos-neutro, 30);   // #46464f
+$texto-deshabilitado: map-get($tonos-neutro, 30);
+$fondo-deshabilitado: map-get($tonos-neutro, 70); // #c8c5d0
+$borde-suave: map-get($tonos-neutro, 80);
+$fondo-pagina: $blanco;
+$fondo-footer-login: #eeeced;
+
+// -----------------------------------------------------------------------------
+// Tipografía (tabla "desarrollo" del sistema de diseño, en px)
+// -----------------------------------------------------------------------------
+$fuente-titulos: "Titillium Web", "Open Sans", system-ui, sans-serif;
+$fuente-cuerpo: "Open Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
+
+$tamano-minimo-px: 12px; // Resolución 1519 de 2020 MinTIC
+
+// nombre: (fuente, peso, tamaño, interlínea)
+$escala-tipografica: (
+  h1: ($fuente-titulos, 700, 32px, 41px),
+  h2: ($fuente-titulos, 700, 22px, 30px),
+  h3: ($fuente-titulos, 600, 18px, 22.5px),
+  h4: ($fuente-titulos, 700, 16px, 30px),
+  h5: ($fuente-titulos, 600, 16px, 30px),
+  h6: ($fuente-titulos, 400, 14px, 23px),
+  body-1: ($fuente-cuerpo, 700, 14px, 26px),
+  body-2: ($fuente-cuerpo, 600, 14px, 26px),
+  body-3: ($fuente-cuerpo, 400, 12px, 21px),
+  boton: ($fuente-cuerpo, 600, 12px, 19px),
+  miga: ($fuente-cuerpo, 300, 14px, 21px),
+);
+
+// -----------------------------------------------------------------------------
+// Radios (forma de los contenedores)
+// -----------------------------------------------------------------------------
+$radio-ninguno: 0;      // barras de navegación, pestañas, listas, sidebar, menús
+$radio-xs: 4px;         // campos de texto, selects, notificaciones
+$radio-sm: 8px;         // tooltips enriquecidos
+$radio-md: 12px;        // tarjetas, barra de búsqueda
+$radio-lg: 16px;        // cajones de navegación, botones flotantes
+$radio-xl: 28px;        // diálogos / modales, selector de fecha
+$radio-lleno: 50rem;    // botones, insignias, interruptores
+
+// -----------------------------------------------------------------------------
+// Medidas de componentes
+// -----------------------------------------------------------------------------
+$boton-padding-y: 11px;
+$boton-padding-x: 20px;
+$sidebar-item-padding-y: 13px;
+$sidebar-item-padding-x: 30px;
+$sidebar-item-gap: 15px;
+$sidebar-ancho: 260px;
+$header-alto: 64px;
+$titulo-franja-alto: 4px;
+$notificacion-ancho: 360px;
+$notificacion-duracion-ms: 5000;

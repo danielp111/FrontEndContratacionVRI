@@ -1,0 +1,187 @@
+// =============================================================================
+// Estructura de pantalla interna: sidebar + header + contenido + footer.
+//
+// <div class="vri-app">
+//   <nav class="vri-sidebar">…</nav>
+//   <div class="vri-principal">
+//     <header class="vri-header">…</header>
+//     <main class="vri-contenido">…</main>
+//     <footer class="vri-footer">…</footer>
+//   </div>
+// </div>
+// =============================================================================
+
+.vri-app {
+  display: flex;
+  min-height: 100vh;
+}
+
+// Sidebar ------------------------------------------------------------------------
+.vri-sidebar {
+  flex: 0 0 $sidebar-ancho;
+  width: $sidebar-ancho;
+  background: $color-primario;
+  color: $blanco;
+  display: flex;
+  flex-direction: column;
+  border-radius: $radio-ninguno;
+
+  &__logo {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    height: $header-alto + 16px;
+    margin: 0 16px;
+    border-bottom: 1px solid rgba($blanco, 0.4);
+
+    img { max-height: 48px; width: auto; }
+  }
+
+  &__menu {
+    list-style: none;
+    margin: 32px 0 0;
+    padding: 0;
+  }
+
+  &__submenu {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    background: $color-primario-dark;
+
+    .vri-sidebar__item { padding-left: $sidebar-item-padding-x + 24px + $sidebar-item-gap; font-weight: 400; }
+  }
+
+  &__item {
+    display: flex;
+    align-items: center;
+    gap: $sidebar-item-gap;
+    width: 100%;
+    padding: $sidebar-item-padding-y $sidebar-item-padding-x;
+    border: 0;
+    border-radius: $radio-ninguno;
+    background: transparent;
+    color: $blanco;
+    font-family: $fuente-titulos;
+    font-weight: 600;
+    font-size: 14px;
+    line-height: 1.4;
+    text-align: left;
+    text-decoration: none;
+    cursor: pointer;
+
+    &:hover { background: map-get($tonos-primario, 60); color: $blanco; }
+    &.activo,
+    &[aria-current="page"] { background: $color-primario-light; color: $blanco; }
+
+    .material-symbols-outlined { font-size: 22px; }
+  }
+}
+
+// Columna principal -------------------------------------------------------------
+.vri-principal {
+  flex: 1 1 auto;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+// Header -------------------------------------------------------------------------
+.vri-header {
+  height: $header-alto;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 32px;
+  background: $blanco;
+  border-bottom: 1px solid $borde-suave;
+
+  &__sistema {
+    @include estilo-texto(h2);
+    font-size: 18px;
+    color: $color-primario;
+    margin: 0;
+  }
+
+  &__usuario {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    color: $color-primario;
+    background: none;
+    border: 0;
+    padding: 4px 8px;
+    border-radius: $radio-xs;
+
+    img, .vri-header__avatar {
+      width: 32px;
+      height: 32px;
+      border-radius: 50%;
+      object-fit: cover;
+    }
+  }
+
+  &__nombre { display: block; font-weight: 700; font-size: 13px; line-height: 1.2; }
+  &__rol { display: block; font-size: 12px; color: $texto-secundario; line-height: 1.2; text-align: left; }
+}
+
+// Contenido ----------------------------------------------------------------------
+.vri-contenido {
+  flex: 1 1 auto;
+  padding: 24px 56px 48px;
+}
+
+// Footer interno -----------------------------------------------------------------
+.vri-footer {
+  margin: 0 56px;
+  padding: 16px 0 24px;
+  border-top: 1px solid $borde-suave;
+  text-align: center;
+  font-size: 12px;
+  line-height: 21px;
+  color: $texto-secundario;
+
+  a { color: inherit; }
+  &__separador { margin: 0 8px; }
+}
+
+// Foco sobre fondo azul: el contorno global (#5056AC) es el color del ítem activo
+// y no contrasta con el sidebar, así que aquí va en blanco y por dentro.
+.vri-sidebar,
+.vri-sidebar-offcanvas {
+  :focus-visible {
+    outline-color: $blanco;
+    outline-offset: -4px;
+  }
+}
+
+// Sidebar dentro del offcanvas de Bootstrap (pantallas menores a lg):
+// <div class="offcanvas offcanvas-start vri-sidebar-offcanvas d-lg-none">
+//   <div class="offcanvas-header">… btn-close btn-close-white …</div>
+//   <nav class="vri-sidebar">…</nav>
+// </div>
+.vri-sidebar-offcanvas {
+  --bs-offcanvas-width: #{$sidebar-ancho};
+  --bs-offcanvas-bg: #{$color-primario};
+  --bs-offcanvas-color: #{$blanco};
+  border-right: 0;
+
+  .offcanvas-header { padding: 8px 8px 0; }
+
+  .vri-sidebar {
+    flex: 1 1 auto;
+    width: 100%;
+    overflow-y: auto;
+  }
+
+  .vri-sidebar__logo { height: auto; padding-bottom: 16px; }
+  .vri-sidebar__menu { margin-top: 16px; }
+}
+
+// Responsive: el sidebar se oculta en pantallas pequeñas (offcanvas de Bootstrap)
+@include media-breakpoint-down(lg) {
+  .vri-app > .vri-sidebar { display: none; }
+  .vri-contenido { padding: 16px; }
+  .vri-footer { margin: 0 16px; }
+  .vri-header { padding: 0 16px; }
+}

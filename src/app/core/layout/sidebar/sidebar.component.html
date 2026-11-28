@@ -1,0 +1,29 @@
+<div class="vri-sidebar__logo">
+  @if (logoDisponible()) {
+    <img
+      src="assets/marca/unicauca-vertical-blanco.svg"
+      alt="Universidad del Cauca"
+      (error)="logoDisponible.set(false)"
+    />
+  } @else {
+    <span class="marcador-logo" role="img" aria-label="Universidad del Cauca">
+      <span aria-hidden="true">Universidad<br />del Cauca</span>
+    </span>
+  }
+</div>
+
+<ul class="vri-sidebar__menu">
+  @for (opcion of opciones; track opcion.ruta) {
+    <li>
+      <a
+        class="vri-sidebar__item"
+        [routerLink]="opcion.ruta"
+        routerLinkActive="activo"
+        ariaCurrentWhenActive="page"
+      >
+        <span class="material-symbols-outlined" aria-hidden="true">{{ opcion.icono }}</span>
+        {{ opcion.etiqueta }}
+      </a>
+    </li>
+  }
+</ul>

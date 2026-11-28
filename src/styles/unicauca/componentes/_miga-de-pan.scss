@@ -1,0 +1,19 @@
+// =============================================================================
+// Miga de pan: solo cuando la navegación tiene más de tres niveles.
+// Usa el marcado estándar de Bootstrap (.breadcrumb).
+// =============================================================================
+.breadcrumb {
+  font-family: $fuente-cuerpo;
+  font-weight: 300;
+  font-size: 14px;
+
+  .breadcrumb-item a {
+    color: $color-miga-de-pan;
+    text-decoration: none;
+    &:hover { color: $color-primario; text-decoration: underline; }
+  }
+
+  .breadcrumb-item.active { color: $color-miga-de-pan; }
+
+  .breadcrumb-item + .breadcrumb-item::before { font-weight: 600; }
+}

@@ -1,0 +1,34 @@
+// =============================================================================
+// Estilos base: tipografía por rol y foco visible.
+// =============================================================================
+
+@mixin estilo-texto($nombre) {
+  $estilo: map-get($escala-tipografica, $nombre);
+  font-family: nth($estilo, 1);
+  font-weight: nth($estilo, 2);
+  font-size: nth($estilo, 3);
+  line-height: nth($estilo, 4);
+}
+
+h1, .h1 { @include estilo-texto(h1); }
+h2, .h2 { @include estilo-texto(h2); }
+h3, .h3 { @include estilo-texto(h3); }
+h4, .h4 { @include estilo-texto(h4); }
+h5, .h5 { @include estilo-texto(h5); }
+h6, .h6 { @include estilo-texto(h6); }
+
+// Clases utilitarias para los roles de cuerpo del sistema de diseño
+.texto-body-1 { @include estilo-texto(body-1); }
+.texto-body-2 { @include estilo-texto(body-2); }
+.texto-body-3 { @include estilo-texto(body-3); }
+
+// Subtítulo destacado en rojo institucional (uso puntual)
+.texto-secundario-destacado { color: $color-secundario; font-weight: 600; }
+
+// Foco siempre visible para navegación con teclado
+:focus-visible {
+  outline: 2px solid $color-primario-light;
+  outline-offset: 2px;
+}
+
+// Texto solo para lectores de pantalla (Bootstrap trae .visually-hidden)

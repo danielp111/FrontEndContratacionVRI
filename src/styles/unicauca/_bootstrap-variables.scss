@@ -1,0 +1,134 @@
+// =============================================================================
+// Traducción de los tokens Unicauca a variables de Bootstrap 5.3.
+// Se importa DESPUÉS de bootstrap/scss/functions y ANTES de bootstrap/scss/variables.
+// =============================================================================
+
+// Colores de tema --------------------------------------------------------------
+$primary: $color-primario;
+$secondary: $color-secundario;
+$success: $exito-acento;
+$info: $info-acento;
+$warning: $advertencia-acento;
+$danger: $error-acento;          // error = naranja oscuro (#8d3800), nunca rojo
+$light: map-get($tonos-neutro, 90);
+$dark: $color-primario-dark;
+
+$theme-colors: (
+  "primary": $primary,
+  "secondary": $secondary,
+  "success": $success,
+  "info": $info,
+  "warning": $warning,
+  "danger": $danger,
+  "light": $light,
+  "dark": $dark,
+  "seguridad": $seguridad-acento,
+);
+
+// Grises de Bootstrap desde la paleta neutra
+$gray-100: map-get($tonos-neutro, 95);
+$gray-200: map-get($tonos-neutro, 90);
+$gray-300: map-get($tonos-neutro, 80);
+$gray-400: map-get($tonos-neutro, 70);
+$gray-500: map-get($tonos-neutro, 60);
+$gray-600: map-get($tonos-neutro, 50);
+$gray-700: map-get($tonos-neutro, 40);
+$gray-800: map-get($tonos-neutro, 30);
+$gray-900: map-get($tonos-neutro, 10);
+
+// Contraste mínimo para elegir texto blanco/negro sobre colores de tema
+$min-contrast-ratio: 4.5;
+
+// Cuerpo ------------------------------------------------------------------------
+$body-bg: $fondo-pagina;
+$body-color: $texto-principal;
+$body-secondary-color: $texto-secundario;
+$link-color: $color-primario;
+$link-hover-color: $color-primario-light;
+$link-decoration: underline;
+$border-color: $borde-suave;
+
+// Tipografía ------------------------------------------------------------------
+$font-family-sans-serif: $fuente-cuerpo;
+$headings-font-family: $fuente-titulos;
+$headings-color: $color-primario;
+$headings-font-weight: 700;
+$headings-margin-bottom: 0.75rem;
+
+$font-size-base: 0.875rem;   // 14px
+$font-size-sm: 0.75rem;      // 12px (mínimo permitido)
+$font-size-lg: 1rem;         // 16px
+$line-height-base: 1.857;    // 26px / 14px (body)
+
+$h1-font-size: 2rem;         // 32px
+$h2-font-size: 1.375rem;     // 22px
+$h3-font-size: 1.125rem;     // 18px
+$h4-font-size: 1rem;         // 16px
+$h5-font-size: 1rem;         // 16px
+$h6-font-size: 0.875rem;     // 14px
+$small-font-size: 0.75rem;   // nunca menos de 12px
+
+// Radios -----------------------------------------------------------------------
+$border-radius: $radio-xs;
+$border-radius-sm: $radio-xs;
+$border-radius-lg: $radio-md;
+$border-radius-xl: $radio-lg;
+$border-radius-xxl: $radio-xl;
+$border-radius-pill: $radio-lleno;
+
+// Botones ----------------------------------------------------------------------
+$btn-padding-y: $boton-padding-y;
+$btn-padding-x: $boton-padding-x;
+$btn-font-family: $fuente-cuerpo;
+$btn-font-size: 0.75rem;     // 12px
+$btn-line-height: 1.583;     // 19px / 12px
+$btn-font-weight: 600;
+$btn-border-radius: $radio-lleno;
+$btn-border-radius-sm: $radio-lleno;
+$btn-border-radius-lg: $radio-lleno;
+$btn-disabled-opacity: 1;    // los deshabilitados usan colores propios, no opacidad
+$btn-focus-width: 0.2rem;
+
+// Formularios ------------------------------------------------------------------
+$input-border-radius: $radio-xs;
+$input-border-color: map-get($tonos-neutro, 60);
+$input-focus-border-color: $color-primario-light;
+$input-placeholder-color: map-get($tonos-neutro, 40);
+$form-label-font-weight: 600;
+$form-label-color: $color-primario;
+$form-feedback-font-size: 0.75rem;
+$form-invalid-color: $error-acento;
+$form-invalid-border-color: $color-error;
+$form-valid-color: $exito-acento;
+$form-valid-border-color: $exito-acento;
+
+// Tarjetas, modales, toasts, alertas --------------------------------------------
+$card-border-radius: $radio-md;
+$card-border-color: $borde-suave;
+$card-cap-bg: $blanco;
+$modal-content-border-radius: $radio-xl;
+$toast-border-radius: $radio-xs;
+$toast-max-width: $notificacion-ancho;
+$alert-border-radius: $radio-xs;
+$tooltip-border-radius: $radio-sm;
+$dropdown-border-radius: $radio-xs;
+$nav-tabs-border-radius: 0;
+$badge-border-radius: $radio-lleno;
+$badge-font-size: 0.75rem;
+
+// Miga de pan ------------------------------------------------------------------
+$breadcrumb-font-size: 0.875rem;
+$breadcrumb-divider: quote(">");
+$breadcrumb-divider-color: $color-secundario-light;
+$breadcrumb-active-color: $color-miga-de-pan;
+$breadcrumb-margin-bottom: 0.5rem;
+
+// Tablas -----------------------------------------------------------------------
+$table-head-bg: map-get($tonos-primario, 95);
+$table-head-color: $color-primario;
+$table-striped-bg: map-get($tonos-neutro, 95);
+$table-hover-bg: map-get($tonos-primario, 98);
+
+// Foco visible (accesibilidad)
+$focus-ring-color: rgba($color-primario-light, 0.5);
+$focus-ring-width: 0.2rem;

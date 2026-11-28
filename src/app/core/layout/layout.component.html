@@ -1,0 +1,31 @@
+<a class="saltar-contenido visually-hidden-focusable" href="#contenido" (click)="irAlContenido($event)">
+  Ir al contenido principal
+</a>
+
+<div class="vri-app">
+  <nav appSidebar></nav>
+
+  <div class="vri-principal">
+    <header appHeader [idMenu]="idMenu" [menuAbierto]="menuAbierto()" (abrirMenu)="abrirMenu()"></header>
+
+    <main #contenido id="contenido" class="vri-contenido" tabindex="-1">
+      <router-outlet />
+    </main>
+
+    <footer appFooter></footer>
+  </div>
+</div>
+
+<!-- Menú en pantallas menores a lg -->
+<div
+  #offcanvas
+  class="offcanvas offcanvas-start vri-sidebar-offcanvas d-lg-none"
+  [id]="idMenu"
+  tabindex="-1"
+  aria-label="Menú principal"
+>
+  <div class="offcanvas-header justify-content-end">
+    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="offcanvas" aria-label="Cerrar menú principal"></button>
+  </div>
+  <nav appSidebar></nav>
+</div>

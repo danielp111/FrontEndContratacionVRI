@@ -1,0 +1,19 @@
+<!-- En pantallas pequeñas cada dato va en su renglón y se ocultan los separadores. -->
+<p class="mb-0">
+  <span class="d-block d-md-inline">© {{ anio }} {{ nombreSistema }}</span>
+  <span class="vri-footer__separador d-none d-md-inline" aria-hidden="true">|</span>
+  <span class="d-block d-md-inline">Vicerrectoría de Investigaciones</span>
+</p>
+<p class="mb-0">
+  <span class="d-block d-md-inline">División de Tecnologías de la Información y las Comunicaciones</span>
+  <span class="vri-footer__separador d-none d-md-inline" aria-hidden="true">|</span>
+  <span class="d-block d-md-inline">Versión {{ version }}</span>
+  <span class="vri-footer__separador d-none d-md-inline" aria-hidden="true">|</span>
+  <span class="d-block d-md-inline">
+    @if (soporte) {
+      <a [href]="soporte">Soporte técnico</a>
+    } @else {
+      Soporte técnico (enlace por confirmar)
+    }
+  </span>
+</p>

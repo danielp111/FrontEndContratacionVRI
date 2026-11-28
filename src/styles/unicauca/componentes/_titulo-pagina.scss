@@ -1,0 +1,16 @@
+// =============================================================================
+// Título de página: H1 azul con franja roja de 4px bajo la PRIMERA palabra.
+//   <h1 class="vri-titulo-pagina"><span>Contratos</span> en trámite</h1>
+// =============================================================================
+.vri-titulo-pagina {
+  @include estilo-texto(h1);
+  color: $color-primario;
+  margin: 8px 0 24px;
+
+  > span:first-child {
+    display: inline-block;
+    border-bottom: $titulo-franja-alto solid $color-secundario-light;
+    line-height: 1.1;
+    padding-bottom: 2px;
+  }
+}

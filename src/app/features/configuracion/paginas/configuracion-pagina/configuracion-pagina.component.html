@@ -1,0 +1,27 @@
+<h1 class="vri-titulo-pagina"><span>Configuración</span></h1>
+<p>Consulte las políticas institucionales que aplican al uso del sistema.</p>
+
+<div class="row g-4">
+  @for (politica of politicas; track politica.titulo) {
+    <div class="col-12 col-md-6">
+      <div class="card h-100" [class.vri-tarjeta-enlace]="politica.url">
+        <div class="card-body">
+          <h2 class="card-title h3 text-primary d-flex align-items-center gap-2">
+            <span class="material-symbols-outlined" aria-hidden="true">{{ politica.icono }}</span>
+            @if (politica.url) {
+              <a class="stretched-link" [href]="politica.url" target="_blank" rel="noopener">
+                {{ politica.titulo }}<span class="visually-hidden"> (se abre en una pestaña nueva)</span>
+              </a>
+            } @else {
+              {{ politica.titulo }}
+            }
+          </h2>
+          <p class="card-text">{{ politica.descripcion }}</p>
+          @if (!politica.url) {
+            <p class="card-text texto-body-3">Enlace por confirmar con la División TIC.</p>
+          }
+        </div>
+      </div>
+    </div>
+  }
+</div>

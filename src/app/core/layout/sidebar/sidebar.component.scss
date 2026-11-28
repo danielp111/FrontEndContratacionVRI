@@ -1,0 +1,14 @@
+// Marcador mientras llegan los archivos oficiales del logo (docs/DISENO.md, "Logos").
+.marcador-logo {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 6px 16px;
+  border: 1px dashed var(--vri-primario-60);
+  font-family: var(--vri-fuente-titulos);
+  font-weight: 700;
+  font-size: 14px;
+  line-height: 1.2;
+  text-align: center;
+  text-transform: uppercase;
+}

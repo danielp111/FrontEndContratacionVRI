@@ -1,0 +1,31 @@
+// =============================================================================
+// Insignias de estado del contrato (píldora). Los complementarios están
+// permitidos para "etiquetas específicas de los sistemas".
+//   <span class="vri-estado vri-estado--en-ejecucion">En ejecución</span>
+// Propuesta pendiente de validar con la División TIC.
+// =============================================================================
+$estados-contrato: (
+  en-tramite:   (#fef1d3, #4a3300),                       // amarillo
+  suscrito:     (map-get($tonos-terciario, 90), map-get($tonos-terciario, 20)), // azul
+  en-ejecucion: ($exito-fondo, $exito-texto),             // verde
+  terminado:    (map-get($tonos-primario, 90), map-get($tonos-primario, 20)),   // azul institucional
+  liquidado:    (map-get($tonos-neutro, 80), map-get($tonos-neutro, 20)),       // gris
+  anulado:      (map-get($tonos-neutro, 90), map-get($tonos-neutro, 30)),       // gris claro, tachado
+);
+
+.vri-estado {
+  display: inline-block;
+  padding: 2px 10px;
+  border-radius: $radio-lleno;
+  font-family: $fuente-cuerpo;
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 19px;
+  white-space: nowrap;
+
+  @each $nombre, $colores in $estados-contrato {
+    &--#{$nombre} { background: nth($colores, 1); color: nth($colores, 2); }
+  }
+
+  &--anulado { text-decoration: line-through; }
+}

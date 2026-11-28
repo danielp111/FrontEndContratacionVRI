@@ -1,0 +1,55 @@
+.min-w-0 {
+  min-width: 0;
+}
+
+.boton-menu {
+  padding: 6px;
+  line-height: 1;
+
+  .material-symbols-outlined {
+    margin: 0;
+    font-size: 24px;
+    vertical-align: middle;
+  }
+}
+
+// Avatar con iniciales cuando la cuenta no tiene foto
+.vri-header__avatar {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: 0 0 auto;
+  background: var(--vri-primario);
+  color: var(--vri-blanco);
+  font-weight: 600;
+  font-size: 12px;
+}
+
+// En pantallas pequeñas solo se ve el avatar; el nombre y el rol siguen
+// disponibles para lectores de pantalla.
+@media (max-width: 767.98px) {
+  .datos-usuario {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+    white-space: nowrap;
+  }
+}
+
+// El nombre completo del sistema no se corta: en pantallas angostas pasa a
+// dos renglones con un tamaño menor.
+.vri-header__sistema {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  overflow: hidden;
+}
+
+@media (max-width: 575.98px) {
+  .vri-header__sistema {
+    font-size: 16px;
+    line-height: 1.2;
+  }
+}

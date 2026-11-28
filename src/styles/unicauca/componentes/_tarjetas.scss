@@ -1,0 +1,13 @@
+// =============================================================================
+// Tarjetas: radio 12px; hover con borde primario light.
+// =============================================================================
+.card { border-radius: $radio-md; }
+
+.vri-tarjeta-enlace {
+  transition: border-color 0.15s, box-shadow 0.15s;
+  &:hover { border-color: $color-primario-light; box-shadow: 0 2px 8px rgba($color-primario, 0.12); }
+  .card-title { @include estilo-texto(h3); color: $color-primario; }
+}
+
+.modal-content { border: 0; }
+.modal-title { @include estilo-texto(h3); color: $color-primario; }

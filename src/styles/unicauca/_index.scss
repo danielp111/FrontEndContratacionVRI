@@ -1,0 +1,25 @@
+// =============================================================================
+// Librería de estilos Unicauca para el sistema de contratación VRI.
+// Punto de entrada único: src/styles.scss hace  @import "styles/unicauca/index";
+// Orden: tokens -> variables Bootstrap -> Bootstrap -> propiedades CSS -> base -> componentes
+// =============================================================================
+
+@import "tokens";
+
+@import "bootstrap/scss/functions";
+@import "bootstrap-variables";
+@import "bootstrap/scss/bootstrap";
+
+@import "propiedades-css";
+@import "base";
+
+@import "componentes/botones";
+@import "componentes/layout";
+@import "componentes/titulo-pagina";
+@import "componentes/miga-de-pan";
+@import "componentes/notificaciones";
+@import "componentes/formularios";
+@import "componentes/tablas";
+@import "componentes/tarjetas";
+@import "componentes/insignias-estado";
+@import "componentes/login";

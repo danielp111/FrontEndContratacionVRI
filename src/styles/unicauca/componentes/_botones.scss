@@ -1,0 +1,72 @@
+// =============================================================================
+// Botones Unicauca: primario, secundario y terciario (todos en píldora).
+//   Primario   -> .btn.btn-primary
+//   Secundario -> .btn.btn-secundario   (contorno azul)
+//   Terciario  -> .btn.btn-terciario    (solo texto)
+// NO usar .btn-secondary de Bootstrap como "botón secundario": es rojo.
+// =============================================================================
+
+.btn-primary {
+  --bs-btn-color: #{$blanco};
+  --bs-btn-bg: #{$color-primario};
+  --bs-btn-border-color: #{$color-primario};
+  --bs-btn-hover-color: #{$blanco};
+  --bs-btn-hover-bg: #{$color-primario-light};
+  --bs-btn-hover-border-color: #{$color-primario-light};
+  --bs-btn-active-color: #{$blanco};
+  --bs-btn-active-bg: #{map-get($tonos-primario, 60)};
+  --bs-btn-active-border-color: #{map-get($tonos-primario, 60)};
+  --bs-btn-disabled-color: #{$texto-deshabilitado};
+  --bs-btn-disabled-bg: #{$fondo-deshabilitado};
+  --bs-btn-disabled-border-color: #{$fondo-deshabilitado};
+}
+
+.btn-secundario {
+  --bs-btn-color: #{$color-primario};
+  --bs-btn-bg: transparent;
+  --bs-btn-border-color: #{$color-primario};
+  --bs-btn-hover-color: #{$color-primario};
+  --bs-btn-hover-bg: #{rgba($color-primario-light, 0.2)};
+  --bs-btn-hover-border-color: #{$color-primario};
+  --bs-btn-active-color: #{$color-primario};
+  --bs-btn-active-bg: #{rgba(map-get($tonos-primario, 60), 0.5)};
+  --bs-btn-active-border-color: #{$color-primario};
+  --bs-btn-disabled-color: #{$texto-deshabilitado};
+  --bs-btn-disabled-bg: #{$fondo-deshabilitado};
+  --bs-btn-disabled-border-color: #{$texto-deshabilitado};
+  --bs-btn-focus-shadow-rgb: 80, 86, 172;
+  border-width: 1px;
+}
+
+.btn-terciario {
+  --bs-btn-color: #{$color-primario};
+  --bs-btn-bg: transparent;
+  --bs-btn-border-color: transparent;
+  --bs-btn-hover-color: #{$color-primario};
+  --bs-btn-hover-bg: #{rgba($color-primario-light, 0.2)};
+  --bs-btn-hover-border-color: transparent;
+  --bs-btn-active-color: #{$color-primario};
+  --bs-btn-active-bg: #{rgba(map-get($tonos-primario, 60), 0.5)};
+  --bs-btn-active-border-color: transparent;
+  --bs-btn-disabled-color: #{$texto-deshabilitado};
+  --bs-btn-disabled-bg: transparent;
+  --bs-btn-disabled-border-color: transparent;
+  --bs-btn-focus-shadow-rgb: 80, 86, 172;
+}
+
+// Ícono dentro de un botón (Material Symbols)
+.btn .material-symbols-outlined {
+  font-size: 18px;
+  vertical-align: -4px;
+  margin-right: 6px;
+}
+
+// Botón de herramientas de accesibilidad
+.btn-accesibilidad {
+  --bs-btn-color: #{$blanco};
+  --bs-btn-bg: #{$color-accesibilidad};
+  --bs-btn-border-color: #{$color-accesibilidad};
+  --bs-btn-hover-color: #{$blanco};
+  --bs-btn-hover-bg: #1f7d00;
+  --bs-btn-hover-border-color: #1f7d00;
+}

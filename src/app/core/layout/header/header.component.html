@@ -1,0 +1,46 @@
+<div class="d-flex align-items-center gap-2 min-w-0">
+  <button
+    type="button"
+    class="btn btn-terciario boton-menu d-lg-none"
+    aria-label="Abrir menú principal"
+    [attr.aria-controls]="idMenu()"
+    [attr.aria-expanded]="menuAbierto()"
+    (click)="abrirMenu.emit()"
+  >
+    <span class="material-symbols-outlined" aria-hidden="true">menu</span>
+  </button>
+  <p class="vri-header__sistema">{{ nombreSistema }}</p>
+</div>
+
+@if (sesion.usuario(); as usuario) {
+  <div class="dropdown">
+    <button
+      #botonUsuario
+      type="button"
+      class="vri-header__usuario"
+      data-bs-toggle="dropdown"
+      aria-expanded="false"
+    >
+      @if (usuario.fotoUrl) {
+        <img [src]="usuario.fotoUrl" alt="" referrerpolicy="no-referrer" />
+      } @else {
+        <span class="vri-header__avatar" aria-hidden="true">{{ sesion.iniciales() }}</span>
+      }
+      <span class="datos-usuario">
+        <span class="vri-header__nombre">{{ usuario.nombre }}</span>
+        <span class="vri-header__rol">{{ sesion.etiquetaRol() }}</span>
+      </span>
+      <span class="material-symbols-outlined" aria-hidden="true">expand_more</span>
+    </button>
+    <ul class="dropdown-menu dropdown-menu-end">
+      <li><span class="dropdown-item-text texto-body-3">{{ usuario.correo }}</span></li>
+      <li><hr class="dropdown-divider" /></li>
+      <li>
+        <button type="button" class="dropdown-item d-flex align-items-center gap-2" (click)="cerrarSesion()">
+          <span class="material-symbols-outlined" aria-hidden="true">logout</span>
+          Cerrar sesión
+        </button>
+      </li>
+    </ul>
+  </div>
+}

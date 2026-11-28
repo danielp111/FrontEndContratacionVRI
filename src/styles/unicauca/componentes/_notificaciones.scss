@@ -1,0 +1,83 @@
+// =============================================================================
+// Notificaciones (toasts): arriba a la derecha, 5 s, se cierran con X,
+// una sola visible a la vez. Fondo plano + borde lateral izquierdo de color.
+//
+// <div class="vri-notificaciones">                  (contenedor fijo)
+//   <div class="vri-notificacion vri-notificacion--exito" role="status">
+//     <span class="material-symbols-outlined vri-notificacion__icono">check_circle</span>
+//     <div class="vri-notificacion__cuerpo">
+//       <p class="vri-notificacion__titulo">Contrato guardado</p>
+//       <p class="vri-notificacion__texto">El contrato se registró exitosamente.</p>
+//     </div>
+//     <button class="vri-notificacion__cerrar" aria-label="Cerrar notificación">×</button>
+//   </div>
+// </div>
+// Variantes: --exito, --info, --error, --seguridad (ícono "lock"), --advertencia.
+// Las mismas variantes aplican a alertas en línea: .vri-alerta.vri-alerta--error
+// =============================================================================
+
+$variantes-notificacion: (
+  exito: ($exito-fondo, $exito-acento, $exito-texto),
+  info: ($info-fondo, $info-acento, $info-texto),
+  error: ($error-fondo, $error-acento, $error-texto),
+  seguridad: ($seguridad-fondo, $seguridad-acento, $seguridad-texto),
+  advertencia: ($advertencia-fondo, $advertencia-acento, $advertencia-texto),
+);
+
+.vri-notificaciones {
+  position: fixed;
+  top: 16px;
+  right: 16px;
+  z-index: $zindex-toast;
+  width: min(#{$notificacion-ancho}, calc(100vw - 32px));
+}
+
+.vri-notificacion,
+.vri-alerta {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  padding: 12px 12px 12px 14px;
+  border-left: 4px solid currentColor;
+  border-radius: $radio-xs;
+  font-family: $fuente-cuerpo;
+
+  &__icono { font-size: 20px; line-height: 1; }
+  &__cuerpo { flex: 1 1 auto; }
+  &__titulo { margin: 0; font-weight: 700; font-size: 14px; line-height: 20px; }
+  &__texto { margin: 0; font-size: 12px; line-height: 18px; }
+
+  &__cerrar {
+    border: 0;
+    background: none;
+    padding: 0 4px;
+    font-size: 18px;
+    line-height: 1;
+    color: inherit;
+    cursor: pointer;
+  }
+
+  @each $nombre, $colores in $variantes-notificacion {
+    &--#{$nombre} {
+      background: nth($colores, 1);
+      border-left-color: nth($colores, 2);
+
+      .vri-notificacion__titulo,
+      .vri-notificacion__icono,
+      .vri-notificacion__cerrar,
+      .vri-alerta__titulo,
+      .vri-alerta__icono,
+      .vri-alerta__cerrar { color: nth($colores, 2); }
+
+      .vri-notificacion__texto,
+      .vri-alerta__texto { color: nth($colores, 3); }
+    }
+  }
+}
+
+.vri-notificacion { box-shadow: 0 4px 12px rgba($negro, 0.12); }
+.vri-alerta { margin-bottom: 16px; }
+
+// La advertencia usa amarillo: su título va en el tono de texto para contraste.
+.vri-notificacion--advertencia .vri-notificacion__titulo,
+.vri-alerta--advertencia .vri-alerta__titulo { color: $advertencia-texto; }

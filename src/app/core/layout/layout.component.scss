@@ -1,0 +1,12 @@
+// Enlace para saltar el menú con el teclado (WCAG 2.4.1). Solo se ve con foco.
+.saltar-contenido:focus {
+  position: fixed;
+  top: 8px;
+  left: 8px;
+  z-index: 1080;
+  padding: 8px 16px;
+  background: var(--vri-blanco);
+  color: var(--vri-primario);
+  font-weight: 600;
+  border-radius: var(--vri-radio-xs);
+}

@@ -1,0 +1,68 @@
+// =============================================================================
+// Tokens expuestos como propiedades CSS (--vri-*), para usarlos desde los
+// estilos encapsulados de los componentes Angular sin importar SCSS:
+//   .mi-caja { color: var(--vri-primario); border-radius: var(--vri-radio-md); }
+// =============================================================================
+:root {
+  --vri-primario: #{$color-primario};
+  --vri-primario-light: #{$color-primario-light};
+  --vri-primario-dark: #{$color-primario-dark};
+  --vri-secundario: #{$color-secundario};
+  --vri-secundario-light: #{$color-secundario-light};
+  --vri-secundario-dark: #{$color-secundario-dark};
+  --vri-terciario: #{$color-terciario};
+  --vri-error: #{$color-error};
+  --vri-accesibilidad: #{$color-accesibilidad};
+
+  --vri-blanco: #{$blanco};
+  --vri-texto: #{$texto-principal};
+  --vri-texto-secundario: #{$texto-secundario};
+  --vri-borde: #{$borde-suave};
+  --vri-fondo: #{$fondo-pagina};
+  --vri-miga-de-pan: #{$color-miga-de-pan};
+
+  @each $tono, $valor in $tonos-primario {
+    --vri-primario-#{$tono}: #{$valor};
+  }
+  @each $tono, $valor in $tonos-secundario {
+    --vri-secundario-#{$tono}: #{$valor};
+  }
+  @each $tono, $valor in $tonos-terciario {
+    --vri-terciario-#{$tono}: #{$valor};
+  }
+  @each $tono, $valor in $tonos-neutro {
+    --vri-neutro-#{$tono}: #{$valor};
+  }
+  @each $tono, $valor in $tonos-error {
+    --vri-error-#{$tono}: #{$valor};
+  }
+
+  --vri-exito-fondo: #{$exito-fondo};
+  --vri-exito-acento: #{$exito-acento};
+  --vri-exito-texto: #{$exito-texto};
+  --vri-info-fondo: #{$info-fondo};
+  --vri-info-acento: #{$info-acento};
+  --vri-info-texto: #{$info-texto};
+  --vri-error-fondo: #{$error-fondo};
+  --vri-error-acento: #{$error-acento};
+  --vri-error-texto: #{$error-texto};
+  --vri-seguridad-fondo: #{$seguridad-fondo};
+  --vri-seguridad-acento: #{$seguridad-acento};
+  --vri-seguridad-texto: #{$seguridad-texto};
+  --vri-advertencia-fondo: #{$advertencia-fondo};
+  --vri-advertencia-acento: #{$advertencia-acento};
+  --vri-advertencia-texto: #{$advertencia-texto};
+
+  --vri-fuente-titulos: #{$fuente-titulos};
+  --vri-fuente-cuerpo: #{$fuente-cuerpo};
+
+  --vri-radio-xs: #{$radio-xs};
+  --vri-radio-sm: #{$radio-sm};
+  --vri-radio-md: #{$radio-md};
+  --vri-radio-lg: #{$radio-lg};
+  --vri-radio-xl: #{$radio-xl};
+  --vri-radio-lleno: #{$radio-lleno};
+
+  --vri-sidebar-ancho: #{$sidebar-ancho};
+  --vri-header-alto: #{$header-alto};
+}

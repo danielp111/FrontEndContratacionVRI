@@ -1,0 +1,65 @@
+// =============================================================================
+// Pantalla de login: formulario a la izquierda, foto institucional a la
+// derecha y footer institucional con franja de cinco colores.
+// =============================================================================
+.vri-login {
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+
+  &__cuerpo { flex: 1 1 auto; display: flex; }
+
+  &__panel {
+    flex: 0 0 min(480px, 100%);
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    padding: 48px;
+    gap: 16px;
+
+    .vri-login__logo { max-width: 200px; margin-bottom: 24px; }
+  }
+
+  &__imagen {
+    flex: 1 1 auto;
+    background-size: cover;
+    background-position: center;
+  }
+
+  @include media-breakpoint-down(md) {
+    &__imagen { display: none; }
+    &__panel { padding: 24px 16px; }
+  }
+}
+
+.vri-footer-login {
+  position: relative;
+  background: $fondo-footer-login;
+  padding: 32px 56px 24px;
+  font-size: 12px;
+  line-height: 21px;
+  color: $texto-secundario;
+
+  // Franja superior de cinco colores complementarios
+  &::before {
+    content: "";
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 6px;
+    background: linear-gradient(
+      to right,
+      $complementario-rojo 0 20%,
+      $complementario-naranja 20% 40%,
+      $complementario-amarillo 40% 60%,
+      $complementario-celeste 60% 80%,
+      $complementario-violeta 80% 100%
+    );
+  }
+
+  &__institucion { font-family: $fuente-titulos; font-weight: 700; font-size: 16px; color: $texto-secundario; }
+  &__nit { font-weight: 700; font-size: 12px; }
+  &__legal { text-align: center; margin-top: 24px; }
+  a { color: inherit; }
+}

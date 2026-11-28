@@ -1,0 +1,23 @@
+// =============================================================================
+// Tablas de datos (listados de contratos, pagos, maestros).
+//   <table class="table vri-tabla table-hover">…</table>
+// =============================================================================
+.vri-tabla {
+  --bs-table-hover-bg: #{$table-hover-bg};
+  font-size: 14px;
+
+  > thead th {
+    background: $table-head-bg;
+    color: $table-head-color;
+    font-family: $fuente-titulos;
+    font-weight: 600;
+    font-size: 14px;
+    border-bottom: 2px solid $color-primario;
+    white-space: nowrap;
+  }
+
+  > tbody td { vertical-align: middle; }
+
+  .numero-contrato { font-family: $fuente-titulos; font-weight: 600; color: $color-primario; white-space: nowrap; }
+  .valor-moneda { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+}

@@ -1,0 +1,27 @@
+# features
+
+Una carpeta por área funcional, con los mismos nombres de dominio del backend (`BackEndContratacionVRI`). Cada una tiene sus rutas (`<area>.routes.ts`, cargadas con `loadChildren`), sus pantallas, su servicio HTTP y sus modelos. Un área puede usar `core/` y `shared/`, pero no importa otra área.
+
+| Carpeta | API del backend |
+|---|---|
+| `autenticacion/` | Pantalla de inicio de sesión con Google |
+| `inicio/` | Tablero inicial según el rol |
+| `configuracion/` | Políticas de Protección de Datos y de Seguridad de la Información (menú obligatorio) |
+| `contratos/` | `/api/contratos`, observaciones, cierre y anulación |
+| `terceros/` | `/api/terceros` (personas naturales y jurídicas) |
+| `proyectos/` | `/api/proyectos` |
+| `abogados/` | `/api/abogados` |
+| `reportes/` | Consolidado anual, lista de chequeo SECOP y reporte SIRECI |
+| `maestros/` | Catálogos (ruta `/catalogos`), dependencias, rubros, tipos de contrato y series, clases SIRECI, ordenadores del gasto (solo ADMIN) |
+| `usuarios/` | Usuarios del sistema y su rol (solo ADMIN) |
+
+Estructura sugerida dentro de un área:
+
+```
+contratos/
+  contratos.routes.ts
+  paginas/        pantallas enrutables (listado, formulario, detalle)
+  componentes/    piezas propias del área
+  servicios/      contrato.service.ts (llamadas HTTP)
+  modelos/        interfaces con los nombres de campos del backend
+```

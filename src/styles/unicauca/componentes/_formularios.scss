@@ -1,0 +1,30 @@
+// =============================================================================
+// Formularios: etiquetas en azul, error en NARANJA, campos con radio de 4px.
+// Usar el marcado de Bootstrap (.form-label, .form-control, .is-invalid,
+// .invalid-feedback). El mensaje de error dice qué pasó y cómo corregirlo.
+// =============================================================================
+.form-label .obligatorio {
+  color: $color-secundario;
+  margin-left: 2px;
+}
+
+.invalid-feedback::before {
+  font-family: "Material Symbols Outlined";
+  content: "error";
+  font-size: 14px;
+  vertical-align: -2px;
+  margin-right: 4px;
+}
+
+.form-control:disabled,
+.form-select:disabled {
+  background-color: map-get($tonos-neutro, 90);
+  color: $texto-deshabilitado;
+}
+
+// Campo calculado (solo lectura, lo calcula el sistema)
+.vri-campo-calculado {
+  background-color: map-get($tonos-primario, 98);
+  border-style: dashed;
+  color: $color-primario;
+}
