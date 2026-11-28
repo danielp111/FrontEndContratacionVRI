@@ -101,6 +101,10 @@ $form-invalid-color: $error-acento;
 $form-invalid-border-color: $color-error;
 $form-valid-color: $exito-acento;
 $form-valid-border-color: $exito-acento;
+// Casillas e interruptores sin marcar: el gris por defecto de Bootstrap (25 % de negro)
+// no llega al contraste 3:1 que WCAG 1.4.11 exige a los controles. Neutro 40 da ~6:1.
+$form-check-input-border: 1px solid map-get($tonos-neutro, 40);
+$form-switch-color: map-get($tonos-neutro, 40);
 
 // Tarjetas, modales, toasts, alertas --------------------------------------------
 $card-border-radius: $radio-md;

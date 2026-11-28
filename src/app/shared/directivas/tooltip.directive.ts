@@ -1,0 +1,51 @@
+import { DestroyRef, Directive, ElementRef, afterNextRender, effect, inject, input } from '@angular/core';
+import { Tooltip } from 'bootstrap';
+
+/**
+ * Tooltip de Bootstrap (radio de 8 px según docs/DISENO.md): `<button appTooltip="Editar">`.
+ * Aparece con el puntero y con el foco del teclado. No reemplaza el nombre accesible:
+ * un botón de solo ícono sigue necesitando su `aria-label`.
+ *
+ * Con `[soloSiCortado]="true"` solo aparece si el texto del elemento está cortado con "…"
+ * (`.text-truncate`), para mostrar el valor completo sin repetir los que caben.
+ */
+@Directive({ selector: '[appTooltip]' })
+export class TooltipDirective {
+  readonly appTooltip = input.required<string>();
+  readonly posicionTooltip = input<'top' | 'bottom' | 'left' | 'right'>('top');
+  readonly soloSiCortado = input(false);
+
+  private tooltip?: Tooltip;
+
+  constructor() {
+    const elemento = inject<ElementRef<HTMLElement>>(ElementRef).nativeElement;
+    const destroyRef = inject(DestroyRef);
+
+    afterNextRender(() => {
+      this.tooltip = new Tooltip(elemento, {
+        title: this.appTooltip(),
+        placement: this.posicionTooltip(),
+        trigger: 'hover focus',
+      });
+
+      // Bootstrap permite cancelar la apertura desde el evento show.
+      const alMostrar = (evento: Event) => {
+        if (this.soloSiCortado() && elemento.scrollWidth <= elemento.clientWidth) {
+          evento.preventDefault();
+        }
+      };
+      elemento.addEventListener('show.bs.tooltip', alMostrar);
+
+      destroyRef.onDestroy(() => {
+        elemento.removeEventListener('show.bs.tooltip', alMostrar);
+        this.tooltip?.dispose();
+      });
+    });
+
+    // Si cambia el texto, se actualiza el tooltip ya creado.
+    effect(() => {
+      const texto = this.appTooltip();
+      this.tooltip?.setContent({ '.tooltip-inner': texto });
+    });
+  }
+}

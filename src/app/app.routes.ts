@@ -33,9 +33,7 @@ export const routes: Routes = [
       },
       {
         path: 'catalogos',
-        title: 'Catálogos' + sufijo,
-        loadChildren: () =>
-          import('@features/maestros/catalogos/catalogos.routes').then((m) => m.RUTAS_CATALOGOS),
+        loadChildren: () => import('@features/maestros/maestros.routes').then((m) => m.RUTAS_MAESTROS),
       },
       {
         path: 'reportes',

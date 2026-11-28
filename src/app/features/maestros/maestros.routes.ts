@@ -1,0 +1,13 @@
+import { Routes } from '@angular/router';
+
+/**
+ * Ruta /catalogos: los maestros y catálogos que administra el ADMIN. Cada uno es una ruta hija
+ * y una opción del submenú "Catálogos" (core/layout/menu.ts).
+ */
+export const RUTAS_MAESTROS: Routes = [
+  { path: '', pathMatch: 'full', redirectTo: 'dependencias' },
+  {
+    path: 'dependencias',
+    loadChildren: () => import('./dependencias/dependencias.routes').then((m) => m.RUTAS_DEPENDENCIAS),
+  },
+];

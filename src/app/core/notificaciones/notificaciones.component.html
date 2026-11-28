@@ -1,0 +1,26 @@
+<div class="vri-notificaciones">
+  @if (servicio.actual(); as notificacion) {
+    <!-- El @for con track por id recrea el elemento con cada notificación nueva, para que se anuncie. -->
+    @for (n of [notificacion]; track n.id) {
+      <div
+        class="vri-notificacion vri-notificacion--{{ n.tipo }}"
+        [attr.role]="rol(n.tipo)"
+        (mouseenter)="servicio.pausar()"
+        (mouseleave)="servicio.reanudar()"
+        (focusin)="servicio.pausar()"
+        (focusout)="servicio.reanudar()"
+      >
+        <span class="material-symbols-outlined vri-notificacion__icono" aria-hidden="true">{{ iconos[n.tipo] }}</span>
+        <div class="vri-notificacion__cuerpo">
+          <p class="vri-notificacion__titulo">{{ n.titulo }}</p>
+          @if (n.texto) {
+            <p class="vri-notificacion__texto">{{ n.texto }}</p>
+          }
+        </div>
+        <button type="button" class="vri-notificacion__cerrar" aria-label="Cerrar notificación" (click)="servicio.cerrar()">
+          <span class="material-symbols-outlined" aria-hidden="true">close</span>
+        </button>
+      </div>
+    }
+  }
+</div>

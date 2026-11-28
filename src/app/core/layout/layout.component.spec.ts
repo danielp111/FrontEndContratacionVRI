@@ -21,6 +21,7 @@ describe('LayoutComponent', () => {
             children: [
               { path: 'inicio', component: PaginaPruebaComponent },
               { path: 'contratos', component: PaginaPruebaComponent },
+              { path: 'catalogos/dependencias', component: PaginaPruebaComponent },
             ],
           },
         ]),
@@ -55,5 +56,23 @@ describe('LayoutComponent', () => {
     const boton = document.querySelector('header.vri-header button[aria-controls]');
     expect(boton?.getAttribute('aria-label')).toBe('Abrir menú principal');
     expect(document.getElementById(boton!.getAttribute('aria-controls')!)).not.toBeNull();
+  });
+
+  it('despliega el grupo Catálogos al entrar a una de sus páginas y deja plegarlo', async () => {
+    await harness.navigateByUrl('/catalogos/dependencias');
+    const grupo = document.querySelector<HTMLButtonElement>('.vri-app > nav button[aria-controls]')!;
+    const submenu = document.getElementById(grupo.getAttribute('aria-controls')!)!;
+
+    expect(grupo.textContent).toContain('Catálogos');
+    expect(grupo.getAttribute('aria-expanded')).toBe('true');
+    expect(submenu.hidden).toBe(false);
+    expect(submenu.querySelector('a[aria-current="page"]')!.textContent).toContain('Dependencias');
+
+    grupo.click();
+    await harness.fixture.whenStable();
+    expect(grupo.getAttribute('aria-expanded')).toBe('false');
+    expect(submenu.hidden).toBe(true);
+    // Plegado, el grupo se resalta para indicar que la página actual está dentro.
+    expect(grupo.classList).toContain('activo');
   });
 });
