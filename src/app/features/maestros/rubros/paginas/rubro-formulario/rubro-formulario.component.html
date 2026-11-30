@@ -1,0 +1,112 @@
+@if (esEdicion()) {
+  <h1 class="vri-titulo-pagina"><span>Editar</span> rubro</h1>
+} @else {
+  <h1 class="vri-titulo-pagina"><span>Nuevo</span> rubro</h1>
+}
+
+@if (cargando()) {
+  <div class="d-flex align-items-center gap-2 py-4" role="status">
+    <span class="spinner-border spinner-border-sm" aria-hidden="true"></span>
+    Cargando el rubro…
+  </div>
+} @else if (errorCarga(); as error) {
+  <div class="vri-alerta vri-alerta--error" role="alert">
+    <span class="material-symbols-outlined vri-alerta__icono" aria-hidden="true">error</span>
+    <div class="vri-alerta__cuerpo">
+      <p class="vri-alerta__titulo">No se pudo cargar el rubro</p>
+      <p class="vri-alerta__texto">{{ error.mensaje }}</p>
+    </div>
+  </div>
+  <div class="d-flex flex-wrap gap-2">
+    @if (error.codigoHttp !== 404) {
+      <button type="button" class="btn btn-secundario" (click)="reintentarCarga()">Intentar de nuevo</button>
+    }
+    <a class="btn btn-terciario" routerLink="/catalogos/rubros">Volver al listado</a>
+  </div>
+} @else {
+  @if (rubro(); as r) {
+    <p class="texto-body-3 mb-4">
+      Estado:
+      <span class="vri-estado" [class.vri-estado--activo]="r.activo" [class.vri-estado--inactivo]="!r.activo">
+        {{ r.activo ? 'Activo' : 'Inactivo' }}
+      </span>
+      @if (r.creadoEn) {
+        <span class="ms-3">Creado el {{ r.creadoEn | date: 'dd/MM/yyyy' }}</span>
+      }
+      @if (r.actualizadoEn) {
+        <span class="ms-3">Última actualización: {{ r.actualizadoEn | date: 'dd/MM/yyyy' }}</span>
+      }
+    </p>
+  }
+
+  <form class="formulario" novalidate [formGroup]="formulario" (ngSubmit)="guardar()">
+    <div class="mb-4 campo-codigo">
+      <label class="form-label" for="codigo-rubro">Código<span class="obligatorio" aria-hidden="true">*</span></label>
+      <input
+        #campoCodigo
+        id="codigo-rubro"
+        class="form-control"
+        type="text"
+        autocomplete="off"
+        spellcheck="false"
+        required
+        formControlName="codigo"
+        [class.is-invalid]="mensajeError('codigo')"
+        [attr.aria-invalid]="mensajeError('codigo') ? true : null"
+        aria-describedby="codigo-rubro-ayuda codigo-rubro-error"
+      />
+      <div id="codigo-rubro-ayuda" class="form-text">
+        @if (formulario.controls.codigo.disabled) {
+          <span class="material-symbols-outlined icono-ayuda" aria-hidden="true">info</span>
+          No se puede cambiar: ya hay contratos que usan este rubro.
+        } @else {
+          Tal como lo entrega el sistema financiero, con sus ceros, puntos y guiones.
+        }
+      </div>
+      <div id="codigo-rubro-error" class="invalid-feedback" [class.d-block]="mensajeError('codigo')">
+        {{ mensajeError('codigo') }}
+      </div>
+    </div>
+
+    <div class="mb-4">
+      <label class="form-label" for="nombre-rubro">
+        Nombre (dependencia de afectación)<span class="obligatorio" aria-hidden="true">*</span>
+      </label>
+      <textarea
+        #campoNombre
+        id="nombre-rubro"
+        class="form-control"
+        rows="3"
+        required
+        formControlName="nombre"
+        [class.is-invalid]="mensajeError('nombre')"
+        [attr.aria-invalid]="mensajeError('nombre') ? true : null"
+        aria-describedby="nombre-rubro-ayuda nombre-rubro-error"
+      ></textarea>
+      <div id="nombre-rubro-ayuda" class="form-text">
+        Tal como aparece en el sistema financiero. {{ valores().nombre.length }} de {{ nombreMax }} caracteres.
+      </div>
+      <div id="nombre-rubro-error" class="invalid-feedback" [class.d-block]="mensajeError('nombre')">
+        {{ mensajeError('nombre') }}
+      </div>
+    </div>
+
+    @if (vistaPrevia(); as etiqueta) {
+      <div class="vista-previa mb-4">
+        <p class="texto-body-3 mb-1">Así se verá en los selectores del contrato:</p>
+        <p class="vista-previa__etiqueta mb-0">{{ etiqueta }}</p>
+      </div>
+    }
+
+    <div class="d-flex flex-wrap gap-2">
+      <button type="submit" class="btn btn-primary" [disabled]="guardando()">
+        @if (guardando()) {
+          <span class="spinner-border spinner-border-sm me-2" aria-hidden="true"></span>Guardando…
+        } @else {
+          {{ esEdicion() ? 'Guardar cambios' : 'Crear rubro' }}
+        }
+      </button>
+      <a class="btn btn-terciario" routerLink="/catalogos/rubros">Cancelar</a>
+    </div>
+  </form>
+}

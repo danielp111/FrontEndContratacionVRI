@@ -22,7 +22,10 @@ export const MENU_PRINCIPAL: readonly OpcionMenu[] = [
     etiqueta: 'Catálogos',
     icono: 'list_alt',
     ruta: '/catalogos',
-    hijos: [{ etiqueta: 'Dependencias', ruta: '/catalogos/dependencias' }],
+    hijos: [
+      { etiqueta: 'Dependencias', ruta: '/catalogos/dependencias' },
+      { etiqueta: 'Rubros presupuestales', ruta: '/catalogos/rubros' },
+    ],
   },
   { etiqueta: 'Reportes', icono: 'bar_chart', ruta: '/reportes' },
   { etiqueta: 'Configuración', icono: 'settings', ruta: '/configuracion' },

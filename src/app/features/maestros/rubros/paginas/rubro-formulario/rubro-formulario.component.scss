@@ -1,0 +1,27 @@
+.formulario {
+  max-width: 720px;
+}
+
+.campo-codigo {
+  max-width: 320px;
+}
+
+.icono-ayuda {
+  font-size: 16px;
+  vertical-align: -3px;
+  margin-right: 2px;
+}
+
+// Vista previa de la etiqueta del selector ("1052002 - Museo de Historia Natural")
+.vista-previa {
+  padding: 12px 16px;
+  border-left: 4px solid var(--vri-primario-light);
+  border-radius: var(--vri-radio-xs);
+  background: var(--vri-primario-98);
+
+  &__etiqueta {
+    color: var(--vri-primario);
+    font-weight: 600;
+    overflow-wrap: anywhere;
+  }
+}
