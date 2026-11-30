@@ -1,0 +1,25 @@
+@use '../listado';
+
+.nombre {
+  font-weight: 600;
+}
+
+// En móvil queda solo el ícono Editar.
+@media (max-width: 767.98px) {
+  .col-acciones {
+    width: 64px;
+  }
+}
+
+// Marca los catálogos que el programa usa: inactivarlos deja vacíos selectores de otras pantallas.
+.insignia-sistema {
+  display: inline-block;
+  margin-top: 4px;
+  padding: 0 8px;
+  border-radius: var(--vri-radio-lleno);
+  background: var(--vri-primario-95);
+  color: var(--vri-primario);
+  font-size: 12px;
+  line-height: 20px;
+  white-space: nowrap;
+}

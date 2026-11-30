@@ -1,0 +1,170 @@
+<!-- Cuatro niveles (Catálogos > Listas > la lista > la opción): lleva miga de pan (docs/DISENO.md). -->
+<nav aria-label="Miga de pan">
+  <ol class="breadcrumb">
+    <li class="breadcrumb-item">Catálogos</li>
+    <li class="breadcrumb-item"><a routerLink="/catalogos/listas">Listas</a></li>
+    <li class="breadcrumb-item">
+      <a [routerLink]="rutaLista()">{{ catalogo()?.nombre ?? codigo() }}</a>
+    </li>
+    <li class="breadcrumb-item active" aria-current="page">{{ esEdicion() ? 'Editar opción' : 'Nueva opción' }}</li>
+  </ol>
+</nav>
+
+@if (esEdicion()) {
+  <h1 class="vri-titulo-pagina"><span>Editar</span> opción</h1>
+} @else {
+  <h1 class="vri-titulo-pagina"><span>Nueva</span> opción</h1>
+}
+
+@if (cargando()) {
+  <div class="d-flex align-items-center gap-2 py-4" role="status">
+    <span class="spinner-border spinner-border-sm" aria-hidden="true"></span>
+    Cargando…
+  </div>
+} @else if (errorCarga(); as error) {
+  <div class="vri-alerta vri-alerta--error" role="alert">
+    <span class="material-symbols-outlined vri-alerta__icono" aria-hidden="true">error</span>
+    <div class="vri-alerta__cuerpo">
+      <p class="vri-alerta__titulo">{{ esEdicion() ? 'No se pudo cargar la opción' : 'No se pudo cargar la lista' }}</p>
+      <p class="vri-alerta__texto">{{ error.mensaje }}</p>
+    </div>
+  </div>
+  <div class="d-flex flex-wrap gap-2">
+    @if (error.codigoHttp !== 404) {
+      <button type="button" class="btn btn-secundario" (click)="cargar()">Intentar de nuevo</button>
+    }
+    <a class="btn btn-terciario" routerLink="/catalogos/listas">Volver a las listas</a>
+  </div>
+} @else {
+  @if (item(); as i) {
+    <p class="texto-body-3 mb-4">
+      Estado:
+      <span class="vri-estado" [class.vri-estado--activo]="i.activo" [class.vri-estado--inactivo]="!i.activo">
+        {{ i.activo ? 'Activa' : 'Inactiva' }}
+      </span>
+      @if (i.creadoEn) {
+        <span class="ms-3">Creada el {{ i.creadoEn | date: 'dd/MM/yyyy' }}</span>
+      }
+      @if (i.actualizadoEn) {
+        <span class="ms-3">Última actualización: {{ i.actualizadoEn | date: 'dd/MM/yyyy' }}</span>
+      }
+    </p>
+  }
+
+  <form class="formulario" novalidate [formGroup]="formulario" (ngSubmit)="guardar()">
+    <div class="mb-4 campo-codigo">
+      <label class="form-label" for="codigo-item">Código<span class="obligatorio" aria-hidden="true">*</span></label>
+      <input
+        #campoCodigo
+        id="codigo-item"
+        class="form-control codigo-mayusculas"
+        type="text"
+        autocomplete="off"
+        spellcheck="false"
+        required
+        formControlName="codigo"
+        [class.is-invalid]="mensajeError('codigo')"
+        [attr.aria-invalid]="mensajeError('codigo') ? true : null"
+        aria-describedby="codigo-item-ayuda codigo-item-error"
+      />
+      <div id="codigo-item-ayuda" class="form-text">
+        @if (formulario.controls.codigo.disabled) {
+          <span class="material-symbols-outlined icono-ayuda" aria-hidden="true">info</span>
+          No se puede cambiar: el programa identifica la opción por este código. Si necesita otro, cree una opción
+          nueva e inactive esta.
+        } @else {
+          Identificador corto que usa el programa. Se guarda en mayúsculas y no se puede cambiar después. Ej.: CC.
+        }
+      </div>
+      <div id="codigo-item-error" class="invalid-feedback" [class.d-block]="mensajeError('codigo')">
+        {{ mensajeError('codigo') }}
+      </div>
+    </div>
+
+    <div class="mb-4 campo-codigo">
+      <label class="form-label" for="sireci-item">Código SIRECI</label>
+      <input
+        #campoSireci
+        id="sireci-item"
+        class="form-control codigo-mayusculas"
+        type="text"
+        autocomplete="off"
+        spellcheck="false"
+        formControlName="codigoSireci"
+        [class.is-invalid]="mensajeError('codigoSireci')"
+        [attr.aria-invalid]="mensajeError('codigoSireci') ? true : null"
+        aria-describedby="sireci-item-ayuda sireci-item-error"
+      />
+      <div id="sireci-item-ayuda" class="form-text">
+        Opcional: el número que pide la Contraloría. Ej.: 3 en «3 CÉDULA DE CIUDADANÍA».
+      </div>
+      <div id="sireci-item-error" class="invalid-feedback" [class.d-block]="mensajeError('codigoSireci')">
+        {{ mensajeError('codigoSireci') }}
+      </div>
+    </div>
+
+    <div class="mb-4">
+      <label class="form-label" for="nombre-item">Nombre<span class="obligatorio" aria-hidden="true">*</span></label>
+      <input
+        #campoNombre
+        id="nombre-item"
+        class="form-control"
+        type="text"
+        autocomplete="off"
+        required
+        formControlName="nombre"
+        [class.is-invalid]="mensajeError('nombre')"
+        [attr.aria-invalid]="mensajeError('nombre') ? true : null"
+        aria-describedby="nombre-item-ayuda nombre-item-error"
+      />
+      <div id="nombre-item-ayuda" class="form-text">
+        Tal como lo escribe el SIRECI, con tildes. {{ valores().nombre.length }} de {{ nombreMax }} caracteres.
+      </div>
+      <div id="nombre-item-error" class="invalid-feedback" [class.d-block]="mensajeError('nombre')">
+        {{ mensajeError('nombre') }}
+      </div>
+    </div>
+
+    <div class="mb-4 campo-corto">
+      <label class="form-label" for="orden-item">Orden</label>
+      <input
+        #campoOrden
+        id="orden-item"
+        class="form-control"
+        type="number"
+        min="0"
+        step="1"
+        inputmode="numeric"
+        formControlName="orden"
+        [class.is-invalid]="mensajeError('orden')"
+        [attr.aria-invalid]="mensajeError('orden') ? true : null"
+        aria-describedby="orden-item-ayuda orden-item-error"
+      />
+      <div id="orden-item-ayuda" class="form-text">
+        Posición en el selector; con el mismo orden se ordena por nombre.
+        {{ esEdicion() ? 'Vacío conserva el actual.' : 'Vacío equivale a 0.' }}
+      </div>
+      <div id="orden-item-error" class="invalid-feedback" [class.d-block]="mensajeError('orden')">
+        {{ mensajeError('orden') }}
+      </div>
+    </div>
+
+    @if (vistaPrevia(); as etiqueta) {
+      <div class="vista-previa mb-4">
+        <p class="texto-body-3 mb-1">Así se verá en los selectores:</p>
+        <p class="vista-previa__etiqueta mb-0">{{ etiqueta }}</p>
+      </div>
+    }
+
+    <div class="d-flex flex-wrap gap-2">
+      <button type="submit" class="btn btn-primary" [disabled]="guardando()">
+        @if (guardando()) {
+          <span class="spinner-border spinner-border-sm me-2" aria-hidden="true"></span>Guardando…
+        } @else {
+          {{ esEdicion() ? 'Guardar cambios' : 'Crear opción' }}
+        }
+      </button>
+      <a class="btn btn-terciario" [routerLink]="rutaLista()">Cancelar</a>
+    </div>
+  </form>
+}
