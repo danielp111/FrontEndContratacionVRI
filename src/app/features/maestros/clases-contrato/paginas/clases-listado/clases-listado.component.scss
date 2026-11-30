@@ -1,0 +1,57 @@
+@use '../../../estilos/listado';
+
+.filtros__ambito {
+  flex: 0 0 auto;
+  margin: 0;
+  padding: 0;
+  border: 0;
+
+  // El ámbito elegido va relleno, para que se distinga sin depender del matiz del fondo.
+  .btn-check:checked + .btn {
+    --bs-btn-active-bg: var(--vri-primario);
+    --bs-btn-active-color: var(--vri-blanco);
+    --bs-btn-active-border-color: var(--vri-primario);
+  }
+
+  .btn {
+    min-height: 40px;
+  }
+}
+
+.col-codigo {
+  width: 96px;
+}
+
+.col-ambito {
+  width: 120px;
+}
+
+.col-acciones {
+  width: 72px;
+}
+
+.codigo-sireci {
+  font-family: var(--vri-fuente-titulos);
+  font-weight: 600;
+  color: var(--vri-primario);
+  font-variant-numeric: tabular-nums;
+}
+
+.ambito-movil {
+  display: block;
+  font-size: 12px;
+  line-height: 18px;
+  color: var(--vri-texto-secundario);
+}
+
+// Marca la clase 30 OTROS de contratos: el contrato debe describir la otra clase.
+.insignia-otros {
+  display: inline-block;
+  margin-top: 4px;
+  padding: 0 8px;
+  border-radius: var(--vri-radio-lleno);
+  background: var(--vri-primario-95);
+  color: var(--vri-primario);
+  font-size: 12px;
+  line-height: 20px;
+}

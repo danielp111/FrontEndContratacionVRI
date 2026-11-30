@@ -18,7 +18,7 @@ import {
   PATRON_CODIGO_SIRECI,
   etiquetaItem,
 } from '../../modelos/catalogo';
-import { textoONulo, textoRecortado } from '../../modelos/validadores';
+import { textoONulo, textoRecortado } from '@shared/utilidades/validadores';
 import { CatalogoService } from '../../servicios/catalogo.service';
 
 type Campo = 'codigo' | 'codigoSireci' | 'nombre' | 'orden';

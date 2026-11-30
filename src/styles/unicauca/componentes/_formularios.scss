@@ -8,6 +8,15 @@
   margin-left: 2px;
 }
 
+// Leyenda de un grupo de radios o casillas (<fieldset>): se ve igual que una etiqueta de campo,
+// no con el tamaño de título que Bootstrap da a <legend>.
+legend.form-label {
+  float: none;
+  width: auto;
+  font-size: inherit;
+  line-height: inherit;
+}
+
 // Casillas, radios e interruptores: la mano indica que se pueden pulsar, también su etiqueta.
 // Deshabilitados no la llevan (Bootstrap ya les quita los eventos del puntero).
 .form-check-input:not(:disabled),

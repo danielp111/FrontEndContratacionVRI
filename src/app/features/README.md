@@ -12,7 +12,7 @@ Una carpeta por área funcional, con los mismos nombres de dominio del backend (
 | `proyectos/` | `/api/proyectos` |
 | `abogados/` | `/api/abogados` |
 | `reportes/` | Consolidado anual, lista de chequeo SECOP y reporte SIRECI |
-| `maestros/` | Catálogos (ruta `/catalogos`): dependencias, rubros, listas del sistema (`/catalogos/listas`, catálogos y sus opciones), tipos de contrato y series, clases SIRECI, ordenadores del gasto (solo ADMIN) |
+| `maestros/` | Catálogos (ruta `/catalogos`): dependencias, rubros, listas del sistema (`/catalogos/listas`, catálogos y sus opciones), clases de contrato SIRECI (`/catalogos/clases-contrato`), tipos de contrato y series y ordenadores del gasto (solo ADMIN) |
 | `usuarios/` | Usuarios del sistema y su rol (solo ADMIN) |
 
 Estructura sugerida dentro de un área:
