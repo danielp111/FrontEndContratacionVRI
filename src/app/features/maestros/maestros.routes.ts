@@ -14,4 +14,8 @@ export const RUTAS_MAESTROS: Routes = [
     path: 'rubros',
     loadChildren: () => import('./rubros/rubros.routes').then((m) => m.RUTAS_RUBROS),
   },
+  {
+    path: 'listas',
+    loadChildren: () => import('./catalogos/catalogos.routes').then((m) => m.RUTAS_CATALOGOS),
+  },
 ];

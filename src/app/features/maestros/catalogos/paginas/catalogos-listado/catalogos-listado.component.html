@@ -1,0 +1,138 @@
+<div class="encabezado">
+  <h1 class="vri-titulo-pagina"><span>Listas</span> del sistema</h1>
+  <a class="btn btn-primary" routerLink="nuevo">
+    <span class="material-symbols-outlined" aria-hidden="true">add</span>Nueva lista
+  </a>
+</div>
+
+<p>
+  Opciones de los selectores del sistema, como el tipo de identificación o la aseguradora. Entre a una lista para
+  administrar sus opciones. Una lista inactiva deja vacío su selector en los formularios.
+</p>
+
+<form class="filtros" role="search" [formGroup]="filtros">
+  <div class="filtros__buscar">
+    <label class="form-label" for="buscar-catalogo">Buscar</label>
+    <input
+      id="buscar-catalogo"
+      class="form-control"
+      type="search"
+      autocomplete="off"
+      placeholder="Ej.: aseguradora"
+      formControlName="texto"
+    />
+  </div>
+  <div class="filtros__estado">
+    <label class="form-label" for="estado-catalogo">Estado</label>
+    <select id="estado-catalogo" class="form-select" formControlName="estado">
+      <option value="todos">Todas</option>
+      <option value="activos">Activas</option>
+      <option value="inactivos">Inactivas</option>
+    </select>
+  </div>
+  @if (hayFiltros()) {
+    <button type="button" class="btn btn-terciario filtros__limpiar" (click)="limpiarFiltros()">Limpiar filtros</button>
+  }
+</form>
+
+@if (cargando()) {
+  <div class="estado-carga" role="status">
+    <span class="spinner-border spinner-border-sm" aria-hidden="true"></span>
+    Cargando las listas…
+  </div>
+} @else if (errorCarga(); as error) {
+  <div class="vri-alerta vri-alerta--error" role="alert">
+    <span class="material-symbols-outlined vri-alerta__icono" aria-hidden="true">error</span>
+    <div class="vri-alerta__cuerpo">
+      <p class="vri-alerta__titulo">No se pudieron cargar las listas</p>
+      <p class="vri-alerta__texto">{{ error.mensaje }}</p>
+    </div>
+  </div>
+  <button type="button" class="btn btn-secundario" (click)="cargar()">
+    <span class="material-symbols-outlined" aria-hidden="true">refresh</span>Intentar de nuevo
+  </button>
+} @else {
+  <div class="table-responsive">
+    <table class="table vri-tabla table-hover tabla-catalogos">
+      <caption class="visually-hidden">Listas del sistema</caption>
+      <thead>
+        <tr>
+          <th scope="col">Lista</th>
+          <th scope="col" class="col-descripcion d-none d-lg-table-cell">Descripción</th>
+          <th scope="col" class="col-activo">Activo</th>
+          <th scope="col" class="col-acciones text-end">Acciones</th>
+        </tr>
+      </thead>
+      <tbody>
+        @for (catalogo of filtrados(); track catalogo.codigo) {
+          <tr>
+            <td>
+              <a class="nombre text-truncate" [routerLink]="[catalogo.codigo]" [appTooltip]="catalogo.nombre" [soloSiCortado]="true">
+                {{ catalogo.nombre }}
+              </a>
+              <span class="codigo">{{ catalogo.codigo }}</span>
+              @if (esDelSistema(catalogo.codigo)) {
+                <span class="insignia-sistema">Usada por el sistema</span>
+              }
+            </td>
+            <td class="d-none d-lg-table-cell">
+              <span class="descripcion text-truncate" [appTooltip]="catalogo.descripcion ?? ''" [soloSiCortado]="true">
+                {{ catalogo.descripcion ?? '—' }}
+              </span>
+            </td>
+            <td>
+              <div class="form-check form-switch mb-0">
+                <input
+                  class="form-check-input"
+                  type="checkbox"
+                  role="switch"
+                  [id]="'activo-catalogo-' + catalogo.codigo"
+                  [checked]="catalogo.activo"
+                  [disabled]="cambiando().has(catalogo.codigo)"
+                  [attr.aria-label]="'Lista activa: ' + catalogo.nombre"
+                  (change)="cambiarEstado(catalogo, $any($event.target))"
+                />
+                <label
+                  class="form-check-label estado-switch"
+                  [for]="'activo-catalogo-' + catalogo.codigo"
+                  aria-hidden="true"
+                >
+                  {{ catalogo.activo ? 'Activa' : 'Inactiva' }}
+                </label>
+              </div>
+            </td>
+            <td class="text-end acciones">
+              <!-- En pantallas angostas se oculta: el nombre ya lleva a las opciones. -->
+              <a
+                class="btn btn-terciario boton-icono d-none d-md-inline-flex"
+                [routerLink]="[catalogo.codigo]"
+                [attr.aria-label]="'Ver opciones de ' + catalogo.nombre"
+                appTooltip="Ver opciones"
+              >
+                <span class="material-symbols-outlined" aria-hidden="true">format_list_bulleted</span>
+              </a>
+              <a
+                class="btn btn-terciario boton-icono"
+                [routerLink]="[catalogo.codigo, 'editar']"
+                [attr.aria-label]="'Editar ' + catalogo.nombre"
+                appTooltip="Editar"
+              >
+                <span class="material-symbols-outlined" aria-hidden="true">edit</span>
+              </a>
+            </td>
+          </tr>
+        } @empty {
+          <tr>
+            <td colspan="4" class="sin-resultados">
+              @if (hayFiltros()) {
+                No hay listas que coincidan con la búsqueda. Revise el texto o limpie los filtros.
+              } @else {
+                Aún no hay listas registradas. Use «Nueva lista» para crear la primera.
+              }
+            </td>
+          </tr>
+        }
+      </tbody>
+    </table>
+  </div>
+}

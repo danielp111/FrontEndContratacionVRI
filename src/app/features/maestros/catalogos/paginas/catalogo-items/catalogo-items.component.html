@@ -1,0 +1,152 @@
+<a class="btn btn-terciario volver" routerLink="/catalogos/listas">
+  <span class="material-symbols-outlined" aria-hidden="true">arrow_back</span>Volver a las listas
+</a>
+
+@if (cargando()) {
+  <h1 class="vri-titulo-pagina"><span>Opciones</span> de la lista</h1>
+  <div class="estado-carga" role="status">
+    <span class="spinner-border spinner-border-sm" aria-hidden="true"></span>
+    Cargando la lista…
+  </div>
+} @else if (errorCarga(); as error) {
+  <h1 class="vri-titulo-pagina"><span>Opciones</span> de la lista</h1>
+  <div class="vri-alerta vri-alerta--error" role="alert">
+    <span class="material-symbols-outlined vri-alerta__icono" aria-hidden="true">error</span>
+    <div class="vri-alerta__cuerpo">
+      <p class="vri-alerta__titulo">No se pudo cargar la lista</p>
+      <p class="vri-alerta__texto">{{ error.mensaje }}</p>
+    </div>
+  </div>
+  @if (error.codigoHttp !== 404) {
+    <button type="button" class="btn btn-secundario" (click)="cargar()">
+      <span class="material-symbols-outlined" aria-hidden="true">refresh</span>Intentar de nuevo
+    </button>
+  }
+} @else if (catalogo(); as c) {
+  <div class="encabezado">
+    <h1 class="vri-titulo-pagina"><span>Opciones</span> de {{ c.nombre }}</h1>
+    <a class="btn btn-primary" routerLink="items/nuevo">
+      <span class="material-symbols-outlined" aria-hidden="true">add</span>Nueva opción
+    </a>
+  </div>
+
+  <p class="datos-catalogo">
+    <span class="codigo-catalogo">{{ c.codigo }}</span>
+    <span class="vri-estado" [class.vri-estado--activo]="c.activo" [class.vri-estado--inactivo]="!c.activo">
+      {{ c.activo ? 'Activa' : 'Inactiva' }}
+    </span>
+    <a class="btn btn-terciario" [routerLink]="['/catalogos/listas', c.codigo, 'editar']">
+      <span class="material-symbols-outlined" aria-hidden="true">edit</span>Editar lista
+    </a>
+  </p>
+  @if (c.descripcion) {
+    <p>{{ c.descripcion }}</p>
+  }
+  @if (usadaEn(); as pantallas) {
+    <p class="texto-body-3">El sistema usa esta lista en {{ pantallas }}. El código de cada opción no se puede cambiar.</p>
+  }
+
+  @if (!c.activo) {
+    <div class="vri-alerta vri-alerta--advertencia" role="status">
+      <span class="material-symbols-outlined vri-alerta__icono" aria-hidden="true">warning</span>
+      <div class="vri-alerta__cuerpo">
+        <p class="vri-alerta__titulo">La lista está inactiva</p>
+        <p class="vri-alerta__texto">
+          Sus opciones no se ofrecen en los formularios. Actívela desde el listado de listas para volver a usarlas.
+        </p>
+      </div>
+    </div>
+  }
+
+  <form class="filtros" role="search" [formGroup]="filtros">
+    <div class="filtros__buscar">
+      <label class="form-label" for="buscar-item">Buscar</label>
+      <input
+        id="buscar-item"
+        class="form-control"
+        type="search"
+        autocomplete="off"
+        placeholder="Código, código SIRECI o nombre"
+        formControlName="texto"
+      />
+    </div>
+    <div class="filtros__estado">
+      <label class="form-label" for="estado-item">Estado</label>
+      <select id="estado-item" class="form-select" formControlName="estado">
+        <option value="todos">Todas</option>
+        <option value="activos">Activas</option>
+        <option value="inactivos">Inactivas</option>
+      </select>
+    </div>
+    @if (hayFiltros()) {
+      <button type="button" class="btn btn-terciario" (click)="limpiarFiltros()">Limpiar filtros</button>
+    }
+  </form>
+
+  <div class="table-responsive">
+    <table class="table vri-tabla table-hover">
+      <caption class="visually-hidden">Opciones de la lista {{ c.nombre }}, en el orden de los selectores</caption>
+      <thead>
+        <tr>
+          <th scope="col" class="col-orden d-none d-md-table-cell">Orden</th>
+          <th scope="col" class="col-sireci d-none d-md-table-cell">Código SIRECI</th>
+          <th scope="col">Nombre</th>
+          <th scope="col" class="col-activo">Activo</th>
+          <th scope="col" class="col-acciones text-end">Acciones</th>
+        </tr>
+      </thead>
+      <tbody>
+        @for (item of filtrados(); track item.id) {
+          <tr>
+            <td class="orden d-none d-md-table-cell">{{ item.orden }}</td>
+            <td class="d-none d-md-table-cell">{{ item.codigoSireci ?? '—' }}</td>
+            <td>
+              <span class="nombre text-truncate" [appTooltip]="item.nombre" [soloSiCortado]="true">
+                <span class="d-md-none">{{ item.etiqueta }}</span>
+                <span class="d-none d-md-inline">{{ item.nombre }}</span>
+              </span>
+              <span class="codigo">{{ item.codigo }}</span>
+            </td>
+            <td>
+              <div class="form-check form-switch mb-0">
+                <input
+                  class="form-check-input"
+                  type="checkbox"
+                  role="switch"
+                  [id]="'activo-item-' + item.id"
+                  [checked]="item.activo"
+                  [disabled]="cambiando().has(item.id)"
+                  [attr.aria-label]="'Opción activa: ' + item.etiqueta"
+                  (change)="cambiarEstado(item, $any($event.target))"
+                />
+                <label class="form-check-label estado-switch" [for]="'activo-item-' + item.id" aria-hidden="true">
+                  {{ item.activo ? 'Activa' : 'Inactiva' }}
+                </label>
+              </div>
+            </td>
+            <td class="text-end">
+              <a
+                class="btn btn-terciario boton-icono"
+                [routerLink]="['items', item.id, 'editar']"
+                [attr.aria-label]="'Editar ' + item.etiqueta"
+                appTooltip="Editar"
+              >
+                <span class="material-symbols-outlined" aria-hidden="true">edit</span>
+              </a>
+            </td>
+          </tr>
+        } @empty {
+          <tr>
+            <td colspan="5" class="sin-resultados">
+              @if (hayFiltros()) {
+                No hay opciones que coincidan con la búsqueda. Revise el texto o limpie los filtros.
+              } @else {
+                Esta lista aún no tiene opciones. Use «Nueva opción» para crear la primera.
+              }
+            </td>
+          </tr>
+        }
+      </tbody>
+    </table>
+  </div>
+}
