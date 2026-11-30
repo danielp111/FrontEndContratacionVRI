@@ -1,14 +1,24 @@
 import { Routes } from '@angular/router';
 
+import { sesionGuard, sinSesionGuard } from '@core/guardias/sesion.guard';
 import { LayoutComponent } from '@core/layout/layout.component';
 
 const sufijo = ' · Contratación VRI';
 
 export const routes: Routes = [
-  // El login, cuando exista, va aquí: fuera del layout.
+  // Fuera del layout: la pantalla de inicio de sesión no lleva sidebar ni header.
+  {
+    path: 'login',
+    title: 'Iniciar sesión' + sufijo,
+    canActivate: [sinSesionGuard],
+    loadComponent: () => import('@features/autenticacion/login/login.component').then((m) => m.LoginComponent),
+  },
+  // Pantallas internas: exigen sesión vigente (sin ella, llevan a /login?volver=…).
   {
     path: '',
     component: LayoutComponent,
+    canActivate: [sesionGuard],
+    canActivateChild: [sesionGuard],
     children: [
       { path: '', pathMatch: 'full', redirectTo: 'inicio' },
       {

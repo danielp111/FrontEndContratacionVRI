@@ -32,6 +32,26 @@
   }
 }
 
+// Franja institucional de cinco colores complementarios en segmentos iguales (6 px).
+@mixin franja-colores {
+  height: 6px;
+  background: linear-gradient(
+    to right,
+    $complementario-rojo 0 20%,
+    $complementario-naranja 20% 40%,
+    $complementario-amarillo 40% 60%,
+    $complementario-celeste 60% 80%,
+    $complementario-violeta 80% 100%
+  );
+}
+
+// Franja suelta, p. ej. al pie de la pantalla de login: <div class="vri-franja-colores" aria-hidden="true">
+.vri-franja-colores {
+  @include franja-colores;
+  flex: 0 0 auto;
+  width: 100%;
+}
+
 .vri-footer-login {
   position: relative;
   background: $fondo-footer-login;
@@ -42,20 +62,12 @@
 
   // Franja superior de cinco colores complementarios
   &::before {
+    @include franja-colores;
     content: "";
     position: absolute;
     top: 0;
     left: 0;
     right: 0;
-    height: 6px;
-    background: linear-gradient(
-      to right,
-      $complementario-rojo 0 20%,
-      $complementario-naranja 20% 40%,
-      $complementario-amarillo 40% 60%,
-      $complementario-celeste 60% 80%,
-      $complementario-violeta 80% 100%
-    );
   }
 
   &__institucion { font-family: $fuente-titulos; font-weight: 700; font-size: 16px; color: $texto-secundario; }

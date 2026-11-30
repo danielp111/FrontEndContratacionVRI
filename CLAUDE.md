@@ -44,12 +44,11 @@ Escala de referencia (vigencia 2026, enero a marzo): 128 números asignados, 84%
 
 | Rol | Qué hace |
 |---|---|
-| ABOGADO | Crea el contrato, obtiene el número y llena los datos precontractuales y contractuales hasta el acta de inicio. Ve y edita sus contratos. |
-| FINANCIERO | Registra pagos, fecha de certificación de pago, acta final o liquidación y datos de contacto del contratista. |
-| ADMIN | Administra usuarios, maestros, catálogos y consecutivos. |
-| CONSULTA | Solo lectura. |
+| ADMIN | Administrador financiero: usuarios, maestros, catálogos y todos los contratos, incluidos pagos, fecha de certificación de pago, acta final o liquidación. |
+| ABOGADO | Crea el contrato, obtiene el número y llena los datos precontractuales y contractuales hasta el acta de inicio. Ve y edita solo sus contratos. |
+| VICERRECTOR | Vicerrector de Investigaciones. Por ahora solo lectura (sus permisos están por definir). |
 
-Adiciones y observaciones las pueden editar abogados y financiero. Los campos calculados no los edita nadie. La matriz campo por campo está en `INFORMACIÓN VRI.xlsx` y debe aplicarse en el backend, no solo ocultarse en el frontend.
+Son los del enum `Rol` del backend (antes había FINANCIERO, que se unió a ADMIN, y CONSULTA, que pasó a VICERRECTOR). En el frontend: `core/modelos/rol.ts`. Los campos calculados no los edita nadie. La matriz campo por campo está en `INFORMACIÓN VRI.xlsx` y debe aplicarse en el backend, no solo ocultarse en el frontend.
 
 ## Autenticación y autorización
 
@@ -58,6 +57,13 @@ Adiciones y observaciones las pueden editar abogados y financiero. Los campos ca
 - Google solo confirma la identidad. El sistema busca el `usuario` por `google_id` (o por correo en el primer ingreso, y entonces guarda el `google_id`). Si no existe o está inactivo, se niega el acceso: los usuarios los crea un ADMIN, no se auto-registran.
 - El rol del `usuario` decide los permisos, y para ABOGADO el filtro de contratos es `contrato.responsable_id`.
 - Las APIs REST son sin estado: el frontend envía el token en `Authorization: Bearer …` y el backend lo valida en cada petición.
+
+Cómo lo hace el frontend (`core/autenticacion`, `core/guardias`, `core/interceptores`, `features/autenticacion/login`):
+- El botón "Iniciar sesión con Google" (estilo primario, sin Google Identity Services) va a Google por OpenID Connect con `response_type=id_token`, `hd=unicauca.edu.co`, `state` y `nonce` (`GoogleOidcService`). Google vuelve a `/login` con el ID token en el fragmento; se comprueban state, nonce, cliente, emisor, vencimiento, `email_verified` y dominio, y se borra de la URL.
+- **El backend no emite token propio**: es servidor de recursos OAuth2. El token de la sesión es el ID token de Google. `AuthService` llama `GET /api/auth/yo` con él (`{ id, correo, nombre, rol, abogadoId }`; 403 si el usuario no está registrado o está inactivo; 401 si no acepta el token) y guarda la sesión en sessionStorage. Vence con el token (una hora): luego hay que volver a iniciar sesión.
+- `autenticacionInterceptor` agrega `Authorization: Bearer` a las llamadas a la API (si la petición no trae uno) y, ante un 401 con sesión abierta, la cierra y lleva a `/login`. `sesionGuard` protege las pantallas internas (`/login?volver=…`) y `sinSesionGuard` saca de `/login` a quien ya tiene sesión.
+- Configuración: `environment*.ts` → `google.clientId` y `google.dominio`. En Google Cloud, el cliente debe tener como URI de redirección `http://localhost:4200/login` (y la del sistema publicado).
+- Pruebas sin Google contra el backend: tokens locales del backend (`python herramientas/token-local.py <correo>`, perfil `dev`), guardados como sesión en sessionStorage (`vri.sesion`).
 
 ## Ciclo de vida del contrato
 

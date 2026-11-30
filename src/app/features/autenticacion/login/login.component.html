@@ -1,0 +1,95 @@
+<div class="login">
+  <main class="login__panel">
+    <header class="login__marca">
+      @if (logoDisponible()) {
+        <img
+          class="login__logo"
+          src="assets/marca/unicauca-azul.png"
+          alt="Universidad del Cauca"
+          (error)="logoDisponible.set(false)"
+        />
+      } @else {
+        <span class="login__logo-marcador" role="img" aria-label="Universidad del Cauca">
+          <span aria-hidden="true">Universidad<br />del Cauca</span>
+        </span>
+      }
+      <span class="login__separador" aria-hidden="true"></span>
+      <span class="login__dependencia">Vicerrectoría de<br />Investigaciones</span>
+    </header>
+
+    <div class="login__contenido">
+      <h1 class="vri-titulo-pagina login__titulo"><span>Inicio</span> de sesión</h1>
+      <p class="login__sistema">Sistema de Contratación Directa VRI</p>
+
+      @if (aviso(); as a) {
+        <div
+          class="vri-alerta vri-alerta--{{ a.variante }}"
+          [attr.role]="a.variante === 'info' ? 'status' : 'alert'"
+        >
+          <span class="material-symbols-outlined vri-alerta__icono" aria-hidden="true">{{ iconos[a.variante] }}</span>
+          <div class="vri-alerta__cuerpo">
+            <p class="vri-alerta__titulo">{{ a.titulo }}</p>
+            <p class="vri-alerta__texto">{{ a.texto }}</p>
+          </div>
+        </div>
+      }
+
+      @if (verificando()) {
+        <div class="login__verificando" role="status">
+          <span class="spinner-border spinner-border-sm" aria-hidden="true"></span>
+          Verificando su cuenta…
+        </div>
+      } @else {
+        <button
+          type="button"
+          class="btn btn-primary login__boton-google"
+          [disabled]="redirigiendo()"
+          (click)="iniciarConGoogle()"
+        >
+          <span class="login__google-g" aria-hidden="true">
+            <img src="assets/marca/google-g.svg" alt="" width="18" height="18" />
+          </span>
+          {{ redirigiendo() ? 'Abriendo Google…' : 'Iniciar sesión con Google' }}
+        </button>
+      }
+
+      <ul class="login__avisos">
+        <li>
+          <span class="material-symbols-outlined" aria-hidden="true">info</span>
+          <span>Solo personal autorizado de la VRI con correo institucional &#64;{{ dominio }} puede acceder.</span>
+        </li>
+        <li>
+          <span class="material-symbols-outlined" aria-hidden="true">lock</span>
+          <span>
+            @if (politicaDatos) {
+              <a [href]="politicaDatos" target="_blank" rel="noopener">
+                Política de protección de datos personales<span class="visually-hidden"> (se abre en una pestaña nueva)</span>
+              </a>
+            } @else {
+              Política de protección de datos personales <span class="login__pendiente">(enlace por confirmar)</span>
+            }
+          </span>
+        </li>
+      </ul>
+    </div>
+  </main>
+
+  <!-- Fotografías decorativas (alt vacío); no lleva aria-hidden porque incluye el botón de pausa. -->
+  <div class="login__imagen">
+    <app-login-carrusel />
+  </div>
+
+  <div class="vri-franja-colores login__franja" aria-hidden="true"></div>
+</div>
+
+@if (soporte) {
+  <a class="btn btn-primary login__ayuda" [href]="soporte" target="_blank" rel="noopener">
+    <span class="material-symbols-outlined" aria-hidden="true">support_agent</span>
+    ¿Necesita ayuda?<span class="visually-hidden"> (se abre en una pestaña nueva)</span>
+  </a>
+} @else {
+  <button type="button" class="btn btn-primary login__ayuda" (click)="pedirAyuda()">
+    <span class="material-symbols-outlined" aria-hidden="true">support_agent</span>
+    ¿Necesita ayuda?
+  </button>
+}

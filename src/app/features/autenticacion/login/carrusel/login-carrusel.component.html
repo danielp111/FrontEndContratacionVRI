@@ -1,0 +1,25 @@
+<div class="carrusel" (mouseenter)="marcarEncima(true)" (mouseleave)="marcarEncima(false)">
+  @for (foto of fotos(); track foto.src; let i = $index) {
+    <img
+      class="carrusel__foto"
+      [class.carrusel__foto--actual]="i === actual()"
+      [src]="foto.src"
+      [style.object-position]="foto.enfoque ?? 'center'"
+      alt=""
+      [attr.loading]="i === 0 ? 'eager' : 'lazy'"
+      [attr.fetchpriority]="i === 0 ? 'high' : null"
+    />
+  }
+
+  @if (fotos().length > 1) {
+    <button
+      type="button"
+      class="carrusel__pausa"
+      [attr.aria-label]="pausado() ? 'Reanudar el cambio automático de fotografías' : 'Pausar el cambio automático de fotografías'"
+      [attr.aria-pressed]="pausado()"
+      (click)="alternarPausa()"
+    >
+      <span class="material-symbols-outlined" aria-hidden="true">{{ pausado() ? 'play_arrow' : 'pause' }}</span>
+    </button>
+  }
+</div>
