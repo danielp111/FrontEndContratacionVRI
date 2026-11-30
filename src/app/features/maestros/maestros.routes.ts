@@ -15,6 +15,11 @@ export const RUTAS_MAESTROS: Routes = [
     loadChildren: () => import('./rubros/rubros.routes').then((m) => m.RUTAS_RUBROS),
   },
   {
+    path: 'clases-contrato',
+    loadChildren: () =>
+      import('./clases-contrato/clases-contrato.routes').then((m) => m.RUTAS_CLASES_CONTRATO),
+  },
+  {
     path: 'listas',
     loadChildren: () => import('./catalogos/catalogos.routes').then((m) => m.RUTAS_CATALOGOS),
   },

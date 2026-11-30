@@ -1,0 +1,153 @@
+@if (esEdicion()) {
+  <h1 class="vri-titulo-pagina"><span>Editar</span> clase de contrato</h1>
+} @else {
+  <h1 class="vri-titulo-pagina"><span>Nueva</span> clase de contrato</h1>
+}
+
+@if (cargando()) {
+  <div class="d-flex align-items-center gap-2 py-4" role="status">
+    <span class="spinner-border spinner-border-sm" aria-hidden="true"></span>
+    Cargando la clase…
+  </div>
+} @else if (errorCarga(); as error) {
+  <div class="vri-alerta vri-alerta--error" role="alert">
+    <span class="material-symbols-outlined vri-alerta__icono" aria-hidden="true">error</span>
+    <div class="vri-alerta__cuerpo">
+      <p class="vri-alerta__titulo">No se pudo cargar la clase de contrato</p>
+      <p class="vri-alerta__texto">{{ error.mensaje }}</p>
+    </div>
+  </div>
+  <div class="d-flex flex-wrap gap-2">
+    @if (error.codigoHttp !== 404) {
+      <button type="button" class="btn btn-secundario" (click)="reintentarCarga()">Intentar de nuevo</button>
+    }
+    <a class="btn btn-terciario" routerLink="/catalogos/clases-contrato">Volver al listado</a>
+  </div>
+} @else {
+  @if (clase(); as c) {
+    <p class="texto-body-3 mb-4">
+      Estado:
+      <span class="vri-estado" [class.vri-estado--activo]="c.activo" [class.vri-estado--inactivo]="!c.activo">
+        {{ c.activo ? 'Activa' : 'Inactiva' }}
+      </span>
+      @if (c.creadoEn) {
+        <span class="ms-3">Creada el {{ c.creadoEn | date: 'dd/MM/yyyy' }}</span>
+      }
+      @if (c.actualizadoEn) {
+        <span class="ms-3">Última actualización: {{ c.actualizadoEn | date: 'dd/MM/yyyy' }}</span>
+      }
+    </p>
+    @if (c.esOtros) {
+      <div class="vri-alerta vri-alerta--info formulario" role="status">
+        <span class="material-symbols-outlined vri-alerta__icono" aria-hidden="true">info</span>
+        <div class="vri-alerta__cuerpo">
+          <p class="vri-alerta__titulo">Clase «OTROS»</p>
+          <p class="vri-alerta__texto">Los contratos con esta clase deben describir cuál es la otra clase.</p>
+        </div>
+      </div>
+    }
+  }
+
+  <form class="formulario" novalidate [formGroup]="formulario" (ngSubmit)="guardar()">
+    <fieldset class="mb-4" aria-describedby="ambito-clase-ayuda ambito-clase-error">
+      <legend class="form-label">Ámbito<span class="obligatorio" aria-hidden="true">*</span></legend>
+      <div class="d-flex flex-wrap gap-4">
+        <div class="form-check">
+          <input
+            #campoAmbito
+            class="form-check-input"
+            type="radio"
+            id="ambito-contrato"
+            value="CONTRATO"
+            formControlName="ambito"
+            [class.is-invalid]="mensajeError('ambito')"
+          />
+          <label class="form-check-label" for="ambito-contrato">Contrato</label>
+        </div>
+        <div class="form-check">
+          <input
+            class="form-check-input"
+            type="radio"
+            id="ambito-convenio"
+            value="CONVENIO"
+            formControlName="ambito"
+            [class.is-invalid]="mensajeError('ambito')"
+          />
+          <label class="form-check-label" for="ambito-convenio">Convenio</label>
+        </div>
+      </div>
+      <div id="ambito-clase-ayuda" class="form-text">
+        @if (formulario.controls.ambito.disabled) {
+          <span class="material-symbols-outlined icono-ayuda" aria-hidden="true">info</span>
+          El ámbito y el código no se pueden cambiar. Si cambiaron en el SIRECI, cree una clase nueva e inactive esta.
+        } @else {
+          Cada ámbito tiene su propia numeración: las clases de convenio empiezan de nuevo en 1.
+        }
+      </div>
+      <div id="ambito-clase-error" class="invalid-feedback" [class.d-block]="mensajeError('ambito')">
+        {{ mensajeError('ambito') }}
+      </div>
+    </fieldset>
+
+    <div class="mb-4 campo-codigo">
+      <label class="form-label" for="codigo-clase">Código SIRECI<span class="obligatorio" aria-hidden="true">*</span></label>
+      <input
+        #campoCodigo
+        id="codigo-clase"
+        class="form-control"
+        type="number"
+        min="1"
+        step="1"
+        inputmode="numeric"
+        required
+        formControlName="codigoSireci"
+        [class.is-invalid]="mensajeError('codigoSireci')"
+        [attr.aria-invalid]="mensajeError('codigoSireci') ? true : null"
+        aria-describedby="codigo-clase-error"
+      />
+      <div id="codigo-clase-error" class="invalid-feedback" [class.d-block]="mensajeError('codigoSireci')">
+        {{ mensajeError('codigoSireci') }}
+      </div>
+    </div>
+
+    <div class="mb-4">
+      <label class="form-label" for="nombre-clase">Nombre<span class="obligatorio" aria-hidden="true">*</span></label>
+      <input
+        #campoNombre
+        id="nombre-clase"
+        class="form-control"
+        type="text"
+        autocomplete="off"
+        required
+        formControlName="nombre"
+        [class.is-invalid]="mensajeError('nombre')"
+        [attr.aria-invalid]="mensajeError('nombre') ? true : null"
+        aria-describedby="nombre-clase-ayuda nombre-clase-error"
+      />
+      <div id="nombre-clase-ayuda" class="form-text">
+        Texto oficial del SIRECI, en mayúsculas y con tildes. {{ valores().nombre.length }} de {{ nombreMax }} caracteres.
+      </div>
+      <div id="nombre-clase-error" class="invalid-feedback" [class.d-block]="mensajeError('nombre')">
+        {{ mensajeError('nombre') }}
+      </div>
+    </div>
+
+    @if (vistaPrevia(); as etiqueta) {
+      <div class="vista-previa mb-4">
+        <p class="texto-body-3 mb-1">Así se verá en los selectores del contrato:</p>
+        <p class="vista-previa__etiqueta mb-0">{{ etiqueta }}</p>
+      </div>
+    }
+
+    <div class="d-flex flex-wrap gap-2">
+      <button type="submit" class="btn btn-primary" [disabled]="guardando()">
+        @if (guardando()) {
+          <span class="spinner-border spinner-border-sm me-2" aria-hidden="true"></span>Guardando…
+        } @else {
+          {{ esEdicion() ? 'Guardar cambios' : 'Crear clase' }}
+        }
+      </button>
+      <a class="btn btn-terciario" routerLink="/catalogos/clases-contrato">Cancelar</a>
+    </div>
+  </form>
+}
