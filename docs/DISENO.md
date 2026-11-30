@@ -88,7 +88,7 @@ Bootstrap ya está configurado con estos valores: `.card`, `.modal`, `.form-cont
 ```html
 <div class="vri-app">
   <nav class="vri-sidebar" aria-label="Menú principal">
-    <div class="vri-sidebar__logo"><img src="assets/marca/unicauca-vertical-blanco.svg" alt="Universidad del Cauca"></div>
+    <div class="vri-sidebar__logo"><img src="assets/marca/unicauca-horizontal-blanco.png" alt="Universidad del Cauca"></div>
     <ul class="vri-sidebar__menu">
       <li><a class="vri-sidebar__item" routerLink="/contratos" routerLinkActive="activo" ariaCurrentWhenActive="page">
         <span class="material-symbols-outlined" aria-hidden="true">description</span>Contratos</a></li>
@@ -170,7 +170,7 @@ Se usa Material Symbols Outlined (`<span class="material-symbols-outlined" aria-
 
 ## Logos
 
-Los archivos oficiales van en `src/assets/marca/`: `unicauca-vertical-blanco.svg` para el sidebar y `unicauca-azul.svg` para el login. No se recortan del PDF ni se redibujan. Si todavía no existen, se deja el `alt="Universidad del Cauca"` y un marcador de posición.
+Los archivos oficiales van en `src/assets/marca/`: `unicauca-horizontal-blanco.png` para el sidebar (logo horizontal blanco sobre su fondo #000066, igual al del sidebar; se le quitó solo el margen y la sombra de presentación, sin tocar el logo) y `unicauca-azul.png` para el login (logo vertical azul con escudo, fondo transparente; en pantalla mide 96 px de alto para que el escudo se distinga). No se recortan del PDF ni se redibujan. Si todavía no existen, se deja el `alt="Universidad del Cauca"` y un marcador de posición.
 
 ## Redacción
 

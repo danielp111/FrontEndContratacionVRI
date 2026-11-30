@@ -10,6 +10,7 @@ import {
 } from '@angular/core';
 import { Dropdown } from 'bootstrap';
 
+import { AuthService } from '@core/autenticacion/auth.service';
 import { UsuarioActualService } from '@core/autenticacion/usuario-actual.service';
 import { NOMBRE_SISTEMA } from '@core/configuracion/aplicacion';
 
@@ -28,6 +29,7 @@ export class HeaderComponent {
 
   protected readonly nombreSistema = NOMBRE_SISTEMA;
   protected readonly sesion = inject(UsuarioActualService);
+  private readonly auth = inject(AuthService);
 
   private readonly botonUsuario = viewChild<ElementRef<HTMLButtonElement>>('botonUsuario');
 
@@ -42,7 +44,8 @@ export class HeaderComponent {
     });
   }
 
+  /** Borra la sesión y lleva a /login. */
   protected cerrarSesion(): void {
-    this.sesion.cerrarSesion();
+    this.auth.cerrarSesion();
   }
 }

@@ -4,19 +4,12 @@ import { ETIQUETAS_ROL } from '@core/modelos/rol';
 import { UsuarioActual } from '@core/modelos/usuario-actual';
 
 /**
- * Usuario con sesión iniciada.
- *
- * Por ahora arranca con un usuario simulado. Cuando exista el inicio de sesión
- * con Google, este servicio recibirá el usuario que devuelva el backend.
+ * Usuario con sesión iniciada, para mostrarlo (header) y, más adelante, filtrar el menú por rol.
+ * Lo llena `AuthService` al iniciar o restaurar la sesión; sin sesión es `null`.
  */
 @Injectable({ providedIn: 'root' })
 export class UsuarioActualService {
-  private readonly usuarioActual = signal<UsuarioActual | null>({
-    nombre: 'Usuario de Prueba',
-    correo: 'usuario.prueba@unicauca.edu.co',
-    rol: 'ADMIN',
-    fotoUrl: null,
-  });
+  private readonly usuarioActual = signal<UsuarioActual | null>(null);
 
   /** Usuario actual, o `null` si no hay sesión. */
   readonly usuario = this.usuarioActual.asReadonly();
@@ -39,8 +32,8 @@ export class UsuarioActualService {
     this.usuarioActual.set(usuario);
   }
 
-  /** Cierra la sesión. Cuando exista el login, además borrará el token y llevará a /login. */
-  cerrarSesion(): void {
+  /** Lo llama `AuthService` al cerrar la sesión. Para cerrar sesión use `AuthService.cerrarSesion()`. */
+  limpiar(): void {
     this.usuarioActual.set(null);
   }
 }

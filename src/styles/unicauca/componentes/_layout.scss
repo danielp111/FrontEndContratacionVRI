@@ -34,7 +34,8 @@
     margin: 0 16px;
     border-bottom: 1px solid rgba($blanco, 0.4);
 
-    img { max-height: 48px; width: auto; }
+    // Logo horizontal blanco sobre su propio fondo $color-primario (el mismo del sidebar).
+    img { max-height: 64px; max-width: 100%; width: auto; }
   }
 
   &__menu {
