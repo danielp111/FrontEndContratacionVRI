@@ -14,7 +14,7 @@ export const FOTOS_LOGIN: readonly FotoCarrusel[] = [
 ];
 
 /** Tiempo que dura cada foto antes de pasar a la siguiente. */
-export const INTERVALO_CARRUSEL_MS = 2000;
+export const INTERVALO_CARRUSEL_MS = 3000;
 
 /**
  * Carrusel de fotografías institucionales del login: cambia solo, con un fundido, y sin flechas

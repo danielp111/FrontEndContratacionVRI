@@ -34,15 +34,15 @@ describe('LoginCarruselComponent', () => {
     expect(elemento.querySelectorAll('button').length).toBe(1);
   });
 
-  it('cambia sola cada 2 segundos y vuelve a la primera', async () => {
-    expect(INTERVALO_CARRUSEL_MS).toBe(2000);
-    await avanzar(1999);
+  it('cambia sola cada 3 segundos y vuelve a la primera', async () => {
+    expect(INTERVALO_CARRUSEL_MS).toBe(3000);
+    await avanzar(2999);
     expect(actual()).toBe(0);
     await avanzar(1);
     expect(actual()).toBe(1);
-    await avanzar(2000);
+    await avanzar(3000);
     expect(actual()).toBe(2);
-    await avanzar(2000);
+    await avanzar(3000);
     expect(actual()).toBe(0);
   });
 
@@ -51,20 +51,20 @@ describe('LoginCarruselComponent', () => {
     expect(boton.getAttribute('aria-label')).toContain('Pausar');
 
     boton.click();
-    await avanzar(6000);
+    await avanzar(9000);
     expect(actual()).toBe(0);
     expect(boton.getAttribute('aria-pressed')).toBe('true');
     expect(boton.getAttribute('aria-label')).toContain('Reanudar');
 
     boton.click();
-    await avanzar(2000);
+    await avanzar(3000);
     expect(actual()).toBe(1);
 
     elemento.querySelector('.carrusel')!.dispatchEvent(new MouseEvent('mouseenter'));
-    await avanzar(6000);
+    await avanzar(9000);
     expect(actual()).toBe(1);
     elemento.querySelector('.carrusel')!.dispatchEvent(new MouseEvent('mouseleave'));
-    await avanzar(2000);
+    await avanzar(3000);
     expect(actual()).toBe(2);
   });
 });
