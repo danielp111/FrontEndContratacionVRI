@@ -1,0 +1,49 @@
+@use '../../../estilos/formulario';
+
+.fila-campos {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 16px 24px;
+}
+
+.campo-codigo {
+  flex: 1 1 260px;
+}
+
+.campo-corto {
+  flex: 0 0 160px;
+}
+
+.detalle-serie {
+  padding: 16px;
+  border: 1px solid var(--vri-neutro-80);
+  border-radius: var(--vri-radio-md);
+
+  &__titulo {
+    margin-bottom: 12px;
+    font-size: 16px;
+    color: var(--vri-primario);
+  }
+}
+
+.consulta-consecutivo {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 12px 24px;
+}
+
+.resultado-consecutivo {
+  flex: 1 1 280px;
+  padding-bottom: 8px;
+}
+
+.numero-siguiente {
+  font-family: var(--vri-fuente-titulos);
+  font-weight: 600;
+  color: var(--vri-primario);
+}
+
+.texto-error {
+  color: var(--vri-error-acento);
+}

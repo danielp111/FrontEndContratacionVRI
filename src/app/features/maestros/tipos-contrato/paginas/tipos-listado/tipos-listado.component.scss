@@ -1,0 +1,21 @@
+@use '../../../estilos/listado';
+@use '../../../estilos/tipos-contrato';
+
+.col-serie {
+  width: 220px;
+}
+
+.col-acciones {
+  width: 72px;
+}
+
+@media (max-width: 767.98px) {
+  .col-serie {
+    width: 120px;
+  }
+
+  // En móvil la insignia va debajo del código.
+  .insignia-convenio {
+    margin: 4px 0 0;
+  }
+}
