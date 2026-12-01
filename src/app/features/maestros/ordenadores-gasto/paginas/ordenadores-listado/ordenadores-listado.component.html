@@ -95,7 +95,7 @@
         </tr>
       </thead>
       <tbody>
-        @for (fila of filas(); track fila.ordenador.id) {
+        @for (fila of filasPagina(); track fila.ordenador.id) {
           @let o = fila.ordenador;
           <tr>
             <td>
@@ -175,4 +175,13 @@
       </tbody>
     </table>
   </div>
+
+  <app-paginador
+    etiqueta="periodos"
+    [pagina]="pagina()"
+    [tamanio]="tamanio()"
+    [totalElementos]="filas().length"
+    (paginaCambiada)="pagina.set($event)"
+    (tamanioCambiado)="cambiarTamanio($event)"
+  />
 }

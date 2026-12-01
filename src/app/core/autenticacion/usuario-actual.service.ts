@@ -26,6 +26,15 @@ export class UsuarioActualService {
    */
   readonly esAdmin = computed(() => this.usuarioActual()?.rol === 'ADMIN');
 
+  /**
+   * Crear proyectos y terceros: ADMIN y ABOGADO (el abogado registra al contratista o el proyecto que
+   * le falta para el contrato). Editar e inactivar siguen siendo solo de ADMIN.
+   */
+  readonly puedeCrearProyectosYTerceros = computed(() => {
+    const rol = this.usuarioActual()?.rol;
+    return rol === 'ADMIN' || rol === 'ABOGADO';
+  });
+
   /** Iniciales del nombre, para el avatar cuando no hay foto ("UP"). */
   readonly iniciales = computed(() => {
     const palabras = this.usuarioActual()?.nombre.trim().split(/\s+/) ?? [];

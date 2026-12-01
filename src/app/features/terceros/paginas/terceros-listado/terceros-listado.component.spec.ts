@@ -7,9 +7,10 @@ import { UsuarioActualService } from '@core/autenticacion/usuario-actual.service
 import { Rol } from '@core/modelos/rol';
 import { NotificacionService } from '@core/notificaciones/notificacion.service';
 import { environment } from '@env/environment';
+import { esperarPeticion } from '@shared/utilidades/pruebas';
 
 import { pagina, resumen } from '../datos-prueba';
-import { ESPERA_BUSQUEDA_MS, TercerosListadoComponent } from './terceros-listado.component';
+import { TercerosListadoComponent } from './terceros-listado.component';
 
 describe('TercerosListadoComponent', () => {
   const url = `${environment.apiUrl}/terceros`;
@@ -18,7 +19,8 @@ describe('TercerosListadoComponent', () => {
   let elemento: HTMLElement;
 
   const pendiente = (): TestRequest => http.expectOne((r) => r.url === url);
-  const esperarBusqueda = () => new Promise((r) => setTimeout(r, ESPERA_BUSQUEDA_MS + 50));
+  /** Petición que sale después de la espera del buscador. */
+  const siguiente = () => esperarPeticion(http, (r) => r.url === url);
   const filas = () => [...elemento.querySelectorAll('tbody tr')].map((f) => f.textContent!.replace(/\s+/g, ' ').trim());
 
   async function iniciar(rol: Rol = 'ADMIN'): Promise<void> {
@@ -60,14 +62,13 @@ describe('TercerosListadoComponent', () => {
   it('busca por nombre y filtra por naturaleza', async () => {
     await iniciar();
     await escribir('#buscar-tercero', 'ana');
-    await esperarBusqueda();
-    const porNombre = pendiente();
+    const porNombre = await siguiente();
     expect(porNombre.request.urlWithParams).toBe(`${url}?pagina=0&tamanio=20&nombre=ana`);
     porNombre.flush(pagina([]));
     await fixture.whenStable();
 
     await escribir('#naturaleza-tercero', 'JURIDICA', 'change');
-    const ultima = pendiente();
+    const ultima = await siguiente();
     expect(ultima.request.urlWithParams).toBe(`${url}?pagina=0&tamanio=20&nombre=ana&naturaleza=JURIDICA`);
     ultima.flush(pagina([]));
     await fixture.whenStable();
@@ -77,8 +78,7 @@ describe('TercerosListadoComponent', () => {
   it('el documento se busca como prefijo', async () => {
     await iniciar();
     await escribir('#buscar-tercero', '1061');
-    await esperarBusqueda();
-    const porDocumento = pendiente();
+    const porDocumento = await siguiente();
     expect(porDocumento.request.urlWithParams).toBe(`${url}?pagina=0&tamanio=20&documento=1061`);
     porDocumento.flush(pagina([]));
   });
@@ -92,11 +92,16 @@ describe('TercerosListadoComponent', () => {
     expect(TestBed.inject(NotificacionService).actual()?.titulo).toBe('Tercero inactivado');
   });
 
-  it('a un rol distinto de ADMIN solo le deja consultar', async () => {
+  it('el abogado puede crear, pero no editar ni cambiar el estado', async () => {
     await iniciar('ABOGADO');
-    expect(elemento.querySelector('a[href="/nuevo"]')).toBeNull();
-    expect(elemento.textContent).not.toContain('Nuevo tercero');
+    expect(elemento.textContent).toContain('Nuevo tercero');
     expect(elemento.querySelector('[role="switch"]')).toBeNull();
     expect(elemento.querySelector('tbody a')!.getAttribute('aria-label')).toBe('Ver a Ana Muñoz');
+  });
+
+  it('el vicerrector solo consulta', async () => {
+    await iniciar('VICERRECTOR');
+    expect(elemento.textContent).not.toContain('Nuevo tercero');
+    expect(elemento.querySelector('[role="switch"]')).toBeNull();
   });
 });
