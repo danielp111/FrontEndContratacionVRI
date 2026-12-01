@@ -1,0 +1,56 @@
+@use '../../../maestros/estilos/listado';
+
+.filtros {
+  // El buscador tiene ayuda debajo: los selectores se alinean por arriba, con su etiqueta.
+  align-items: flex-start;
+
+  &__naturaleza,
+  &__estado {
+    flex: 1 1 150px;
+    max-width: 220px;
+  }
+
+  // Alineado con los campos (debajo de la etiqueta), no con la ayuda del buscador.
+  &__limpiar {
+    align-self: flex-start;
+    margin-top: 30px;
+  }
+}
+
+// Mientras llega la nueva página, la anterior se atenúa en lugar de desaparecer.
+.actualizando {
+  opacity: 0.6;
+  transition: opacity 0.15s;
+}
+
+.col-documento {
+  width: 200px;
+}
+
+.col-naturaleza {
+  width: 150px;
+}
+
+.col-acciones {
+  width: 88px;
+}
+
+@media (max-width: 767.98px) {
+  .col-acciones {
+    width: 64px;
+  }
+}
+
+.numero-documento {
+  display: block;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.tipo-documento,
+.detalle-movil {
+  display: block;
+  font-size: 12px;
+  line-height: 18px;
+  color: var(--vri-texto-secundario);
+}
