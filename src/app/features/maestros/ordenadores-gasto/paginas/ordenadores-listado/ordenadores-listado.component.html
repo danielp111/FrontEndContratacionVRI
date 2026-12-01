@@ -1,0 +1,178 @@
+<div class="encabezado">
+  <h1 class="vri-titulo-pagina"><span>Ordenadores</span> del gasto</h1>
+  @if (esAdmin()) {
+    <a class="btn btn-primary" routerLink="nuevo">
+      <span class="material-symbols-outlined" aria-hidden="true">add</span>Nuevo periodo
+    </a>
+  }
+</div>
+
+<p>
+  Quién firma los contratos y con qué cargo, por periodos. El contrato guarda el periodo: si la persona cambia de cargo
+  o de delegación, cierre su periodo y cree uno nuevo; los contratos ya firmados conservan el anterior.
+</p>
+
+<dl class="ayuda-estados">
+  <div>
+    <dt><span class="vri-estado vri-estado--activo">Activo</span></dt>
+    <dd>Se ofrece en los contratos suscritos dentro de sus fechas.</dd>
+  </div>
+  <div>
+    <dt><span class="vri-estado vri-estado--inactivo">Inactivo</span></dt>
+    <dd>Dado de baja por error o duplicado. Para cerrarlo, use la fecha hasta.</dd>
+  </div>
+  <div>
+    <dt><span class="vri-estado vri-estado--activo">Vigente</span></dt>
+    <dd>Activo y hoy dentro de sus fechas: puede firmar hoy.</dd>
+  </div>
+</dl>
+
+<form class="filtros" role="search" [formGroup]="filtros">
+  <div class="filtros__buscar">
+    <label class="form-label" for="buscar-ordenador">Buscar</label>
+    <input
+      id="buscar-ordenador"
+      class="form-control"
+      type="search"
+      autocomplete="off"
+      formControlName="texto"
+      aria-describedby="buscar-ordenador-ayuda"
+    />
+    <div id="buscar-ordenador-ayuda" class="form-text">Nombre, cédula o cargo.</div>
+  </div>
+  <div class="filtros__estado">
+    <label class="form-label" for="estado-ordenador">Estado</label>
+    <select id="estado-ordenador" class="form-select" formControlName="estado">
+      <option value="todos">Todos</option>
+      <option value="vigentes">Vigentes hoy</option>
+      <option value="activos">Activos</option>
+      <option value="inactivos">Inactivos</option>
+    </select>
+  </div>
+  <div class="filtros__fecha">
+    <label class="form-label" for="fecha-ordenador">Pueden firmar el</label>
+    <input
+      id="fecha-ordenador"
+      class="form-control"
+      type="date"
+      formControlName="fecha"
+      aria-describedby="fecha-ordenador-ayuda"
+    />
+    <div id="fecha-ordenador-ayuda" class="form-text">Periodos activos que cubren esa fecha.</div>
+  </div>
+  @if (hayFiltros()) {
+    <button type="button" class="btn btn-terciario filtros__limpiar" (click)="limpiarFiltros()">Limpiar filtros</button>
+  }
+</form>
+
+@if (cargando()) {
+  <div class="estado-carga" role="status">
+    <span class="spinner-border spinner-border-sm" aria-hidden="true"></span>
+    Cargando los ordenadores del gasto…
+  </div>
+} @else if (errorCarga(); as error) {
+  <div class="vri-alerta vri-alerta--error" role="alert">
+    <span class="material-symbols-outlined vri-alerta__icono" aria-hidden="true">error</span>
+    <div class="vri-alerta__cuerpo">
+      <p class="vri-alerta__titulo">No se pudieron cargar los ordenadores del gasto</p>
+      <p class="vri-alerta__texto">{{ error.mensaje }}</p>
+    </div>
+  </div>
+  <button type="button" class="btn btn-secundario" (click)="cargar()">
+    <span class="material-symbols-outlined" aria-hidden="true">refresh</span>Intentar de nuevo
+  </button>
+} @else {
+  <div class="table-responsive">
+    <table class="table vri-tabla table-hover">
+      <caption class="visually-hidden">Periodos de ordenadores del gasto, por nombre y el más reciente primero</caption>
+      <thead>
+        <tr>
+          <th scope="col">Ordenador</th>
+          <th scope="col" class="d-none d-md-table-cell">Cargo</th>
+          <th scope="col" class="col-periodo d-none d-lg-table-cell">Periodo</th>
+          <th scope="col" class="col-activo">Activo</th>
+          <th scope="col" class="col-acciones text-end">Acciones</th>
+        </tr>
+      </thead>
+      <tbody>
+        @for (fila of filas(); track fila.ordenador.id) {
+          @let o = fila.ordenador;
+          <tr>
+            <td>
+              <span class="nombre text-truncate" [appTooltip]="o.nombre" [soloSiCortado]="true">{{ o.nombre }}</span>
+              <span class="detalle">Documento {{ o.cedula }}</span>
+              <!-- En pantallas angostas el cargo y el periodo van bajo el nombre. -->
+              <span class="detalle d-md-none">{{ o.cargo }}</span>
+              <span class="detalle d-lg-none">{{ textoPeriodo(o) }}</span>
+            </td>
+            <td class="d-none d-md-table-cell">
+              <span class="cargo">{{ o.cargo }}</span>
+              @if (o.esDelegado) {
+                <span class="insignia-delegado" [appTooltip]="o.actoDelegacion ?? ''">Por delegación</span>
+              }
+            </td>
+            <td class="d-none d-lg-table-cell">
+              <span class="periodo">{{ textoPeriodo(o) }}</span>
+              @if (fila.situacion !== 'inactivo') {
+                <span
+                  class="vri-estado"
+                  [class.vri-estado--activo]="fila.situacion === 'vigente'"
+                  [class.vri-estado--suscrito]="fila.situacion === 'programado'"
+                  [class.vri-estado--inactivo]="fila.situacion === 'cerrado'"
+                >
+                  {{ etiquetasSituacion[fila.situacion] }}
+                </span>
+              }
+            </td>
+            <td>
+              @if (esAdmin()) {
+                <div class="form-check form-switch mb-0">
+                  <input
+                    class="form-check-input"
+                    type="checkbox"
+                    role="switch"
+                    [id]="'activo-ordenador-' + o.id"
+                    [checked]="o.activo"
+                    [disabled]="cambiando().has(o.id)"
+                    [attr.aria-label]="'Periodo activo: ' + o.etiqueta + ', ' + textoPeriodo(o)"
+                    (change)="cambiarEstado(o, $any($event.target))"
+                  />
+                  <label class="form-check-label estado-switch" [for]="'activo-ordenador-' + o.id" aria-hidden="true">
+                    {{ o.activo ? 'Activo' : 'Inactivo' }}
+                  </label>
+                </div>
+              } @else {
+                <span class="vri-estado" [class.vri-estado--activo]="o.activo" [class.vri-estado--inactivo]="!o.activo">
+                  {{ o.activo ? 'Activo' : 'Inactivo' }}
+                </span>
+              }
+            </td>
+            <td class="text-end">
+              <a
+                class="btn btn-terciario boton-icono"
+                [routerLink]="[o.id, 'editar']"
+                [attr.aria-label]="(esAdmin() ? 'Editar el periodo de ' : 'Ver el periodo de ') + o.etiqueta"
+                [appTooltip]="esAdmin() ? 'Editar' : 'Ver'"
+              >
+                <span class="material-symbols-outlined" aria-hidden="true">{{ esAdmin() ? 'edit' : 'visibility' }}</span>
+              </a>
+            </td>
+          </tr>
+        } @empty {
+          <tr>
+            <td colspan="5" class="sin-resultados">
+              @if (fecha(); as f) {
+                Nadie puede firmar el {{ formatearFecha(f) }} con los filtros elegidos. Revise los periodos o limpie los
+                filtros.
+              } @else if (hayFiltros()) {
+                No hay periodos que coincidan con la búsqueda. Revise el texto o limpie los filtros.
+              } @else {
+                Aún no hay ordenadores del gasto. Use «Nuevo periodo» para registrar el primero.
+              }
+            </td>
+          </tr>
+        }
+      </tbody>
+    </table>
+  </div>
+}
