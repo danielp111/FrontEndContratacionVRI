@@ -17,6 +17,7 @@ export const MENU_PRINCIPAL: readonly OpcionMenu[] = [
   { etiqueta: 'Inicio', icono: 'home', ruta: '/inicio' },
   { etiqueta: 'Contratos', icono: 'description', ruta: '/contratos' },
   { etiqueta: 'Terceros', icono: 'groups', ruta: '/terceros' },
+  { etiqueta: 'Proyectos', icono: 'science', ruta: '/proyectos' },
   { etiqueta: 'Abogados', icono: 'gavel', ruta: '/abogados' },
   {
     etiqueta: 'Catálogos',

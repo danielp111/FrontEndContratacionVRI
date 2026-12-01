@@ -7,7 +7,7 @@ import { RouterTestingHarness } from '@angular/router/testing';
 import { UsuarioActualService } from '@core/autenticacion/usuario-actual.service';
 import { Rol } from '@core/modelos/rol';
 import { environment } from '@env/environment';
-import { ESPERA_SELECTOR_MS } from '@features/terceros/componentes/selector-persona/selector-persona.component';
+import { esperarPeticion } from '@shared/utilidades/pruebas';
 import { pagina, resumen } from '@features/terceros/paginas/datos-prueba';
 
 import { HURTADO, PINO, TOLEDO, periodo } from '../datos-prueba';
@@ -41,8 +41,7 @@ describe('OrdenadorFormularioComponent', () => {
 
   async function elegirPersona(texto: string, id: number, nombre: string): Promise<void> {
     await escribir('ordenador-persona', texto);
-    await new Promise((r) => setTimeout(r, ESPERA_SELECTOR_MS + 50));
-    http.expectOne((r) => r.url === urlTerceros).flush(pagina([resumen(id, nombre)]));
+    (await esperarPeticion(http, (r) => r.url === urlTerceros)).flush(pagina([resumen(id, nombre)]));
     await estable();
     raiz().querySelector<HTMLButtonElement>('.resultados__opcion')!.click();
     await estable();

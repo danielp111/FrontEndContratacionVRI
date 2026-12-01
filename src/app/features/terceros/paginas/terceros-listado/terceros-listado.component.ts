@@ -42,7 +42,11 @@ type Resultado = { pagina: PaginaRespuesta<TerceroResumen> } | { error: ErrorRes
 export class TercerosListadoComponent {
   private readonly servicio = inject(TerceroService);
   private readonly notificaciones = inject(NotificacionService);
-  protected readonly esAdmin = inject(UsuarioActualService).esAdmin;
+  private readonly usuario = inject(UsuarioActualService);
+  /** Editar y cambiar el estado: solo ADMIN. */
+  protected readonly esAdmin = this.usuario.esAdmin;
+  /** Crear: ADMIN y ABOGADO. */
+  protected readonly puedeCrear = this.usuario.puedeCrearProyectosYTerceros;
 
   protected readonly etiquetasNaturaleza = ETIQUETAS_NATURALEZA;
   protected readonly documento = (t: TerceroResumen) => documentoConDv(t.numeroDocumento, t.dv);

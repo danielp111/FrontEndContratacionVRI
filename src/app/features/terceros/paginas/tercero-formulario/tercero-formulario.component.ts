@@ -113,7 +113,7 @@ const CAMPO_DEL_BACKEND: Record<string, Campo> = { representanteLegalId: 'repres
  * comparten el formulario: los campos propios de cada una van en un subgrupo que se habilita según la
  * naturaleza (que no cambia después de crear). Obligatorios y límites son los de los DTOPeticion del
  * backend; el DV del NIT y la edad se calculan y se muestran sin poder editarse.
- * Solo ADMIN guarda: los demás roles ven el formulario de solo lectura.
+ * ADMIN y ABOGADO crean; solo ADMIN edita. Los demás ven el formulario de solo lectura.
  */
 @Component({
   selector: 'app-tercero-formulario',
@@ -131,7 +131,7 @@ export class TerceroFormularioComponent implements OnInit {
   private readonly router = inject(Router);
   private readonly host = inject<ElementRef<HTMLElement>>(ElementRef);
   private readonly injector = inject(Injector);
-  protected readonly esAdmin = inject(UsuarioActualService).esAdmin;
+  private readonly usuario = inject(UsuarioActualService);
 
   protected readonly etiquetasNaturaleza = ETIQUETAS_NATURALEZA;
   protected readonly urlPoliticaDatos = ENLACES_INSTITUCIONALES.politicaProteccionDatos;
@@ -231,6 +231,10 @@ export class TerceroFormularioComponent implements OnInit {
   );
 
   protected readonly esEdicion = computed(() => this.id() !== undefined);
+  /** Crear: ADMIN y ABOGADO. Editar: solo ADMIN. Los demás ven el formulario de solo lectura. */
+  protected readonly puedeGuardar = computed(() =>
+    this.esEdicion() ? this.usuario.esAdmin() : this.usuario.puedeCrearProyectosYTerceros(),
+  );
   protected readonly tercero = signal<Tercero | null>(null);
   protected readonly tipos = signal<CatalogoItem[]>([]);
   protected readonly cargando = signal(true);
@@ -310,7 +314,7 @@ export class TerceroFormularioComponent implements OnInit {
         } else {
           this.proponerTipo('NATURAL');
         }
-        if (!this.esAdmin()) {
+        if (!this.puedeGuardar()) {
           this.formulario.disable({ emitEvent: false });
         }
         this.cargando.set(false);

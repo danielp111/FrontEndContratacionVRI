@@ -1,6 +1,6 @@
 <div class="encabezado">
   <h1 class="vri-titulo-pagina"><span>Terceros</span></h1>
-  @if (esAdmin()) {
+  @if (puedeCrear()) {
     <a class="btn btn-primary" routerLink="nuevo">
       <span class="material-symbols-outlined" aria-hidden="true">add</span>Nuevo tercero
     </a>

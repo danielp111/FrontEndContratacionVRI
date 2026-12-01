@@ -8,7 +8,7 @@ import { Rol } from '@core/modelos/rol';
 import { NotificacionService } from '@core/notificaciones/notificacion.service';
 import { environment } from '@env/environment';
 
-import { HURTADO, INACTIVO, PINO, TOLEDO } from '../datos-prueba';
+import { HURTADO, INACTIVO, PINO, TOLEDO, periodo } from '../datos-prueba';
 import { OrdenadoresListadoComponent } from './ordenadores-listado.component';
 
 describe('OrdenadoresListadoComponent', () => {
@@ -86,6 +86,26 @@ describe('OrdenadoresListadoComponent', () => {
     const aviso = TestBed.inject(NotificacionService).actual();
     expect(aviso?.tipo).toBe('error');
     expect(aviso?.texto).toContain('se cruza');
+  });
+
+  it('pagina en el navegador de a 10 y vuelve a la primera página al filtrar', async () => {
+    TestBed.inject(UsuarioActualService).establecer({ nombre: 'Prueba', correo: 'p@unicauca.edu.co', rol: 'ADMIN', fotoUrl: null });
+    fixture = TestBed.createComponent(OrdenadoresListadoComponent);
+    elemento = fixture.nativeElement;
+    await fixture.whenStable();
+    const muchos = Array.from({ length: 12 }, (_, i) => periodo(i + 1, { nombre: `PERSONA ${String(i + 1).padStart(2, '0')}` }));
+    http.expectOne(url).flush(muchos);
+    await fixture.whenStable();
+    expect(nombres().length).toBe(10);
+    expect(elemento.querySelector('app-paginador')!.textContent).toContain('Mostrando 1 a 10 de 12 periodos');
+
+    elemento.querySelector<HTMLButtonElement>('app-paginador [aria-label="Paginación"] li:last-child button')!.click();
+    await fixture.whenStable();
+    expect(nombres()).toEqual(['PERSONA 11', 'PERSONA 12']);
+
+    await cambiar('#buscar-ordenador', 'persona');
+    expect(nombres().length).toBe(10);
+    expect(elemento.querySelector('app-paginador')!.textContent).toContain('Mostrando 1 a 10 de 12 periodos');
   });
 
   it('a un rol distinto de ADMIN solo le deja consultar', async () => {

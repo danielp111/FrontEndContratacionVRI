@@ -1,5 +1,5 @@
 import { Component, computed, inject, signal } from '@angular/core';
-import { toSignal } from '@angular/core/rxjs-interop';
+import { takeUntilDestroyed, toSignal } from '@angular/core/rxjs-interop';
 import { FormControl, FormGroup, ReactiveFormsModule } from '@angular/forms';
 import { RouterLink } from '@angular/router';
 
@@ -7,6 +7,7 @@ import { UsuarioActualService } from '@core/autenticacion/usuario-actual.service
 import { ErrorRespuesta, aErrorRespuesta } from '@core/modelos/error-respuesta';
 import { NotificacionService } from '@core/notificaciones/notificacion.service';
 import { hoyIso } from '@features/terceros/modelos/tercero';
+import { PaginadorComponent } from '@shared/componentes/paginador/paginador.component';
 import { TooltipDirective } from '@shared/directivas/tooltip.directive';
 import { normalizarParaBusqueda } from '@shared/utilidades/texto';
 
@@ -30,7 +31,7 @@ export type FiltroEstado = 'todos' | 'vigentes' | 'activos' | 'inactivos';
  */
 @Component({
   selector: 'app-ordenadores-listado',
-  imports: [ReactiveFormsModule, RouterLink, TooltipDirective],
+  imports: [ReactiveFormsModule, RouterLink, PaginadorComponent, TooltipDirective],
   templateUrl: './ordenadores-listado.component.html',
   styleUrl: './ordenadores-listado.component.scss',
 })
@@ -55,6 +56,9 @@ export class OrdenadoresListadoComponent {
   protected readonly cargando = signal(true);
   protected readonly errorCarga = signal<ErrorRespuesta | null>(null);
   protected readonly cambiando = signal<ReadonlySet<number>>(new Set());
+  /** Página actual (desde 0) y filas por página: la paginación se hace en el navegador. */
+  protected readonly pagina = signal(0);
+  protected readonly tamanio = signal(10);
 
   /** Fecha elegida en "Pueden firmar el", o null. */
   protected readonly fecha = computed(() => this.valoresFiltro().fecha || null);
@@ -76,13 +80,26 @@ export class OrdenadoresListadoComponent {
       .map((o) => ({ ordenador: o, situacion: situacion(o, this.hoy) as Situacion }));
   });
 
+  /** Filas de la página actual. */
+  protected readonly filasPagina = computed(() => {
+    const desde = this.pagina() * this.tamanio();
+    return this.filas().slice(desde, desde + this.tamanio());
+  });
+
   protected readonly hayFiltros = computed(() => {
     const { texto = '', estado = 'todos', fecha = '' } = this.valoresFiltro();
     return texto.trim() !== '' || estado !== 'todos' || fecha !== '';
   });
 
   constructor() {
+    // Al cambiar un filtro, se vuelve a la primera página.
+    this.filtros.valueChanges.pipe(takeUntilDestroyed()).subscribe(() => this.pagina.set(0));
     this.cargar();
+  }
+
+  protected cambiarTamanio(tamanio: number): void {
+    this.tamanio.set(tamanio);
+    this.pagina.set(0);
   }
 
   protected cargar(): void {

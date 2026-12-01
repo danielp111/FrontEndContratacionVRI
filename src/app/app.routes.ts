@@ -37,6 +37,11 @@ export const routes: Routes = [
         loadChildren: () => import('@features/terceros/terceros.routes').then((m) => m.RUTAS_TERCEROS),
       },
       {
+        path: 'proyectos',
+        title: 'Proyectos' + sufijo,
+        loadChildren: () => import('@features/proyectos/proyectos.routes').then((m) => m.RUTAS_PROYECTOS),
+      },
+      {
         path: 'abogados',
         title: 'Abogados' + sufijo,
         loadChildren: () => import('@features/abogados/abogados.routes').then((m) => m.RUTAS_ABOGADOS),

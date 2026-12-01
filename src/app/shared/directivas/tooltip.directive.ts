@@ -6,8 +6,9 @@ import { Tooltip } from 'bootstrap';
  * Aparece con el puntero y con el foco del teclado. No reemplaza el nombre accesible:
  * un botón de solo ícono sigue necesitando su `aria-label`.
  *
- * Con `[soloSiCortado]="true"` solo aparece si el texto del elemento está cortado con "…"
- * (`.text-truncate`), para mostrar el valor completo sin repetir los que caben.
+ * Con `[soloSiCortado]="true"` solo aparece si el texto del elemento está cortado con "…", en una
+ * línea (`.text-truncate`) o en varias (`line-clamp`), para mostrar el valor completo sin repetir
+ * los que caben.
  */
 @Directive({ selector: '[appTooltip]' })
 export class TooltipDirective {
@@ -34,7 +35,9 @@ export class TooltipDirective {
 
       // Bootstrap permite cancelar la apertura desde el evento show.
       const alMostrar = (evento: Event) => {
-        if (this.soloSiCortado() && elemento.scrollWidth <= elemento.clientWidth) {
+        const cortado =
+          elemento.scrollWidth > elemento.clientWidth || elemento.scrollHeight > elemento.clientHeight;
+        if (this.soloSiCortado() && !cortado) {
           evento.preventDefault();
         }
       };

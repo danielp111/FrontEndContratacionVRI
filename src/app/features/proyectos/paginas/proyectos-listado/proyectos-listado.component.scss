@@ -1,0 +1,87 @@
+@use '../../../maestros/estilos/listado';
+
+.filtros {
+  // Los campos de texto tienen ayuda debajo: se alinean por arriba, con su etiqueta.
+  align-items: flex-start;
+
+  &__director {
+    flex: 1 1 200px;
+    max-width: 280px;
+  }
+
+  &__estado {
+    flex: 1 1 150px;
+    max-width: 200px;
+  }
+
+  &__limpiar {
+    margin-top: 30px;
+  }
+}
+
+// Mientras llega la nueva página, la anterior se atenúa en lugar de desaparecer.
+.actualizando {
+  opacity: 0.6;
+  transition: opacity 0.15s;
+}
+
+.col-codigo {
+  width: 120px;
+}
+
+.col-director {
+  width: 240px;
+}
+
+.col-bpin {
+  width: 150px;
+}
+
+.col-acciones {
+  width: 88px;
+}
+
+@media (max-width: 767.98px) {
+  .col-acciones {
+    width: 64px;
+  }
+}
+
+.codigo-proyecto {
+  font-family: var(--vri-fuente-titulos);
+  font-weight: 600;
+  color: var(--vri-primario);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.codigo-movil {
+  display: block;
+  font-size: 12px;
+  line-height: 18px;
+}
+
+// Los nombres de proyecto son largos (hasta 400 caracteres): se muestran dos líneas y el resto en el tooltip.
+.texto-dos-lineas {
+  display: -webkit-box;
+  overflow: hidden;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  line-clamp: 2;
+}
+
+.director {
+  display: block;
+}
+
+.detalle {
+  display: block;
+  font-size: 12px;
+  line-height: 18px;
+  color: var(--vri-texto-secundario);
+}
+
+.bpin {
+  font-variant-numeric: tabular-nums;
+  overflow-wrap: anywhere;
+}

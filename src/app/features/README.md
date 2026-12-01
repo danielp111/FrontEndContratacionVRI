@@ -8,8 +8,8 @@ Una carpeta por área funcional, con los mismos nombres de dominio del backend (
 | `inicio/` | Tablero inicial según el rol |
 | `configuracion/` | Políticas de Protección de Datos y de Seguridad de la Información (menú obligatorio) |
 | `contratos/` | `/api/contratos`, observaciones, cierre y anulación |
-| `terceros/` | `/api/terceros` (personas naturales y jurídicas) |
-| `proyectos/` | `/api/proyectos` |
+| `terceros/` | `/api/terceros` (personas naturales y jurídicas; ADMIN y ABOGADO crean; solo ADMIN edita y cambia el estado) |
+| `proyectos/` | `/api/proyectos` (ADMIN y ABOGADO crean; solo ADMIN edita y cambia el estado) |
 | `abogados/` | `/api/abogados` |
 | `reportes/` | Consolidado anual, lista de chequeo SECOP y reporte SIRECI |
 | `maestros/` | Catálogos (ruta `/catalogos`): dependencias, rubros, listas del sistema (`/catalogos/listas`, catálogos y sus opciones), clases de contrato SIRECI (`/catalogos/clases-contrato`), tipos de contrato y series documentales (`/catalogos/tipos-contrato`, `/catalogos/series-documentales`) y ordenadores del gasto (`/catalogos/ordenadores-gasto`); solo ADMIN los modifica |

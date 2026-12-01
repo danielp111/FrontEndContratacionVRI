@@ -7,8 +7,8 @@ import { RouterTestingHarness } from '@angular/router/testing';
 import { UsuarioActualService } from '@core/autenticacion/usuario-actual.service';
 import { Rol } from '@core/modelos/rol';
 import { environment } from '@env/environment';
+import { esperarPeticion } from '@shared/utilidades/pruebas';
 
-import { ESPERA_SELECTOR_MS } from '../../componentes/selector-persona/selector-persona.component';
 import { ANA, CC, EMPRESA, NIT, TIPOS, pagina, resumen } from '../datos-prueba';
 import { TerceroFormularioComponent } from './tercero-formulario.component';
 
@@ -87,8 +87,8 @@ describe('TerceroFormularioComponent', () => {
     http.expectNone(`${url}/naturales`);
   });
 
-  it('crea una persona natural y envía los opcionales vacíos como null', async () => {
-    await abrir('/terceros/nuevo');
+  it('crea una persona natural (también el abogado) y envía los opcionales vacíos como null', async () => {
+    await abrir('/terceros/nuevo', 'ABOGADO');
     await estable();
     await escribir('tercero-numeroDocumento', ' 1061abc ');
     await escribir('tercero-nombres', ' Ana ');
@@ -139,8 +139,7 @@ describe('TerceroFormularioComponent', () => {
     campo('tercero-consorcio').click();
 
     await escribir('tercero-representanteLegal', 'ana');
-    await new Promise((r) => setTimeout(r, ESPERA_SELECTOR_MS + 50));
-    const busqueda = http.expectOne((r) => r.url === url);
+    const busqueda = await esperarPeticion(http, (r) => r.url === url);
     expect(busqueda.request.urlWithParams).toBe(`${url}?pagina=0&tamanio=8&nombre=ana&naturaleza=NATURAL&activo=true`);
     busqueda.flush(pagina([resumen(7, 'Ana Muñoz')]));
     await estable();
@@ -194,8 +193,15 @@ describe('TerceroFormularioComponent', () => {
     expect(raiz().querySelectorAll('.invalid-feedback.d-block').length).toBe(0);
   });
 
-  it('para un rol distinto de ADMIN el formulario es de solo lectura', async () => {
-    await abrir('/terceros/7/editar', 'VICERRECTOR');
+  it('el vicerrector no puede crear terceros', async () => {
+    await abrir('/terceros/nuevo', 'VICERRECTOR');
+    await estable();
+    expect(raiz().textContent).toContain('Su rol no puede registrar terceros');
+    expect(raiz().querySelector('form')).toBeNull();
+  });
+
+  it('el abogado ve un tercero existente, pero no lo puede editar', async () => {
+    await abrir('/terceros/7/editar', 'ABOGADO');
     http.expectOne(`${url}/7`).flush(ANA);
     await estable();
     expect(raiz().querySelector('h1')!.textContent).toContain('Datos del tercero');
