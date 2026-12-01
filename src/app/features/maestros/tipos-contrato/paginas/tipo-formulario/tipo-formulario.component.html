@@ -1,0 +1,146 @@
+@if (esEdicion()) {
+  <h1 class="vri-titulo-pagina"><span>Editar</span> tipo de contrato</h1>
+} @else {
+  <h1 class="vri-titulo-pagina"><span>Nuevo</span> tipo de contrato</h1>
+}
+
+@if (cargando()) {
+  <div class="d-flex align-items-center gap-2 py-4" role="status">
+    <span class="spinner-border spinner-border-sm" aria-hidden="true"></span>
+    Cargando…
+  </div>
+} @else if (errorCarga(); as error) {
+  <div class="vri-alerta vri-alerta--error" role="alert">
+    <span class="material-symbols-outlined vri-alerta__icono" aria-hidden="true">error</span>
+    <div class="vri-alerta__cuerpo">
+      <p class="vri-alerta__titulo">{{ esEdicion() ? 'No se pudo cargar el tipo de contrato' : 'No se pudieron cargar las series' }}</p>
+      <p class="vri-alerta__texto">{{ error.mensaje }}</p>
+    </div>
+  </div>
+  <div class="d-flex flex-wrap gap-2">
+    @if (error.codigoHttp !== 404) {
+      <button type="button" class="btn btn-secundario" (click)="cargar()">Intentar de nuevo</button>
+    }
+    <a class="btn btn-terciario" routerLink="/catalogos/tipos-contrato">Volver al listado</a>
+  </div>
+} @else {
+  @if (tipo(); as t) {
+    <p class="texto-body-3 mb-4">
+      Estado:
+      <span class="vri-estado" [class.vri-estado--activo]="t.activo" [class.vri-estado--inactivo]="!t.activo">
+        {{ t.activo ? 'Activo' : 'Inactivo' }}
+      </span>
+      @if (t.creadoEn) {
+        <span class="ms-3">Creado el {{ t.creadoEn | date: 'dd/MM/yyyy' }}</span>
+      }
+      @if (t.actualizadoEn) {
+        <span class="ms-3">Última actualización: {{ t.actualizadoEn | date: 'dd/MM/yyyy' }}</span>
+      }
+    </p>
+    @if (!t.nombreYSerieEditables) {
+      <div class="vri-alerta vri-alerta--info formulario" role="status">
+        <span class="material-symbols-outlined vri-alerta__icono" aria-hidden="true">lock</span>
+        <div class="vri-alerta__cuerpo">
+          <p class="vri-alerta__titulo">Este tipo ya tiene contratos</p>
+          <p class="vri-alerta__texto">
+            Su nombre y su serie no se pueden cambiar, porque los números de esos contratos dependen de ellos. Si
+            necesita otro nombre o serie, cree un tipo nuevo e inactive este.
+          </p>
+        </div>
+      </div>
+    }
+  }
+
+  <form class="formulario" novalidate [formGroup]="formulario" (ngSubmit)="guardar()">
+    <div class="mb-4">
+      <label class="form-label" for="nombre-tipo">Nombre<span class="obligatorio" aria-hidden="true">*</span></label>
+      <input
+        #campoNombre
+        id="nombre-tipo"
+        class="form-control"
+        type="text"
+        autocomplete="off"
+        required
+        formControlName="nombre"
+        [class.is-invalid]="mensajeError('nombre')"
+        [attr.aria-invalid]="mensajeError('nombre') ? true : null"
+        aria-describedby="nombre-tipo-ayuda nombre-tipo-error"
+      />
+      <div id="nombre-tipo-ayuda" class="form-text">
+        Con tildes y bien escrito: se muestra en los contratos y reportes. {{ valores().nombre.length }} de
+        {{ nombreMax }} caracteres.
+      </div>
+      <div id="nombre-tipo-error" class="invalid-feedback" [class.d-block]="mensajeError('nombre')">
+        {{ mensajeError('nombre') }}
+      </div>
+    </div>
+
+    <div class="mb-4">
+      <label class="form-label" for="serie-tipo">
+        Serie documental<span class="obligatorio" aria-hidden="true">*</span>
+      </label>
+      <select
+        #campoSerie
+        id="serie-tipo"
+        class="form-select"
+        required
+        formControlName="serieId"
+        [class.is-invalid]="mensajeError('serieId')"
+        [attr.aria-invalid]="mensajeError('serieId') ? true : null"
+        aria-describedby="serie-tipo-ayuda serie-tipo-error"
+      >
+        <option [ngValue]="null" disabled>Elija una serie</option>
+        @for (opcion of opcionesSerie(); track opcion.id) {
+          <option [ngValue]="opcion.id">{{ opcion.etiqueta }}</option>
+        }
+      </select>
+      <div id="serie-tipo-ayuda" class="form-text">
+        Es el prefijo del número del contrato. Solo se ofrecen las series activas.
+        <a routerLink="/catalogos/series-documentales">Administrar series</a>
+      </div>
+      <div id="serie-tipo-error" class="invalid-feedback" [class.d-block]="mensajeError('serieId')">
+        {{ mensajeError('serieId') }}
+      </div>
+    </div>
+
+    @if (valores().serieId) {
+      <div class="vista-previa mb-4" aria-live="polite">
+        @if (compartenSerie().length) {
+          <p class="mb-1">
+            Comparte la numeración con: <strong>{{ compartenSerie().join(', ') }}</strong>.
+          </p>
+        } @else {
+          <p class="mb-1">Ningún otro tipo usa esta serie.</p>
+        }
+        @if (consecutivo(); as c) {
+          <p class="mb-0">
+            El próximo contrato de esta serie en {{ c.anio }} será
+            <span class="vista-previa__etiqueta">{{ c.siguienteNumero }}</span>
+            @if (c.ultimoNumero === 1) {
+              (va 1 número).
+            } @else if (c.ultimoNumero > 1) {
+              (van {{ c.ultimoNumero }} números).
+            } @else {
+              (aún no hay números este año).
+            }
+          </p>
+        }
+      </div>
+    }
+
+    <div class="d-flex flex-wrap gap-2">
+      @if (!formulario.disabled) {
+        <button type="submit" class="btn btn-primary" [disabled]="guardando()">
+          @if (guardando()) {
+            <span class="spinner-border spinner-border-sm me-2" aria-hidden="true"></span>Guardando…
+          } @else {
+            {{ esEdicion() ? 'Guardar cambios' : 'Crear tipo' }}
+          }
+        </button>
+        <a class="btn btn-terciario" routerLink="/catalogos/tipos-contrato">Cancelar</a>
+      } @else {
+        <a class="btn btn-secundario" routerLink="/catalogos/tipos-contrato">Volver al listado</a>
+      }
+    </div>
+  </form>
+}

@@ -1,0 +1,145 @@
+@if (esEdicion()) {
+  <h1 class="vri-titulo-pagina"><span>Editar</span> serie documental</h1>
+} @else {
+  <h1 class="vri-titulo-pagina"><span>Nueva</span> serie documental</h1>
+}
+
+@if (cargando()) {
+  <div class="d-flex align-items-center gap-2 py-4" role="status">
+    <span class="spinner-border spinner-border-sm" aria-hidden="true"></span>
+    Cargando la serie…
+  </div>
+} @else if (errorCarga(); as error) {
+  <div class="vri-alerta vri-alerta--error" role="alert">
+    <span class="material-symbols-outlined vri-alerta__icono" aria-hidden="true">error</span>
+    <div class="vri-alerta__cuerpo">
+      <p class="vri-alerta__titulo">No se pudo cargar la serie documental</p>
+      <p class="vri-alerta__texto">{{ error.mensaje }}</p>
+    </div>
+  </div>
+  <div class="d-flex flex-wrap gap-2">
+    @if (error.codigoHttp !== 404) {
+      <button type="button" class="btn btn-secundario" (click)="reintentarCarga()">Intentar de nuevo</button>
+    }
+    <a class="btn btn-terciario" routerLink="/catalogos/series-documentales">Volver al listado</a>
+  </div>
+} @else {
+  @if (serie(); as s) {
+    <p class="texto-body-3 mb-4">
+      Estado:
+      <span class="vri-estado" [class.vri-estado--activo]="s.activo" [class.vri-estado--inactivo]="!s.activo">
+        {{ s.activo ? 'Activa' : 'Inactiva' }}
+      </span>
+      @if (s.creadoEn) {
+        <span class="ms-3">Creada el {{ s.creadoEn | date: 'dd/MM/yyyy' }}</span>
+      }
+      @if (s.actualizadoEn) {
+        <span class="ms-3">Última actualización: {{ s.actualizadoEn | date: 'dd/MM/yyyy' }}</span>
+      }
+    </p>
+  }
+
+  <form class="formulario" novalidate [formGroup]="formulario" (ngSubmit)="guardar()">
+    <div class="fila-campos mb-4">
+      <div class="campo-codigo">
+        <label class="form-label" for="codigo-serie">Código TRD<span class="obligatorio" aria-hidden="true">*</span></label>
+        <input
+          #campoCodigo
+          id="codigo-serie"
+          class="form-control"
+          type="text"
+          autocomplete="off"
+          spellcheck="false"
+          required
+          formControlName="codigo"
+          [class.is-invalid]="mensajeError()"
+          [attr.aria-invalid]="mensajeError() ? true : null"
+          aria-describedby="codigo-serie-ayuda codigo-serie-error"
+        />
+        <div id="codigo-serie-ayuda" class="form-text">
+          @if (campo().disabled) {
+            <span class="material-symbols-outlined icono-ayuda" aria-hidden="true">lock</span>
+            No se puede cambiar: la serie ya emitió números de contrato.
+          } @else {
+            Tal como aparece en la TRD. Ej.: 6.1-17.13.
+          }
+        </div>
+        <div id="codigo-serie-error" class="invalid-feedback" [class.d-block]="mensajeError()">
+          {{ mensajeError() }}
+        </div>
+      </div>
+
+      <div class="campo-corto">
+        <label class="form-label" for="convenio-serie">Serie de convenio</label>
+        <input
+          id="convenio-serie"
+          class="form-control vri-campo-calculado"
+          type="text"
+          readonly
+          [value]="esConvenio() ? 'Sí' : 'No'"
+          aria-describedby="convenio-serie-ayuda"
+        />
+        <div id="convenio-serie-ayuda" class="form-text">Lo calcula el sistema: Sí para 6.1-18.x.</div>
+      </div>
+    </div>
+
+    @if (serie()) {
+      <section class="detalle-serie mb-4" aria-labelledby="titulo-uso">
+        <h2 id="titulo-uso" class="detalle-serie__titulo">Uso de la serie</h2>
+        <p>
+          Tipos que la usan:
+          @if (tiposQueLaUsan().length) {
+            <strong>{{ tiposQueLaUsan().join(', ') }}</strong>. Comparten el consecutivo.
+          } @else {
+            ninguno. <a routerLink="/catalogos/tipos-contrato">Asígnela a un tipo de contrato</a>.
+          }
+        </p>
+
+        <div class="consulta-consecutivo">
+          <div class="campo-corto">
+            <label class="form-label" for="anio-consecutivo">Año</label>
+            <select id="anio-consecutivo" class="form-select" [formControl]="anioConsulta">
+              @for (anio of anios; track anio) {
+                <option [ngValue]="anio">{{ anio }}</option>
+              }
+            </select>
+          </div>
+          <div class="resultado-consecutivo" aria-live="polite">
+            @if (datoConsecutivo(consecutivo()); as c) {
+              @if (c.ultimoNumero > 0) {
+                <p class="mb-0">
+                  Último número emitido: <strong>{{ c.ultimoNumero }}</strong>. El siguiente será
+                  <span class="numero-siguiente">{{ c.siguienteNumero }}</span>.
+                </p>
+              } @else {
+                <p class="mb-0">
+                  Aún no hay números en {{ c.anio }}. El primero será
+                  <span class="numero-siguiente">{{ c.siguienteNumero }}</span>.
+                </p>
+              }
+            } @else if (errorConsecutivo(consecutivo()); as error) {
+              <p class="mb-0 texto-error">No se pudo consultar el consecutivo: {{ error }}</p>
+            } @else {
+              <p class="mb-0">Consultando…</p>
+            }
+          </div>
+        </div>
+      </section>
+    }
+
+    <div class="d-flex flex-wrap gap-2">
+      @if (!formulario.disabled) {
+        <button type="submit" class="btn btn-primary" [disabled]="guardando()">
+          @if (guardando()) {
+            <span class="spinner-border spinner-border-sm me-2" aria-hidden="true"></span>Guardando…
+          } @else {
+            {{ esEdicion() ? 'Guardar cambios' : 'Crear serie' }}
+          }
+        </button>
+        <a class="btn btn-terciario" routerLink="/catalogos/series-documentales">Cancelar</a>
+      } @else {
+        <a class="btn btn-secundario" routerLink="/catalogos/series-documentales">Volver al listado</a>
+      }
+    </div>
+  </form>
+}

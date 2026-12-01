@@ -25,6 +25,8 @@ export const MENU_PRINCIPAL: readonly OpcionMenu[] = [
     hijos: [
       { etiqueta: 'Dependencias', ruta: '/catalogos/dependencias' },
       { etiqueta: 'Rubros presupuestales', ruta: '/catalogos/rubros' },
+      { etiqueta: 'Tipos de contrato', ruta: '/catalogos/tipos-contrato' },
+      { etiqueta: 'Series documentales', ruta: '/catalogos/series-documentales' },
       { etiqueta: 'Clases de contrato', ruta: '/catalogos/clases-contrato' },
       { etiqueta: 'Listas', ruta: '/catalogos/listas' },
     ],

@@ -1,0 +1,164 @@
+<div class="encabezado">
+  <h1 class="vri-titulo-pagina"><span>Series</span> documentales</h1>
+  <a class="btn btn-primary" routerLink="nueva">
+    <span class="material-symbols-outlined" aria-hidden="true">add</span>Nueva serie
+  </a>
+</div>
+
+<p>
+  Series de la tabla de retención documental (TRD). La serie es el prefijo del número del contrato y lleva un consecutivo
+  por año, compartido por todos los tipos que la usan. Las series 6.1-18.x son de convenio. Una serie inactiva no genera
+  números.
+</p>
+
+<form class="filtros" role="search" [formGroup]="filtros">
+  <div class="filtros__buscar">
+    <label class="form-label" for="buscar-serie">Buscar</label>
+    <input
+      id="buscar-serie"
+      class="form-control"
+      type="search"
+      autocomplete="off"
+      placeholder="Ej.: 6.1-17.13 o pasantía"
+      formControlName="texto"
+    />
+  </div>
+  <div class="filtros__estado">
+    <label class="form-label" for="estado-serie">Estado</label>
+    <select id="estado-serie" class="form-select" formControlName="estado">
+      <option value="todos">Todas</option>
+      <option value="activos">Activas</option>
+      <option value="inactivos">Inactivas</option>
+    </select>
+  </div>
+  <div class="filtros__anio">
+    <label class="form-label" for="anio-serie">Números del año</label>
+    <select id="anio-serie" class="form-select" formControlName="anio">
+      @for (anio of anios; track anio) {
+        <option [ngValue]="anio">{{ anio }}</option>
+      }
+    </select>
+  </div>
+  @if (hayFiltros()) {
+    <button type="button" class="btn btn-terciario" (click)="limpiarFiltros()">Limpiar filtros</button>
+  }
+</form>
+
+@if (cargando()) {
+  <div class="estado-carga" role="status">
+    <span class="spinner-border spinner-border-sm" aria-hidden="true"></span>
+    Cargando las series documentales…
+  </div>
+} @else if (errorCarga(); as error) {
+  <div class="vri-alerta vri-alerta--error" role="alert">
+    <span class="material-symbols-outlined vri-alerta__icono" aria-hidden="true">error</span>
+    <div class="vri-alerta__cuerpo">
+      <p class="vri-alerta__titulo">No se pudieron cargar las series documentales</p>
+      <p class="vri-alerta__texto">{{ error.mensaje }}</p>
+    </div>
+  </div>
+  <button type="button" class="btn btn-secundario" (click)="cargar()">
+    <span class="material-symbols-outlined" aria-hidden="true">refresh</span>Intentar de nuevo
+  </button>
+} @else {
+  @if (consecutivos() === null) {
+    <div class="vri-alerta vri-alerta--advertencia" role="status">
+      <span class="material-symbols-outlined vri-alerta__icono" aria-hidden="true">warning</span>
+      <div class="vri-alerta__cuerpo">
+        <p class="vri-alerta__titulo">No se pudieron consultar los números de {{ anioElegido() }}</p>
+        <p class="vri-alerta__texto">
+          La columna «Último número» queda vacía. Las series se pueden administrar igual; recargue la página más tarde.
+        </p>
+      </div>
+    </div>
+  }
+
+  <div class="table-responsive">
+    <table class="table vri-tabla table-hover" [attr.aria-busy]="cargandoConsecutivos()">
+      <caption class="visually-hidden">Series documentales en orden TRD, con el último número emitido en {{ anioElegido() }}</caption>
+      <thead>
+        <tr>
+          <th scope="col" class="col-codigo">Código</th>
+          <th scope="col" class="d-none d-md-table-cell">Tipos que la usan</th>
+          <th scope="col" class="col-numero text-end">
+            <!-- En móvil el encabezado completo no cabe: queda «Último» y el resto solo para lectores de pantalla. -->
+            Último<span class="d-none d-md-inline"> número {{ anioElegido() }}</span
+            ><span class="visually-hidden d-md-none"> número {{ anioElegido() }}</span>
+          </th>
+          <th scope="col" class="col-activo">Activo</th>
+          <th scope="col" class="col-acciones text-end">Acciones</th>
+        </tr>
+      </thead>
+      <tbody>
+        @for (fila of filas(); track fila.serie.id) {
+          <tr>
+            <td>
+              <span class="codigo-serie">{{ fila.serie.codigo }}</span>
+              @if (fila.serie.esConvenio) {
+                <span class="insignia-convenio">Convenio</span>
+              }
+              <span class="tipos-movil d-md-none">{{ fila.tipos.join(', ') || 'Sin tipos' }}</span>
+            </td>
+            <td class="d-none d-md-table-cell">
+              @if (fila.tipos.length) {
+                <span class="tipos text-truncate" [appTooltip]="fila.tipos.join(', ')" [soloSiCortado]="true">
+                  {{ fila.tipos.join(', ') }}
+                </span>
+              } @else {
+                <span class="sin-tipos">Sin tipos</span>
+              }
+            </td>
+            <td class="text-end numero">
+              @if (fila.consecutivo; as c) {
+                <span class="ultimo" [appTooltip]="'Siguiente: ' + c.siguienteNumero">{{ c.ultimoNumero }}</span>
+                <span class="visually-hidden">. Siguiente: {{ c.siguienteNumero }}</span>
+              } @else if (cargandoConsecutivos()) {
+                <span class="spinner-border spinner-border-sm" aria-hidden="true"></span>
+                <span class="visually-hidden">Cargando</span>
+              } @else {
+                <span aria-hidden="true">—</span><span class="ultimo visually-hidden">Sin dato</span>
+              }
+            </td>
+            <td>
+              <div class="form-check form-switch mb-0">
+                <input
+                  class="form-check-input"
+                  type="checkbox"
+                  role="switch"
+                  [id]="'activo-serie-' + fila.serie.id"
+                  [checked]="fila.serie.activo"
+                  [disabled]="cambiando().has(fila.serie.id)"
+                  [attr.aria-label]="'Serie activa: ' + fila.serie.codigo"
+                  (change)="cambiarEstado(fila.serie, fila.tipos, $any($event.target))"
+                />
+                <label class="form-check-label estado-switch" [for]="'activo-serie-' + fila.serie.id" aria-hidden="true">
+                  {{ fila.serie.activo ? 'Activa' : 'Inactiva' }}
+                </label>
+              </div>
+            </td>
+            <td class="text-end">
+              <a
+                class="btn btn-terciario boton-icono"
+                [routerLink]="[fila.serie.id, 'editar']"
+                [attr.aria-label]="'Editar la serie ' + fila.serie.codigo"
+                appTooltip="Editar"
+              >
+                <span class="material-symbols-outlined" aria-hidden="true">edit</span>
+              </a>
+            </td>
+          </tr>
+        } @empty {
+          <tr>
+            <td colspan="5" class="sin-resultados">
+              @if (hayFiltros()) {
+                No hay series que coincidan con la búsqueda. Revise el texto o limpie los filtros.
+              } @else {
+                Aún no hay series documentales. Use «Nueva serie» para crear la primera.
+              }
+            </td>
+          </tr>
+        }
+      </tbody>
+    </table>
+  </div>
+}

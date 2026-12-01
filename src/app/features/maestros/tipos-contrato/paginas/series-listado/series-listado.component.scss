@@ -1,0 +1,53 @@
+@use '../../../estilos/listado';
+@use '../../../estilos/tipos-contrato';
+
+.filtros__anio {
+  flex: 0 0 140px;
+}
+
+.col-codigo {
+  width: 200px;
+}
+
+.col-numero {
+  width: 170px;
+}
+
+.col-acciones {
+  width: 72px;
+}
+
+.tipos {
+  display: block;
+}
+
+.sin-tipos {
+  color: var(--vri-texto-secundario);
+  font-style: italic;
+}
+
+.numero {
+  font-variant-numeric: tabular-nums;
+  font-weight: 600;
+}
+
+.tipos-movil {
+  display: block;
+  font-size: 12px;
+  line-height: 18px;
+  color: var(--vri-texto-secundario);
+}
+
+@media (max-width: 767.98px) {
+  .col-codigo {
+    width: auto;
+  }
+
+  .col-numero {
+    width: 84px;
+  }
+
+  .insignia-convenio {
+    margin: 4px 0 0;
+  }
+}

@@ -1,0 +1,39 @@
+// Piezas comunes de las pantallas de tipos de contrato y series documentales.
+
+.codigo-serie {
+  font-family: var(--vri-fuente-titulos);
+  font-weight: 600;
+  color: var(--vri-primario);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+// Las series 6.1-18.x son de convenio.
+.insignia-convenio {
+  display: inline-block;
+  margin-left: 8px;
+  padding: 0 8px;
+  border-radius: var(--vri-radio-lleno);
+  background: var(--vri-primario-95);
+  color: var(--vri-primario);
+  font-size: 12px;
+  line-height: 20px;
+  white-space: nowrap;
+}
+
+// Aviso dentro de una fila (p. ej. tipo activo con serie inactiva). Texto oscuro sobre fondo claro:
+// el ícono lleva el color de advertencia y el texto conserva el contraste.
+.aviso-serie {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  margin-top: 4px;
+  font-size: 12px;
+  line-height: 18px;
+  color: var(--vri-texto-secundario);
+
+  .material-symbols-outlined {
+    font-size: 16px;
+    color: var(--vri-error-acento);
+  }
+}
