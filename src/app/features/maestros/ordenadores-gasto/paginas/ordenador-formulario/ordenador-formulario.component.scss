@@ -1,0 +1,22 @@
+@use '../../../estilos/formulario';
+
+// Otros periodos de la persona elegida: ayudan a no crear uno que se cruce.
+.otros-periodos {
+  margin-top: 8px;
+  padding: 8px 12px;
+  border-left: 4px solid var(--vri-primario-light);
+  border-radius: var(--vri-radio-xs);
+  background: var(--vri-primario-98);
+  font-size: 12px;
+  line-height: 21px;
+
+  &__titulo {
+    margin-bottom: 2px;
+    font-weight: 600;
+    color: var(--vri-primario);
+  }
+
+  ul {
+    padding-left: 18px;
+  }
+}

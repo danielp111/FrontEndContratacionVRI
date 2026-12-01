@@ -1,0 +1,93 @@
+@use '../../../estilos/listado';
+
+.filtros {
+  // El buscador y la fecha tienen ayuda debajo: los campos se alinean por arriba, con su etiqueta.
+  align-items: flex-start;
+
+  &__estado {
+    flex: 1 1 150px;
+    max-width: 200px;
+  }
+
+  &__fecha {
+    flex: 1 1 170px;
+    max-width: 200px;
+  }
+
+  &__limpiar {
+    margin-top: 30px;
+  }
+}
+
+// Diferencia entre activo, inactivo y vigente, bajo el texto de introducción.
+// En pantallas anchas los tres estados van en una sola fila.
+.ayuda-estados {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 24px;
+  margin: 0;
+  padding: 8px 12px;
+  border-left: 4px solid var(--vri-primario-light);
+  border-radius: var(--vri-radio-xs);
+
+  > div {
+    display: flex;
+    flex: 1 1 260px;
+    gap: 8px;
+    align-items: baseline;
+  }
+
+  dt {
+    flex: 0 0 auto;
+    font-weight: 400;
+  }
+
+  dd {
+    margin: 0;
+    font-size: 12px;
+    line-height: 18px;
+  }
+}
+
+.col-periodo {
+  width: 260px;
+}
+
+.col-acciones {
+  width: 88px;
+}
+
+@media (max-width: 767.98px) {
+  .col-acciones {
+    width: 64px;
+  }
+}
+
+.detalle {
+  display: block;
+  font-size: 12px;
+  line-height: 18px;
+  color: var(--vri-texto-secundario);
+}
+
+.cargo,
+.periodo {
+  display: block;
+}
+
+.periodo {
+  margin-bottom: 4px;
+  font-variant-numeric: tabular-nums;
+}
+
+// Firma por delegación (el acto de delegación va en el tooltip).
+.insignia-delegado {
+  display: inline-block;
+  margin-top: 4px;
+  padding: 0 8px;
+  border-radius: var(--vri-radio-lleno);
+  background: var(--vri-primario-95);
+  color: var(--vri-primario);
+  font-size: 12px;
+  line-height: 20px;
+}
