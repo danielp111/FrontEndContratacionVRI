@@ -1,0 +1,53 @@
+@use '../../../maestros/estilos/formulario';
+
+// Más ancho que los maestros de un solo campo: los datos van en dos columnas.
+.formulario {
+  max-width: 960px;
+}
+
+.naturaleza {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+
+  // La naturaleza elegida va rellena, para que se distinga sin depender del matiz del fondo.
+  .btn-check:checked + .btn {
+    --bs-btn-active-bg: var(--vri-primario);
+    --bs-btn-active-color: var(--vri-blanco);
+    --bs-btn-active-border-color: var(--vri-primario);
+  }
+
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    min-height: 40px;
+  }
+}
+
+.naturaleza-fija {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  color: var(--vri-primario);
+}
+
+.seccion {
+  margin-bottom: 32px;
+
+  &__titulo {
+    margin-bottom: 16px;
+    padding-bottom: 8px;
+    border-bottom: 1px solid var(--vri-neutro-80);
+    font-family: var(--vri-fuente-titulos);
+    font-size: 18px;
+    font-weight: 600;
+    line-height: 22.5px;
+    color: var(--vri-terciario);
+  }
+}
+
+.politica {
+  margin-top: -8px;
+}

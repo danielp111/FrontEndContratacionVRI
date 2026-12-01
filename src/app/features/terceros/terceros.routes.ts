@@ -1,5 +1,24 @@
 import { Routes } from '@angular/router';
 
-import { TercerosPaginaComponent } from './paginas/terceros-pagina/terceros-pagina.component';
+const sufijo = ' · Contratación VRI';
 
-export const RUTAS_TERCEROS: Routes = [{ path: '', component: TercerosPaginaComponent }];
+/** `/terceros`: listado, creación y edición (natural o jurídica en el mismo formulario). */
+export const RUTAS_TERCEROS: Routes = [
+  {
+    path: '',
+    loadComponent: () =>
+      import('./paginas/terceros-listado/terceros-listado.component').then((m) => m.TercerosListadoComponent),
+  },
+  {
+    path: 'nuevo',
+    title: 'Nuevo tercero' + sufijo,
+    loadComponent: () =>
+      import('./paginas/tercero-formulario/tercero-formulario.component').then((m) => m.TerceroFormularioComponent),
+  },
+  {
+    path: ':id/editar',
+    title: 'Tercero' + sufijo,
+    loadComponent: () =>
+      import('./paginas/tercero-formulario/tercero-formulario.component').then((m) => m.TerceroFormularioComponent),
+  },
+];

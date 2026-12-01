@@ -20,6 +20,12 @@ export class UsuarioActualService {
     return usuario ? ETIQUETAS_ROL[usuario.rol] : '';
   });
 
+  /**
+   * ADMIN administra los maestros (crear, editar, activar). Solo es para la experiencia de usuario:
+   * el backend responde 403 a los demás roles.
+   */
+  readonly esAdmin = computed(() => this.usuarioActual()?.rol === 'ADMIN');
+
   /** Iniciales del nombre, para el avatar cuando no hay foto ("UP"). */
   readonly iniciales = computed(() => {
     const palabras = this.usuarioActual()?.nombre.trim().split(/\s+/) ?? [];

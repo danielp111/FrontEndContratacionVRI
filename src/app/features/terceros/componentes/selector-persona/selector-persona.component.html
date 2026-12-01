@@ -1,0 +1,62 @@
+@if (elegida(); as persona) {
+  <div class="elegida" [class.elegida--invalida]="invalido()">
+    <span class="material-symbols-outlined elegida__icono" aria-hidden="true">person</span>
+    <div class="elegida__texto">
+      <span class="elegida__nombre">{{ persona.nombre }}</span>
+      <span class="elegida__documento">Documento {{ persona.documento }}</span>
+    </div>
+    @if (!deshabilitado()) {
+      <button
+        type="button"
+        class="btn btn-terciario"
+        [attr.aria-label]="'Quitar a ' + persona.nombre + ' y elegir otra persona'"
+        (click)="quitar()"
+      >
+        Cambiar
+      </button>
+    }
+  </div>
+} @else if (deshabilitado()) {
+  <p class="sin-asignar mb-0">Sin asignar</p>
+} @else {
+  <input
+    #campoBusqueda
+    class="form-control"
+    type="search"
+    autocomplete="off"
+    placeholder="Nombre o número de documento"
+    [id]="idCampo()"
+    [formControl]="busqueda"
+    [class.is-invalid]="invalido()"
+    [attr.aria-invalid]="invalido() ? true : null"
+    [attr.aria-describedby]="describedBy()"
+    (blur)="alTocar()"
+  />
+  <div class="resultados" aria-live="polite">
+    @if (buscando()) {
+      <p class="resultados__estado" role="status">
+        <span class="spinner-border spinner-border-sm" aria-hidden="true"></span> Buscando…
+      </p>
+    } @else if (errorBusqueda(); as error) {
+      <p class="resultados__estado resultados__estado--error">No se pudo buscar: {{ error }}</p>
+    } @else if (resultados(); as lista) {
+      @if (lista.length) {
+        <p class="visually-hidden">{{ lista.length }} resultados. Elija uno.</p>
+        <ul class="list-group resultados__lista">
+          @for (tercero of lista; track tercero.id) {
+            <li class="list-group-item p-0">
+              <button type="button" class="list-group-item-action resultados__opcion" (click)="elegir(tercero)">
+                <span class="resultados__nombre">{{ tercero.nombreCompleto }}</span>
+                <span class="resultados__documento">{{ tercero.tipoIdentificacionEtiqueta }} {{ documento(tercero) }}</span>
+              </button>
+            </li>
+          }
+        </ul>
+      } @else {
+        <p class="resultados__estado">
+          No hay personas naturales activas con ese nombre o documento. Revise el texto o registre primero a la persona.
+        </p>
+      }
+    }
+  </div>
+}

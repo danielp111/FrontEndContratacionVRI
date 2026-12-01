@@ -1,0 +1,272 @@
+@if (!esEdicion()) {
+  <h1 class="vri-titulo-pagina"><span>Nuevo</span> tercero</h1>
+} @else if (esAdmin()) {
+  <h1 class="vri-titulo-pagina"><span>Editar</span> tercero</h1>
+} @else {
+  <h1 class="vri-titulo-pagina"><span>Datos</span> del tercero</h1>
+}
+
+<!-- Campo de texto o fecha: etiqueta, ayuda y error enlazados con aria-describedby. -->
+<ng-template #campoTexto let-d>
+  <div [class]="d.columna">
+    <label class="form-label" [for]="'tercero-' + d.campo">
+      {{ d.etiqueta }}@if (d.obligatorio) {<span class="obligatorio" aria-hidden="true">*</span>}
+    </label>
+    <input
+      class="form-control"
+      [id]="'tercero-' + d.campo"
+      [type]="d.tipo ?? 'text'"
+      [attr.autocomplete]="d.autocomplete ?? 'off'"
+      [attr.max]="d.tipo === 'date' ? hoy : null"
+      [attr.required]="d.obligatorio ? '' : null"
+      [class.codigo-mayusculas]="d.mayusculas"
+      [formControl]="d.control"
+      [class.is-invalid]="mensajeError(d.campo)"
+      [attr.aria-invalid]="mensajeError(d.campo) ? true : null"
+      [attr.aria-describedby]="(d.ayuda ? 'tercero-' + d.campo + '-ayuda ' : '') + 'tercero-' + d.campo + '-error'"
+    />
+    @if (d.ayuda) {
+      <div class="form-text" [id]="'tercero-' + d.campo + '-ayuda'">{{ d.ayuda }}</div>
+    }
+    <div class="invalid-feedback" [id]="'tercero-' + d.campo + '-error'" [class.d-block]="mensajeError(d.campo)">
+      {{ mensajeError(d.campo) }}
+    </div>
+  </div>
+</ng-template>
+
+@if (cargando()) {
+  <div class="d-flex align-items-center gap-2 py-4" role="status">
+    <span class="spinner-border spinner-border-sm" aria-hidden="true"></span>
+    Cargando…
+  </div>
+} @else if (errorCarga(); as error) {
+  <div class="vri-alerta vri-alerta--error" role="alert">
+    <span class="material-symbols-outlined vri-alerta__icono" aria-hidden="true">error</span>
+    <div class="vri-alerta__cuerpo">
+      <p class="vri-alerta__titulo">{{ esEdicion() ? 'No se pudo cargar el tercero' : 'No se pudo preparar el formulario' }}</p>
+      <p class="vri-alerta__texto">{{ error.mensaje }}</p>
+    </div>
+  </div>
+  <div class="d-flex flex-wrap gap-2">
+    @if (error.codigoHttp !== 404) {
+      <button type="button" class="btn btn-secundario" (click)="cargar()">Intentar de nuevo</button>
+    }
+    <a class="btn btn-terciario" routerLink="/terceros">Volver al listado</a>
+  </div>
+} @else if (!esEdicion() && !esAdmin()) {
+  <div class="vri-alerta vri-alerta--info" role="status">
+    <span class="material-symbols-outlined vri-alerta__icono" aria-hidden="true">info</span>
+    <div class="vri-alerta__cuerpo">
+      <p class="vri-alerta__titulo">Solo un administrador puede registrar terceros</p>
+      <p class="vri-alerta__texto">Si necesita registrar a un contratista o una entidad, pídaselo al administrador del sistema.</p>
+    </div>
+  </div>
+  <a class="btn btn-secundario" routerLink="/terceros">Volver al listado</a>
+} @else {
+  @if (tercero(); as t) {
+    <p class="texto-body-3 mb-4">
+      Estado:
+      <span class="vri-estado" [class.vri-estado--activo]="t.activo" [class.vri-estado--inactivo]="!t.activo">
+        {{ t.activo ? 'Activo' : 'Inactivo' }}
+      </span>
+      @if (t.creadoEn) {
+        <span class="ms-3">Creado el {{ t.creadoEn | date: 'dd/MM/yyyy' }}</span>
+      }
+      @if (t.actualizadoEn) {
+        <span class="ms-3">Última actualización: {{ t.actualizadoEn | date: 'dd/MM/yyyy' }}</span>
+      }
+    </p>
+  }
+
+  <form class="formulario" novalidate [formGroup]="formulario" (ngSubmit)="guardar()">
+    <!-- Naturaleza: se elige al crear y no cambia después. -->
+    @if (!esEdicion()) {
+      <fieldset class="mb-4">
+        <legend class="form-label">Naturaleza<span class="obligatorio" aria-hidden="true">*</span></legend>
+        <div class="naturaleza" role="radiogroup" aria-describedby="naturaleza-ayuda">
+          <input class="btn-check" type="radio" id="naturaleza-natural" value="NATURAL" formControlName="naturaleza" />
+          <label class="btn btn-secundario" for="naturaleza-natural">
+            <span class="material-symbols-outlined" aria-hidden="true">person</span>Persona natural
+          </label>
+          <input class="btn-check" type="radio" id="naturaleza-juridica" value="JURIDICA" formControlName="naturaleza" />
+          <label class="btn btn-secundario" for="naturaleza-juridica">
+            <span class="material-symbols-outlined" aria-hidden="true">domain</span>Persona jurídica
+          </label>
+        </div>
+        <div id="naturaleza-ayuda" class="form-text">No se puede cambiar después de crear el tercero.</div>
+      </fieldset>
+    } @else {
+      <p class="naturaleza-fija mb-4">
+        <span class="material-symbols-outlined" aria-hidden="true">{{ naturaleza() === 'NATURAL' ? 'person' : 'domain' }}</span>
+        <strong>{{ etiquetasNaturaleza[naturaleza()] }}</strong>
+        <span class="texto-body-3">· La naturaleza no se puede cambiar.</span>
+      </p>
+    }
+
+    <section class="seccion" aria-labelledby="titulo-identificacion">
+      <h2 id="titulo-identificacion" class="seccion__titulo">Identificación</h2>
+      <div class="row g-3">
+        <div class="col-md-8 col-lg-6">
+          <label class="form-label" for="tercero-tipoIdentificacionId">
+            Tipo de identificación<span class="obligatorio" aria-hidden="true">*</span>
+          </label>
+          <select
+            id="tercero-tipoIdentificacionId"
+            class="form-select"
+            required
+            formControlName="tipoIdentificacionId"
+            [class.is-invalid]="mensajeError('tipoIdentificacionId')"
+            [attr.aria-invalid]="mensajeError('tipoIdentificacionId') ? true : null"
+            aria-describedby="tercero-tipoIdentificacionId-ayuda tercero-tipoIdentificacionId-error"
+          >
+            <option [ngValue]="null" disabled>Elija un tipo</option>
+            @for (opcion of opcionesTipo(); track opcion.id) {
+              <option [ngValue]="opcion.id">{{ opcion.etiqueta }}</option>
+            }
+          </select>
+          <div id="tercero-tipoIdentificacionId-ayuda" class="form-text">
+            @if (naturaleza() === 'NATURAL') {
+              Una persona natural no puede tener NIT.
+            } @else {
+              Las entidades se identifican normalmente con NIT.
+            }
+          </div>
+          <div
+            id="tercero-tipoIdentificacionId-error"
+            class="invalid-feedback"
+            [class.d-block]="mensajeError('tipoIdentificacionId')"
+          >
+            {{ mensajeError('tipoIdentificacionId') }}
+          </div>
+        </div>
+        <div class="w-100 d-none d-md-block m-0"></div>
+
+        <ng-container [ngTemplateOutlet]="campoTexto" [ngTemplateOutletContext]="{ $implicit: campos.numeroDocumento }" />
+        @if (esNit()) {
+          <div class="col-4 col-md-2">
+            <label class="form-label" for="tercero-dv">DV</label>
+            <input
+              id="tercero-dv"
+              class="form-control vri-campo-calculado"
+              type="text"
+              readonly
+              [value]="dv()"
+              aria-describedby="tercero-dv-ayuda"
+            />
+          </div>
+          <div id="tercero-dv-ayuda" class="col-12 form-text mt-1">
+            Escriba el NIT sin el dígito de verificación (DV): el sistema lo calcula con el algoritmo de la DIAN.
+          </div>
+        }
+        <div class="w-100 m-0"></div>
+
+        @if (naturaleza() === 'NATURAL') {
+          <ng-container [ngTemplateOutlet]="campoTexto" [ngTemplateOutletContext]="{ $implicit: campos.nombres }" />
+          <ng-container [ngTemplateOutlet]="campoTexto" [ngTemplateOutletContext]="{ $implicit: campos.apellidos }" />
+        } @else {
+          <ng-container [ngTemplateOutlet]="campoTexto" [ngTemplateOutletContext]="{ $implicit: campos.razonSocial }" />
+          <div class="col-12" formGroupName="juridica">
+            <div class="form-check">
+              <input
+                id="tercero-consorcio"
+                class="form-check-input"
+                type="checkbox"
+                formControlName="esConsorcioUnionTemporal"
+                aria-describedby="tercero-consorcio-ayuda"
+              />
+              <label class="form-check-label" for="tercero-consorcio">Es un consorcio o una unión temporal</label>
+            </div>
+            <div id="tercero-consorcio-ayuda" class="form-text">
+              Para el SIRECI: se reporta como «3 P JURÍDICA - UNIÓN TEMPORAL O CONSORCIO».
+            </div>
+          </div>
+        }
+      </div>
+    </section>
+
+    @if (naturaleza() === 'NATURAL') {
+      <section class="seccion" aria-labelledby="titulo-personales">
+        <h2 id="titulo-personales" class="seccion__titulo">Datos personales</h2>
+        <p class="texto-body-3 politica">
+          <span class="material-symbols-outlined icono-ayuda" aria-hidden="true">privacy_tip</span>
+          Estos datos se tratan según la
+          @if (urlPoliticaDatos) {
+            <a [href]="urlPoliticaDatos" target="_blank" rel="noopener">
+              Política de Protección de Datos Personales<span class="visually-hidden"> (se abre en una pestaña nueva)</span></a
+            >.
+          } @else {
+            <a routerLink="/configuracion">Política de Protección de Datos Personales</a>.
+          }
+        </p>
+        <div class="row g-3">
+          <ng-container [ngTemplateOutlet]="campoTexto" [ngTemplateOutletContext]="{ $implicit: campos.fechaNacimiento }" />
+          <div class="col-4 col-md-2">
+            <label class="form-label" for="tercero-edad">Edad</label>
+            <input id="tercero-edad" class="form-control vri-campo-calculado" type="text" readonly [value]="edad()" />
+          </div>
+          <ng-container [ngTemplateOutlet]="campoTexto" [ngTemplateOutletContext]="{ $implicit: campos.ciudadNacimiento }" />
+          <ng-container [ngTemplateOutlet]="campoTexto" [ngTemplateOutletContext]="{ $implicit: campos.fechaExpedicion }" />
+          <ng-container [ngTemplateOutlet]="campoTexto" [ngTemplateOutletContext]="{ $implicit: campos.lugarExpedicion }" />
+        </div>
+      </section>
+
+      <section class="seccion" aria-labelledby="titulo-profesionales">
+        <h2 id="titulo-profesionales" class="seccion__titulo">Datos profesionales</h2>
+        <div class="row g-3">
+          <ng-container [ngTemplateOutlet]="campoTexto" [ngTemplateOutletContext]="{ $implicit: campos.profesion }" />
+          <ng-container [ngTemplateOutlet]="campoTexto" [ngTemplateOutletContext]="{ $implicit: campos.tarjetaProfesional }" />
+          <ng-container [ngTemplateOutlet]="campoTexto" [ngTemplateOutletContext]="{ $implicit: campos.entidadTarjeta }" />
+        </div>
+      </section>
+    } @else {
+      <section class="seccion" aria-labelledby="titulo-representante" formGroupName="juridica">
+        <h2 id="titulo-representante" class="seccion__titulo">Representante legal</h2>
+        <label class="form-label visually-hidden" for="tercero-representanteLegal">Buscar al representante legal</label>
+        <app-selector-persona
+          idCampo="tercero-representanteLegal"
+          describedBy="tercero-representanteLegal-ayuda tercero-representanteLegal-error"
+          formControlName="representanteLegal"
+          [invalido]="!!mensajeError('representanteLegal')"
+        />
+        <div id="tercero-representanteLegal-ayuda" class="form-text">
+          Opcional. Debe ser una persona natural activa registrada en Terceros.
+        </div>
+        <div
+          id="tercero-representanteLegal-error"
+          class="invalid-feedback"
+          [class.d-block]="mensajeError('representanteLegal')"
+        >
+          {{ mensajeError('representanteLegal') }}
+        </div>
+      </section>
+    }
+
+    <section class="seccion" aria-labelledby="titulo-contacto">
+      <h2 id="titulo-contacto" class="seccion__titulo">Contacto</h2>
+      <div class="row g-3">
+        <ng-container [ngTemplateOutlet]="campoTexto" [ngTemplateOutletContext]="{ $implicit: campos.correo }" />
+        @if (naturaleza() === 'NATURAL') {
+          <ng-container [ngTemplateOutlet]="campoTexto" [ngTemplateOutletContext]="{ $implicit: campos.correoInstitucional }" />
+        }
+        <ng-container [ngTemplateOutlet]="campoTexto" [ngTemplateOutletContext]="{ $implicit: campos.direccion }" />
+        <ng-container [ngTemplateOutlet]="campoTexto" [ngTemplateOutletContext]="{ $implicit: campos.telefono }" />
+        <ng-container [ngTemplateOutlet]="campoTexto" [ngTemplateOutletContext]="{ $implicit: campos.celular }" />
+      </div>
+    </section>
+
+    <div class="d-flex flex-wrap gap-2">
+      @if (esAdmin()) {
+        <button type="submit" class="btn btn-primary" [disabled]="guardando()">
+          @if (guardando()) {
+            <span class="spinner-border spinner-border-sm me-2" aria-hidden="true"></span>Guardando…
+          } @else {
+            {{ esEdicion() ? 'Guardar cambios' : 'Crear tercero' }}
+          }
+        </button>
+        <a class="btn btn-terciario" routerLink="/terceros">Cancelar</a>
+      } @else {
+        <a class="btn btn-secundario" routerLink="/terceros">Volver al listado</a>
+      }
+    </div>
+  </form>
+}
