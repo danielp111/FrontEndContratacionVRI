@@ -1,0 +1,16 @@
+@use '../../../../maestros/estilos/formulario';
+
+.estado-carga {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 24px 0;
+  color: var(--vri-texto-secundario);
+}
+
+.vista-previa__nota {
+  display: block;
+  font-size: 12px;
+  line-height: 18px;
+  color: var(--vri-texto-secundario);
+}

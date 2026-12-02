@@ -1,0 +1,85 @@
+:host {
+  display: block;
+}
+
+.seguimiento {
+  &__encabezado {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    margin-bottom: 8px;
+  }
+
+  &__titulo {
+    margin: 0;
+    font-family: var(--vri-fuente-titulos);
+    font-size: 16px;
+    font-weight: 600;
+    color: var(--vri-primario);
+  }
+
+  &__subtitulo {
+    margin-bottom: 12px;
+    font-family: var(--vri-fuente-titulos);
+    font-size: 14px;
+    font-weight: 600;
+    color: var(--vri-primario);
+  }
+
+  &__formulario {
+    margin-top: 12px;
+    padding: 16px;
+    border: 1px solid var(--vri-neutro-80);
+    border-radius: var(--vri-radio-xs);
+    background: var(--vri-primario-98);
+  }
+}
+
+.col-rol {
+  width: 120px;
+}
+
+.col-periodo {
+  width: 260px;
+}
+
+.col-accion {
+  width: 90px;
+}
+
+.nombre {
+  display: block;
+  font-weight: 600;
+}
+
+.detalle {
+  display: block;
+  font-size: 12px;
+  line-height: 18px;
+  color: var(--vri-texto-secundario);
+}
+
+.sin-registros {
+  color: var(--vri-texto-secundario);
+}
+
+.mensaje-error {
+  display: flex;
+  align-items: flex-start;
+  gap: 4px;
+  margin: 8px 0;
+  font-size: 12px;
+  line-height: 18px;
+  color: var(--vri-error-acento);
+
+  .material-symbols-outlined {
+    font-size: 16px;
+  }
+}
+
+.btn .material-symbols-outlined {
+  font-size: 18px;
+  vertical-align: -4px;
+  margin-right: 4px;
+}

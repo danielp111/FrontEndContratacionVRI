@@ -1,0 +1,104 @@
+@use '../../../../maestros/estilos/listado';
+
+// Los textos de ayuda tienen distinto alto: los campos se alinean por arriba.
+.filtros {
+  align-items: flex-start;
+
+  > .btn {
+    margin-top: 30px;
+  }
+
+  &__contratista {
+    flex: 1 1 220px;
+    max-width: 320px;
+  }
+
+  &__corto {
+    flex: 0 0 140px;
+  }
+
+  &__medio {
+    flex: 0 1 220px;
+    min-width: 160px;
+  }
+}
+
+.col-numero {
+  width: 150px;
+}
+
+.col-estado {
+  width: 150px;
+}
+
+.col-valor {
+  width: 160px;
+}
+
+.col-abogado {
+  width: 180px;
+}
+
+.col-acciones {
+  width: 80px;
+}
+
+.detalle {
+  display: block;
+  font-size: 12px;
+  line-height: 18px;
+  color: var(--vri-texto-secundario);
+}
+
+.contratista {
+  display: block;
+  font-weight: 600;
+}
+
+// El objeto admite 390 caracteres: dos líneas y el resto en el tooltip.
+.objeto {
+  display: -webkit-box;
+  overflow: hidden;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  line-clamp: 2;
+  font-size: 12px;
+  line-height: 18px;
+  color: var(--vri-texto-secundario);
+}
+
+.abogado {
+  display: block;
+}
+
+.pendientes {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  margin-top: 4px;
+  font-size: 12px;
+  line-height: 18px;
+  color: var(--vri-secundario);
+
+  .material-symbols-outlined {
+    font-size: 16px;
+  }
+}
+
+.actualizando {
+  opacity: 0.6;
+}
+
+@media (max-width: 767.98px) {
+  .col-numero {
+    width: 120px;
+  }
+
+  .col-estado {
+    width: 112px;
+  }
+
+  .col-acciones {
+    width: 56px;
+  }
+}

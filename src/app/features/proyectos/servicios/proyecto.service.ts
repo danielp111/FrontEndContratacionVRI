@@ -5,7 +5,13 @@ import { Observable } from 'rxjs';
 import { PaginaRespuesta } from '@core/modelos/pagina-respuesta';
 import { environment } from '@env/environment';
 
-import { FiltroProyectos, Proyecto, ProyectoActualizarPeticion, ProyectoCrearPeticion } from '../modelos/proyecto';
+import {
+  FiltroProyectos,
+  Proyecto,
+  ProyectoActualizarPeticion,
+  ProyectoCrearPeticion,
+  ProyectoOpcion,
+} from '../modelos/proyecto';
 
 /** Llamadas a `/api/proyectos`. Crear: ADMIN y ABOGADO; editar y cambiar el estado: solo ADMIN. */
 @Injectable({ providedIn: 'root' })
@@ -26,6 +32,13 @@ export class ProyectoService {
       params = params.set('activo', filtro.activo);
     }
     return this.http.get<PaginaRespuesta<Proyecto>>(this.url, { params });
+  }
+
+  /** Proyectos activos para los selectores del contrato (código o parte del nombre). */
+  listarActivos(texto: string): Observable<ProyectoOpcion[]> {
+    const limpio = texto.trim();
+    const params = limpio ? new HttpParams().set('texto', limpio) : undefined;
+    return this.http.get<ProyectoOpcion[]>(`${this.url}/activos`, { params });
   }
 
   consultar(idProyecto: number): Observable<Proyecto> {

@@ -1,0 +1,219 @@
+.estado-carga {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 24px 0;
+  color: var(--vri-texto-secundario);
+}
+
+// Cabecera -----------------------------------------------------------------------
+.cabecera {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 8px 16px;
+  margin-bottom: 16px;
+
+  .vri-titulo-pagina {
+    margin-bottom: 4px;
+  }
+
+  &__datos {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 4px 8px;
+    margin: 0;
+    color: var(--vri-texto-secundario);
+  }
+
+  &__acciones {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+
+  .material-symbols-outlined {
+    font-size: 18px;
+    vertical-align: -4px;
+    margin-right: 4px;
+  }
+}
+
+.cuenta-pendientes {
+  display: inline-block;
+  min-width: 20px;
+  margin-left: 6px;
+  padding: 0 6px;
+  border-radius: var(--vri-radio-lleno);
+  background: var(--vri-secundario);
+  color: var(--vri-blanco);
+  font-size: 12px;
+  line-height: 20px;
+  text-align: center;
+}
+
+// Índice fijo + contenido ----------------------------------------------------------
+.expediente__cuerpo {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 32px;
+  margin-top: 8px;
+
+  @media (min-width: 992px) {
+    grid-template-columns: 220px minmax(0, 1fr);
+  }
+}
+
+.indice {
+  position: sticky;
+  top: 16px;
+  align-self: start;
+
+  &__lista {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    border-left: 2px solid var(--vri-neutro-90);
+  }
+
+  &__enlace {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-left: -2px;
+    padding: 8px 12px;
+    border-left: 2px solid transparent;
+    color: var(--vri-texto);
+    text-decoration: none;
+
+    &:hover {
+      background: var(--vri-primario-95);
+      color: var(--vri-primario);
+    }
+
+    &.activo {
+      border-left-color: var(--vri-primario);
+      background: var(--vri-primario-95);
+      color: var(--vri-primario);
+      font-weight: 600;
+    }
+  }
+
+  &__icono {
+    font-size: 18px;
+    color: var(--vri-neutro-60);
+
+    &--completa {
+      color: var(--vri-accesibilidad);
+    }
+
+    &--error {
+      color: var(--vri-error-acento);
+    }
+  }
+
+  &__titulo {
+    flex: 1 1 auto;
+  }
+
+  &__pendientes {
+    min-width: 20px;
+    padding: 0 6px;
+    border-radius: var(--vri-radio-lleno);
+    background: var(--vri-secundario);
+    color: var(--vri-blanco);
+    font-size: 12px;
+    font-weight: 700;
+    line-height: 20px;
+    text-align: center;
+  }
+}
+
+.ir-a {
+  max-width: 320px;
+  margin-bottom: 16px;
+}
+
+// Secciones ------------------------------------------------------------------------
+.seccion {
+  margin-bottom: 40px;
+  scroll-margin-top: 16px;
+
+  &:focus {
+    outline: none;
+  }
+
+  &__titulo {
+    margin-bottom: 16px;
+    padding-bottom: 8px;
+    border-bottom: 1px solid var(--vri-neutro-80);
+    font-family: var(--vri-fuente-titulos);
+    font-size: 18px;
+    font-weight: 600;
+    line-height: 22.5px;
+    color: var(--vri-terciario);
+  }
+
+  &__subtitulo {
+    margin: 24px 0 12px;
+    font-family: var(--vri-fuente-titulos);
+    font-size: 16px;
+    font-weight: 600;
+    color: var(--vri-primario);
+  }
+}
+
+// Etiqueta con el botón de observaciones a la derecha.
+.etiqueta-campo {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 8px;
+
+  .form-label {
+    margin-bottom: 8px;
+  }
+}
+
+legend.form-label {
+  float: none;
+  width: auto;
+  font-size: inherit;
+}
+
+.mensaje-error {
+  color: var(--vri-error-acento);
+  font-size: 12px;
+  line-height: 18px;
+}
+
+// Barra de acciones fija abajo ------------------------------------------------------
+.barra-acciones {
+  position: sticky;
+  bottom: 0;
+  z-index: 10;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 8px 12px;
+  margin: 0 -8px;
+  padding: 12px 8px;
+  border-top: 1px solid var(--vri-neutro-80);
+  background: var(--vri-blanco);
+
+  &__estado {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    margin-right: auto;
+    font-size: 12px;
+    color: var(--vri-texto-secundario);
+
+    .material-symbols-outlined {
+      font-size: 18px;
+    }
+  }
+}

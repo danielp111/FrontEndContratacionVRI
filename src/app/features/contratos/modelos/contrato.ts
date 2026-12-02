@@ -1,0 +1,323 @@
+/**
+ * Contrato (dominio `contrato` del backend, `/api/contratos`). El número (serie/consecutivo) lo
+ * asigna el backend al crear; el estado lo calcula a partir de las fechas. Los nombres de campos
+ * son los del backend.
+ */
+
+export type EstadoContrato = 'EN_TRAMITE' | 'SUSCRITO' | 'EN_EJECUCION' | 'TERMINADO' | 'LIQUIDADO' | 'ANULADO';
+
+export const ESTADOS_CONTRATO: readonly EstadoContrato[] = [
+  'EN_TRAMITE',
+  'SUSCRITO',
+  'EN_EJECUCION',
+  'TERMINADO',
+  'LIQUIDADO',
+  'ANULADO',
+];
+
+/** Texto visible del estado (nunca el enumerado). */
+export const ETIQUETAS_ESTADO: Readonly<Record<EstadoContrato, string>> = {
+  EN_TRAMITE: 'En trámite',
+  SUSCRITO: 'Suscrito',
+  EN_EJECUCION: 'En ejecución',
+  TERMINADO: 'Terminado',
+  LIQUIDADO: 'Liquidado',
+  ANULADO: 'Anulado',
+};
+
+/** Modificador de `.vri-estado` ("vri-estado--en-ejecucion"). */
+export function claseEstado(estado: EstadoContrato): string {
+  return `vri-estado--${estado.toLowerCase().replace(/_/g, '-')}`;
+}
+
+/** Naturaleza del gasto (`NaturalezaGasto`). */
+export type NaturalezaGasto = 'I' | 'SPI';
+
+export const ETIQUETAS_NATURALEZA_GASTO: Readonly<Record<NaturalezaGasto, string>> = {
+  I: 'I - Inversión',
+  SPI: 'SPI - Servicios personales indirectos',
+};
+
+/** Campos calculados (`ResumenContratoDTORespuesta`): nulos mientras falten los datos de los que salen. */
+export interface ResumenContrato {
+  valorInicial: number | null;
+  adicionesValor: number | null;
+  valorFinal: number | null;
+  plazoDias: number | null;
+  adicionesDias: number | null;
+  plazoTotal: number | null;
+  /** VALOR, TIEMPO, VALOR_TIEMPO o SIN_ADICION. */
+  tipoAdicion: string | null;
+  valorAnticipo: number | null;
+  pagosAcumulados: number | null;
+  pagosRegistrados: number;
+  numeroPagosPactados: number | null;
+  saldo: number | null;
+  valorDiario: number | null;
+  diasEjecutados: number | null;
+  avanceFisicoProgramado: number | null;
+  avanceFisicoReal: number | null;
+  avancePresupuestalProgramado: number | null;
+  avancePresupuestalReal: number | null;
+  /** AAAA-MM-DD. */
+  fechaTerminacionEstimada: string | null;
+  /** "2026-1" o "2026-2". */
+  semestreFinalizacion: string | null;
+}
+
+/** `PresupuestoDTORespuesta`. */
+export interface PresupuestoContrato {
+  rubroId: number | null;
+  rubroCodigo: string | null;
+  /** Dependencia de afectación: el nombre del rubro. */
+  dependenciaAfectacion: string | null;
+  proyectoId: number | null;
+  proyectoNombre: string | null;
+  paa: string | null;
+  fuenteFinanciacionId: number | null;
+  fuenteFinanciacionEtiqueta: string | null;
+  recursosDeConvenio: boolean | null;
+  entidadFinanciadoraId: number | null;
+  entidadFinanciadoraNombre: string | null;
+  entidadFinanciadoraNit: string | null;
+  entidadFinanciadoraDv: string | null;
+  dependenciaSolicitanteId: number | null;
+  dependenciaSolicitanteNombre: string | null;
+  naturalezaGasto: NaturalezaGasto | null;
+  tipoAnticipoId: number | null;
+  tipoAnticipoEtiqueta: string | null;
+  valorAnticipo: number | null;
+  /** Calculado: valor del anticipo × 100 ÷ valor inicial. */
+  porcentajeAnticipo: number | null;
+  fechaCertificacionPago: string | null;
+}
+
+/** `ContratoDTORespuesta`. */
+export interface Contrato {
+  id: number;
+  /** "6.1-17.13/023". */
+  numero: string;
+  serieCodigo: string;
+  anio: number;
+  consecutivo: number;
+  estado: EstadoContrato;
+  tipoContratoId: number;
+  tipoContratoNombre: string;
+  responsableId: number;
+  responsableNombre: string;
+  claseContratoId: number | null;
+  /** "23 PRESTACIÓN DE SERVICIOS". */
+  claseContratoEtiqueta: string | null;
+  otraClase: string | null;
+  objeto: string;
+  contratistaId: number | null;
+  contratistaNombre: string | null;
+  contratistaDocumento: string | null;
+  ordenadorGastoId: number | null;
+  ordenadorNombre: string | null;
+  ordenadorCedula: string | null;
+  ordenadorCargo: string | null;
+  tipoSeguimientoId: number | null;
+  tipoSeguimientoEtiqueta: string | null;
+  valorSinIva: number | null;
+  iva: number | null;
+  /** Calculado: valor sin IVA + IVA. */
+  valorInicial: number | null;
+  plazoDias: number | null;
+  numeroPagos: number | null;
+  fechaSuscripcion: string | null;
+  fechaInicio: string | null;
+  fechaTerminacion: string | null;
+  fechaActaFinal: string | null;
+  motivoAnulacion: string | null;
+  fechaAnulacion: string | null;
+  presupuesto: PresupuestoContrato;
+  resumen: ResumenContrato | null;
+  observacionesPendientes: number;
+  /** Avisos que no impiden guardar (posible fraccionamiento, adiciones altas…). */
+  advertencias: string[] | null;
+  creadoEn: string | null;
+  actualizadoEn: string | null;
+}
+
+/** Fila de los listados (`ContratoResumenDTORespuesta`). */
+export interface ContratoFila {
+  id: number;
+  numero: string;
+  anio: number;
+  estado: EstadoContrato;
+  tipoContratoNombre: string;
+  objeto: string;
+  contratistaId: number | null;
+  contratistaNombre: string | null;
+  contratistaDocumento: string | null;
+  responsableId: number;
+  responsableNombre: string;
+  valorInicial: number | null;
+  plazoDias: number | null;
+  fechaSuscripcion: string | null;
+  fechaInicio: string | null;
+  fechaTerminacion: string | null;
+  valorFinal: number | null;
+  saldo: number | null;
+  avanceFisicoReal: number | null;
+  avancePresupuestalReal: number | null;
+  observacionesPendientes: number;
+}
+
+/** `PresupuestoDTOPeticion`: la fecha de certificación de pago va en el cierre. */
+export interface PresupuestoPeticion {
+  rubroId: number | null;
+  proyectoId: number | null;
+  paa: string | null;
+  fuenteFinanciacionId: number | null;
+  recursosDeConvenio: boolean | null;
+  entidadFinanciadoraId: number | null;
+  dependenciaSolicitanteId: number | null;
+  naturalezaGasto: NaturalezaGasto | null;
+  tipoAnticipoId: number | null;
+  valorAnticipo: number | null;
+}
+
+/** `ContratoDTOPeticion`: formulario completo (lo que no se envía queda vacío). */
+export interface ContratoPeticion {
+  responsableId: number;
+  claseContratoId: number | null;
+  otraClase: string | null;
+  objeto: string;
+  contratistaId: number | null;
+  ordenadorGastoId: number | null;
+  tipoSeguimientoId: number | null;
+  valorSinIva: number | null;
+  iva: number | null;
+  plazoDias: number | null;
+  numeroPagos: number | null;
+  fechaSuscripcion: string | null;
+  fechaInicio: string | null;
+  fechaTerminacion: string | null;
+  presupuesto: PresupuestoPeticion;
+}
+
+/** `ContratoCrearDTOPeticion`: basta con tipo, año, responsable y objeto. */
+export interface ContratoCrearPeticion extends Partial<ContratoPeticion> {
+  tipoContratoId: number;
+  anio: number;
+  responsableId: number;
+  objeto: string;
+}
+
+/** `ContratoCierreDTOPeticion` (solo ADMIN): lo que no se envía queda vacío. */
+export interface CierrePeticion {
+  fechaTerminacion: string | null;
+  fechaActaFinal: string | null;
+  fechaCertificacionPago: string | null;
+}
+
+/** Filtros de `GET /api/contratos`. */
+export interface FiltroContratos {
+  /** Número completo ("6.1-17.13/023"), solo el consecutivo ("23") o solo la serie. */
+  numero?: string;
+  anio?: number;
+  estado?: EstadoContrato;
+  tipoContratoId?: number;
+  claseContratoId?: number;
+  responsableId?: number;
+  /** Prefijo del documento o parte del nombre. */
+  contratista?: string;
+  /** Parte del objeto. */
+  texto?: string;
+  pagina: number;
+  tamanio: number;
+}
+
+/** Supervisor o interventor (`RolSeguimiento`). */
+export type RolSeguimiento = 'SUPERVISOR' | 'INTERVENTOR';
+
+export const ETIQUETAS_ROL_SEGUIMIENTO: Readonly<Record<RolSeguimiento, string>> = {
+  SUPERVISOR: 'Supervisor',
+  INTERVENTOR: 'Interventor',
+};
+
+/** `SeguimientoDTORespuesta`. */
+export interface Seguimiento {
+  id: number;
+  rol: RolSeguimiento;
+  terceroId: number;
+  nombre: string;
+  tipoIdentificacion: string;
+  numeroDocumento: string;
+  dv: string | null;
+  desde: string;
+  hasta: string | null;
+  vigente: boolean;
+}
+
+/** `SeguimientoDTOPeticion`. */
+export interface SeguimientoPeticion {
+  rol: RolSeguimiento;
+  terceroId: number;
+  desde: string;
+  hasta: string | null;
+}
+
+/** Códigos de los catálogos que usa el contrato (`catalogo_item.codigo`). */
+export const ANTICIPO_NO_PACTADO = 'NO_PACTADO';
+
+/**
+ * Roles que admite el tipo de seguimiento, igual que el backend: SUPERVISOR solo supervisor,
+ * INTERVENTOR solo interventor y cualquier otro (INTERVENTOR_SUPERVISOR) ambos.
+ */
+export function rolesAdmitidos(codigoTipo: string | null | undefined): RolSeguimiento[] {
+  if (!codigoTipo) return [];
+  if (codigoTipo === 'SUPERVISOR') return ['SUPERVISOR'];
+  if (codigoTipo === 'INTERVENTOR') return ['INTERVENTOR'];
+  return ['SUPERVISOR', 'INTERVENTOR'];
+}
+
+/** Las series de convenio (6.1-18.x) usan las clases del ámbito CONVENIO. */
+export function esSerieDeConvenio(serieCodigo: string): boolean {
+  return serieCodigo.startsWith('6.1-18.');
+}
+
+/** Valor inicial = valor sin IVA + IVA (null si falta alguno, como el backend). */
+export function valorInicial(valorSinIva: number | null, iva: number | null): number | null {
+  if (valorSinIva === null || iva === null) {
+    return null;
+  }
+  return Math.round((valorSinIva + iva) * 100) / 100;
+}
+
+/** Porcentaje del anticipo sobre el valor inicial, con 2 decimales. */
+export function porcentajeAnticipo(valorAnticipo: number | null, inicial: number | null): number | null {
+  if (valorAnticipo === null || inicial === null || inicial <= 0) {
+    return null;
+  }
+  return Math.round((valorAnticipo * 10000) / inicial) / 100;
+}
+
+/** Años en los que se puede crear un contrato: el actual y los `aniosAtras` anteriores (por defecto 1). */
+export function aniosParaCrear(actual = new Date().getFullYear(), aniosAtras = 1): number[] {
+  return Array.from({ length: aniosAtras + 1 }, (_, i) => actual - i);
+}
+
+/**
+ * El buscador del listado usa un solo campo: si parece un número de contrato (empieza por dígito)
+ * se busca por número; si no, por el objeto.
+ */
+export function separarBusquedaContrato(texto: string): { numero?: string; texto?: string } {
+  const limpio = texto.trim();
+  if (limpio === '') {
+    return {};
+  }
+  return /^\d/.test(limpio) ? { numero: limpio } : { texto: limpio };
+}
+
+export const LIMITES_CONTRATO = {
+  objeto: 390,
+  otraClase: 150,
+  paa: 40,
+  motivo: 390,
+  numeroPagos: 999,
+  /** `@Digits(integer = 16, fraction = 2)`. */
+  valorMaximo: 9_999_999_999_999_999.99,
+} as const;

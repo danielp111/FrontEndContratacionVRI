@@ -7,7 +7,7 @@ Una carpeta por área funcional, con los mismos nombres de dominio del backend (
 | `autenticacion/` | Pantalla de inicio de sesión con Google |
 | `inicio/` | Tablero inicial según el rol |
 | `configuracion/` | Políticas de Protección de Datos y de Seguridad de la Información (menú obligatorio) |
-| `contratos/` | `/api/contratos`, observaciones, cierre y anulación |
+| `contratos/` | `/api/contratos`, seguimientos, observaciones, cierre y anulación. Modelos, servicios y componentes (observaciones por campo, supervisión, resumen) son comunes; cada rol tiene sus páginas: `contratos-admin/` (listado, nuevo contrato y expediente por secciones) para ADMIN; abogado y vicerrector, pendientes |
 | `terceros/` | `/api/terceros` (personas naturales y jurídicas; ADMIN y ABOGADO crean; solo ADMIN edita y cambia el estado) |
 | `proyectos/` | `/api/proyectos` (ADMIN y ABOGADO crean; solo ADMIN edita y cambia el estado) |
 | `abogados/` | `/api/abogados` (ADMIN y VICERRECTOR; solo ADMIN guarda) y «Mis datos» (`/mis-datos`, el abogado edita su contacto con `PUT /api/abogados/yo`) |

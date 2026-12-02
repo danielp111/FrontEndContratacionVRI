@@ -15,6 +15,15 @@ export interface Proyecto {
   actualizadoEn: string | null;
 }
 
+/** Opción de los selectores del contrato (`ProyectoOpcionDTORespuesta`): solo activos. */
+export interface ProyectoOpcion {
+  idProyecto: number;
+  nombre: string;
+  /** "5019 - Nombre del proyecto". */
+  etiqueta: string;
+  directorNombre: string;
+}
+
 /** `ProyectoCrearDTOPeticion`. */
 export interface ProyectoCrearPeticion {
   idProyecto: number;

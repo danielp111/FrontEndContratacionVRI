@@ -64,6 +64,11 @@ export class TipoContratoService {
     return this.http.get<TipoContrato[]>(this.urlTipos);
   }
 
+  /** Tipos activos con serie activa: los que pueden generar números (selectores del contrato). */
+  listarTiposActivos(): Observable<TipoContrato[]> {
+    return this.http.get<TipoContrato[]>(`${this.urlTipos}/activos`);
+  }
+
   consultarTipo(id: number): Observable<TipoContrato> {
     return this.http.get<TipoContrato>(`${this.urlTipos}/${id}`);
   }

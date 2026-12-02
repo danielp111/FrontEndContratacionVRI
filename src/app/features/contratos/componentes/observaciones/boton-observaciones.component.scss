@@ -1,0 +1,48 @@
+:host {
+  display: inline-flex;
+}
+
+// Botón de ícono pequeño junto a la etiqueta; el área táctil se amplía con padding.
+.boton-observaciones {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  margin: -6px -6px -6px 0;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  color: var(--vri-texto-secundario);
+
+  .material-symbols-outlined {
+    font-size: 18px;
+  }
+
+  &:hover {
+    background: var(--vri-primario-95);
+    color: var(--vri-primario);
+  }
+
+  &--pendientes {
+    color: var(--vri-primario);
+  }
+
+  &__cuenta {
+    position: absolute;
+    top: 0;
+    right: -2px;
+    min-width: 16px;
+    height: 16px;
+    padding: 0 4px;
+    border-radius: 8px;
+    background: var(--vri-secundario);
+    color: var(--vri-blanco);
+    font-size: 12px;
+    font-weight: 700;
+    line-height: 16px;
+    text-align: center;
+  }
+}

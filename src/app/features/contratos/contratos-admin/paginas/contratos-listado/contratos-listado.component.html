@@ -1,0 +1,188 @@
+<div class="encabezado">
+  <h1 class="vri-titulo-pagina"><span>Contratos</span></h1>
+  <a class="btn btn-primary" routerLink="nuevo">
+    <span class="material-symbols-outlined" aria-hidden="true">add</span>Nuevo contrato
+  </a>
+</div>
+
+<p>
+  Todos los contratos de la VRI, del más reciente al más antiguo. Abra uno para completar sus datos, registrar el
+  cierre o revisar sus observaciones. Con «Nuevo contrato» se asigna el siguiente número de la serie.
+</p>
+
+<!-- Con [formGroup], Angular cancela el envío nativo: Enter en el buscador no recarga la página. -->
+<form class="filtros" role="search" [formGroup]="filtros">
+  <div class="filtros__buscar">
+    <label class="form-label" for="buscar-contrato">Buscar</label>
+    <input
+      id="buscar-contrato"
+      class="form-control"
+      type="search"
+      autocomplete="off"
+      formControlName="buscar"
+      aria-describedby="buscar-contrato-ayuda"
+    />
+    <div id="buscar-contrato-ayuda" class="form-text">Número (6.1-17.13/023 o solo 23) o parte del objeto.</div>
+  </div>
+  <div class="filtros__contratista">
+    <label class="form-label" for="contratista-contrato">Contratista</label>
+    <input
+      id="contratista-contrato"
+      class="form-control"
+      type="search"
+      autocomplete="off"
+      formControlName="contratista"
+      aria-describedby="contratista-contrato-ayuda"
+    />
+    <div id="contratista-contrato-ayuda" class="form-text">Nombre o documento.</div>
+  </div>
+  <div class="filtros__corto">
+    <label class="form-label" for="anio-contrato">Vigencia</label>
+    <select id="anio-contrato" class="form-select" formControlName="anio">
+      <option value="">Todas</option>
+      @for (anio of anios; track anio) {
+        <option [value]="anio">{{ anio }}</option>
+      }
+    </select>
+  </div>
+  <div class="filtros__corto">
+    <label class="form-label" for="estado-contrato">Estado</label>
+    <select id="estado-contrato" class="form-select" formControlName="estado">
+      <option value="">Todos</option>
+      @for (estado of estados; track estado) {
+        <option [value]="estado">{{ etiquetasEstado[estado] }}</option>
+      }
+    </select>
+  </div>
+  <div class="filtros__medio">
+    <label class="form-label" for="tipo-contrato">Tipo</label>
+    <select id="tipo-contrato" class="form-select" formControlName="tipoContratoId">
+      <option value="">Todos</option>
+      @for (tipo of tipos(); track tipo.id) {
+        <option [value]="tipo.id">{{ tipo.nombre }}</option>
+      }
+    </select>
+  </div>
+  <div class="filtros__medio">
+    <label class="form-label" for="responsable-contrato">Abogado</label>
+    <select id="responsable-contrato" class="form-select" formControlName="responsableId">
+      <option value="">Todos</option>
+      @for (abogado of abogados(); track abogado.id) {
+        <option [value]="abogado.id">{{ abogado.nombre }}</option>
+      }
+    </select>
+  </div>
+  @if (hayFiltros()) {
+    <button type="button" class="btn btn-terciario" (click)="limpiarFiltros()">Limpiar filtros</button>
+  }
+</form>
+
+@if (errorCarga(); as error) {
+  <div class="vri-alerta vri-alerta--error" role="alert">
+    <span class="material-symbols-outlined vri-alerta__icono" aria-hidden="true">error</span>
+    <div class="vri-alerta__cuerpo">
+      <p class="vri-alerta__titulo">No se pudieron cargar los contratos</p>
+      <p class="vri-alerta__texto">{{ error.mensaje }}</p>
+    </div>
+  </div>
+  <button type="button" class="btn btn-secundario mb-4" (click)="reintentar()">
+    <span class="material-symbols-outlined" aria-hidden="true">refresh</span>Intentar de nuevo
+  </button>
+}
+
+@if (!cargado()) {
+  @if (cargando()) {
+    <div class="estado-carga" role="status">
+      <span class="spinner-border spinner-border-sm" aria-hidden="true"></span>
+      Cargando contratos…
+    </div>
+  }
+} @else {
+  <div class="table-responsive" [attr.aria-busy]="cargando()" [class.actualizando]="cargando()">
+    <table class="table vri-tabla table-hover">
+      <caption class="visually-hidden">Contratos del más reciente al más antiguo</caption>
+      <thead>
+        <tr>
+          <th scope="col" class="col-numero">Número</th>
+          <th scope="col">Contratista y objeto</th>
+          <th scope="col" class="col-estado">Estado</th>
+          <th scope="col" class="col-valor text-end d-none d-lg-table-cell">Valor final</th>
+          <th scope="col" class="col-valor text-end d-none d-xl-table-cell">Saldo</th>
+          <th scope="col" class="col-abogado d-none d-xl-table-cell">Abogado</th>
+          <th scope="col" class="col-acciones text-end">Acciones</th>
+        </tr>
+      </thead>
+      <tbody>
+        @for (contrato of resultado().contenido; track contrato.id) {
+          <tr>
+            <td>
+              <span class="numero-contrato">{{ contrato.numero }}</span>
+              <span class="detalle">{{ contrato.tipoContratoNombre }} · {{ contrato.anio }}</span>
+            </td>
+            <td>
+              <span class="contratista text-truncate" [appTooltip]="contrato.contratistaNombre ?? ''" [soloSiCortado]="true">
+                {{ contrato.contratistaNombre ?? 'Sin contratista' }}
+              </span>
+              <span class="objeto texto-dos-lineas" [appTooltip]="contrato.objeto" [soloSiCortado]="true">
+                {{ contrato.objeto }}
+              </span>
+            </td>
+            <td>
+              <span class="vri-estado" [class]="claseEstado(contrato.estado)">{{ etiquetasEstado[contrato.estado] }}</span>
+              @if (contrato.observacionesPendientes > 0) {
+                <span class="pendientes">
+                  <span class="material-symbols-outlined" aria-hidden="true">comment</span>
+                  {{ contrato.observacionesPendientes }}
+                  {{ contrato.observacionesPendientes === 1 ? 'observación' : 'observaciones' }}
+                </span>
+              }
+            </td>
+            <td class="valor-moneda d-none d-lg-table-cell">
+              {{ contrato.valorFinal === null ? '—' : formatearPesos(contrato.valorFinal) }}
+              @if (contrato.avancePresupuestalReal !== null) {
+                <span class="detalle">Pagado {{ formatearPorcentaje(contrato.avancePresupuestalReal) }}</span>
+              }
+            </td>
+            <td class="valor-moneda d-none d-xl-table-cell">
+              {{ contrato.saldo === null ? '—' : formatearPesos(contrato.saldo) }}
+            </td>
+            <td class="d-none d-xl-table-cell">
+              <span class="abogado text-truncate" [appTooltip]="contrato.responsableNombre" [soloSiCortado]="true">
+                {{ contrato.responsableNombre }}
+              </span>
+            </td>
+            <td class="text-end">
+              <a
+                class="btn btn-terciario boton-icono"
+                [routerLink]="[contrato.id]"
+                [attr.aria-label]="'Abrir el contrato ' + contrato.numero"
+                appTooltip="Abrir"
+              >
+                <span class="material-symbols-outlined" aria-hidden="true">edit_document</span>
+              </a>
+            </td>
+          </tr>
+        } @empty {
+          <tr>
+            <td colspan="7" class="sin-resultados">
+              @if (hayFiltros()) {
+                No hay contratos que coincidan con la búsqueda. Revise el texto o limpie los filtros.
+              } @else {
+                Aún no hay contratos. Use «Nuevo contrato» para asignar el primer número.
+              }
+            </td>
+          </tr>
+        }
+      </tbody>
+    </table>
+  </div>
+
+  <app-paginador
+    etiqueta="contratos"
+    [pagina]="resultado().pagina"
+    [tamanio]="tamanio()"
+    [totalElementos]="resultado().totalElementos"
+    (paginaCambiada)="pagina.set($event)"
+    (tamanioCambiado)="cambiarTamanio($event)"
+  />
+}
