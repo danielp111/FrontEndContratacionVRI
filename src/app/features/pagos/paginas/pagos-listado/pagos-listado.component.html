@@ -1,0 +1,131 @@
+<h1 class="vri-titulo-pagina"><span>Pagos</span></h1>
+<p>
+  Elija el contrato para ver y registrar sus pagos. Solo los contratos con fecha de inicio admiten pagos: aparecen
+  primero los que están en ejecución.
+</p>
+
+<!-- Con [formGroup], Angular cancela el envío nativo: Enter en el buscador no recarga la página. -->
+<form class="filtros" role="search" [formGroup]="filtros">
+  <div class="filtros__buscar">
+    <label class="form-label" for="buscar-pagos">Buscar</label>
+    <input
+      id="buscar-pagos"
+      class="form-control"
+      type="search"
+      autocomplete="off"
+      formControlName="buscar"
+      aria-describedby="buscar-pagos-ayuda"
+    />
+    <div id="buscar-pagos-ayuda" class="form-text">Número (6.1-17.13/023 o solo 23) o parte del objeto.</div>
+  </div>
+  <div class="filtros__contratista">
+    <label class="form-label" for="contratista-pagos">Contratista</label>
+    <input
+      id="contratista-pagos"
+      class="form-control"
+      type="search"
+      autocomplete="off"
+      formControlName="contratista"
+      aria-describedby="contratista-pagos-ayuda"
+    />
+    <div id="contratista-pagos-ayuda" class="form-text">Nombre o documento.</div>
+  </div>
+  <div class="filtros__estado">
+    <label class="form-label" for="estado-pagos">Estado</label>
+    <select id="estado-pagos" class="form-select" formControlName="estado">
+      @for (estado of estados; track estado) {
+        <option [value]="estado">{{ etiquetasEstado[estado] }}</option>
+      }
+    </select>
+  </div>
+</form>
+
+@if (errorCarga(); as error) {
+  <div class="vri-alerta vri-alerta--error" role="alert">
+    <span class="material-symbols-outlined vri-alerta__icono" aria-hidden="true">error</span>
+    <div class="vri-alerta__cuerpo">
+      <p class="vri-alerta__titulo">No se pudieron cargar los contratos</p>
+      <p class="vri-alerta__texto">{{ error.mensaje }}</p>
+    </div>
+  </div>
+  <button type="button" class="btn btn-secundario mb-4" (click)="reintentar()">
+    <span class="material-symbols-outlined" aria-hidden="true">refresh</span>Intentar de nuevo
+  </button>
+}
+
+@if (!cargado()) {
+  @if (cargando()) {
+    <div class="estado-carga" role="status">
+      <span class="spinner-border spinner-border-sm" aria-hidden="true"></span>
+      Cargando contratos…
+    </div>
+  }
+} @else {
+  <div class="table-responsive" [attr.aria-busy]="cargando()" [class.actualizando]="cargando()">
+    <table class="table vri-tabla table-hover">
+      <caption class="visually-hidden">Contratos para registrar pagos</caption>
+      <thead>
+        <tr>
+          <th scope="col" class="col-numero">Número</th>
+          <th scope="col">Contratista</th>
+          <th scope="col" class="col-valor text-end d-none d-md-table-cell">Valor final</th>
+          <th scope="col" class="col-valor text-end">Saldo</th>
+          <th scope="col" class="col-avance text-end d-none d-lg-table-cell">Pagado</th>
+          <th scope="col" class="col-acciones text-end">Pagos</th>
+        </tr>
+      </thead>
+      <tbody>
+        @for (contrato of resultado().contenido; track contrato.id) {
+          <tr>
+            <td>
+              <span class="numero-contrato">{{ contrato.numero }}</span>
+              <span class="vri-estado mt-1" [class]="claseEstado(contrato.estado)">{{ etiquetasEstado[contrato.estado] }}</span>
+            </td>
+            <td>
+              <span class="contratista text-truncate" [appTooltip]="contrato.contratistaNombre ?? ''" [soloSiCortado]="true">
+                {{ contrato.contratistaNombre ?? 'Sin contratista' }}
+              </span>
+              <span class="detalle">{{ contrato.tipoContratoNombre }}</span>
+            </td>
+            <td class="valor-moneda d-none d-md-table-cell">
+              {{ contrato.valorFinal === null ? '—' : formatearPesos(contrato.valorFinal) }}
+            </td>
+            <td class="valor-moneda">{{ contrato.saldo === null ? '—' : formatearPesos(contrato.saldo) }}</td>
+            <td class="valor-moneda d-none d-lg-table-cell">
+              {{ contrato.avancePresupuestalReal === null ? '—' : formatearPorcentaje(contrato.avancePresupuestalReal) }}
+            </td>
+            <td class="text-end">
+              <a
+                class="btn btn-terciario boton-icono"
+                [routerLink]="[contrato.id]"
+                [attr.aria-label]="'Pagos del contrato ' + contrato.numero"
+                appTooltip="Ver y registrar pagos"
+              >
+                <span class="material-symbols-outlined" aria-hidden="true">payments</span>
+              </a>
+            </td>
+          </tr>
+        } @empty {
+          <tr>
+            <td colspan="6" class="sin-resultados">
+              @if (hayBusqueda()) {
+                No hay contratos que coincidan con la búsqueda. Revise el texto o cambie el estado.
+              } @else {
+                No hay contratos en estado «{{ etiquetasEstado[filtros.controls.estado.value] }}».
+              }
+            </td>
+          </tr>
+        }
+      </tbody>
+    </table>
+  </div>
+
+  <app-paginador
+    etiqueta="contratos"
+    [pagina]="resultado().pagina"
+    [tamanio]="tamanio()"
+    [totalElementos]="resultado().totalElementos"
+    (paginaCambiada)="pagina.set($event)"
+    (tamanioCambiado)="cambiarTamanio($event)"
+  />
+}

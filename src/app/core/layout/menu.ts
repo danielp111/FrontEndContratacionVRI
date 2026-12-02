@@ -19,6 +19,7 @@ export interface OpcionMenu {
 export const MENU_PRINCIPAL: readonly OpcionMenu[] = [
   { etiqueta: 'Inicio', icono: 'home', ruta: '/inicio' },
   { etiqueta: 'Contratos', icono: 'description', ruta: '/contratos' },
+  { etiqueta: 'Pagos', icono: 'payments', ruta: '/pagos', roles: ['ADMIN'] },
   { etiqueta: 'Terceros', icono: 'groups', ruta: '/terceros' },
   { etiqueta: 'Proyectos', icono: 'science', ruta: '/proyectos' },
   { etiqueta: 'Abogados', icono: 'gavel', ruta: '/abogados', roles: ['ADMIN', 'VICERRECTOR'] },

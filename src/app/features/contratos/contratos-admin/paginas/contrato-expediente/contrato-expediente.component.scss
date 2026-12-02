@@ -165,6 +165,18 @@
   }
 }
 
+.resumen-pagos {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  margin-bottom: 16px;
+
+  .material-symbols-outlined {
+    font-size: 20px;
+    color: var(--vri-primario);
+  }
+}
+
 // Etiqueta con el botón de observaciones a la derecha.
 .etiqueta-campo {
   display: flex;

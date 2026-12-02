@@ -1,0 +1,61 @@
+@use '../../../maestros/estilos/listado';
+
+// Los textos de ayuda tienen distinto alto: los campos se alinean por arriba.
+.filtros {
+  align-items: flex-start;
+
+  &__contratista {
+    flex: 1 1 220px;
+    max-width: 320px;
+  }
+}
+
+.col-numero {
+  width: 160px;
+}
+
+.col-valor {
+  width: 160px;
+}
+
+.col-avance {
+  width: 100px;
+}
+
+.col-acciones {
+  width: 80px;
+}
+
+.numero-contrato,
+.contratista,
+.detalle {
+  display: block;
+}
+
+.contratista {
+  font-weight: 600;
+}
+
+.detalle {
+  font-size: 12px;
+  line-height: 18px;
+  color: var(--vri-texto-secundario);
+}
+
+.actualizando {
+  opacity: 0.6;
+}
+
+@media (max-width: 767.98px) {
+  .col-numero {
+    width: 128px;
+  }
+
+  .col-valor {
+    width: 120px;
+  }
+
+  .col-acciones {
+    width: 56px;
+  }
+}

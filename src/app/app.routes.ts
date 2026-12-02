@@ -33,6 +33,12 @@ export const routes: Routes = [
         loadChildren: () => import('@features/contratos/contratos.routes').then((m) => m.RUTAS_CONTRATOS),
       },
       {
+        path: 'pagos',
+        title: 'Pagos' + sufijo,
+        canActivate: [rolGuard('ADMIN')],
+        loadChildren: () => import('@features/pagos/pagos.routes').then((m) => m.RUTAS_PAGOS),
+      },
+      {
         path: 'terceros',
         title: 'Terceros' + sufijo,
         loadChildren: () => import('@features/terceros/terceros.routes').then((m) => m.RUTAS_TERCEROS),

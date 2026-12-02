@@ -793,6 +793,24 @@
             </div>
 
             <h3 class="seccion__subtitulo">Cierre</h3>
+            <p class="resumen-pagos">
+              <span class="material-symbols-outlined" aria-hidden="true">payments</span>
+              <span>
+                Pagos: {{ c.resumen?.pagosRegistrados ?? 0 }}
+                @if (c.numeroPagos !== null) {
+                  de {{ c.numeroPagos }} pactados.
+                } @else {
+                  registrados.
+                }
+                @if (c.fechaInicio && !anulado()) {
+                  <a [routerLink]="['/pagos', c.id]">Ver y registrar pagos</a>
+                } @else if (c.fechaInicio) {
+                  <a [routerLink]="['/pagos', c.id]">Ver pagos</a>
+                } @else {
+                  Se registran desde la fecha de inicio.
+                }
+              </span>
+            </p>
             <div class="row g-3">
               <div class="col-sm-6 col-lg-4">
                 <div class="etiqueta-campo">
