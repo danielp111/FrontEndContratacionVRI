@@ -1,0 +1,10 @@
+@use '../../../maestros/estilos/formulario';
+
+.roles {
+  display: grid;
+  gap: 12px;
+}
+
+.rol .form-check-label {
+  font-weight: 600;
+}

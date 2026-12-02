@@ -1,0 +1,40 @@
+@use '../../../maestros/estilos/listado';
+
+.filtros {
+  align-items: flex-start;
+
+  &__vinculacion,
+  &__estado {
+    flex: 1 1 150px;
+    max-width: 200px;
+  }
+
+  &__limpiar {
+    margin-top: 30px;
+  }
+}
+
+.col-vinculacion {
+  width: 200px;
+}
+
+.col-dependencia {
+  width: 240px;
+}
+
+.col-acciones {
+  width: 88px;
+}
+
+@media (max-width: 767.98px) {
+  .col-acciones {
+    width: 64px;
+  }
+}
+
+.detalle {
+  display: block;
+  font-size: 12px;
+  line-height: 18px;
+  color: var(--vri-texto-secundario);
+}

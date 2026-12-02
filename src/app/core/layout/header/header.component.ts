@@ -8,6 +8,7 @@ import {
   output,
   viewChild,
 } from '@angular/core';
+import { RouterLink } from '@angular/router';
 import { Dropdown } from 'bootstrap';
 
 import { AuthService } from '@core/autenticacion/auth.service';
@@ -16,6 +17,7 @@ import { NOMBRE_SISTEMA } from '@core/configuracion/aplicacion';
 
 @Component({
   selector: 'header[appHeader]',
+  imports: [RouterLink],
   templateUrl: './header.component.html',
   styleUrl: './header.component.scss',
   host: { class: 'vri-header' },

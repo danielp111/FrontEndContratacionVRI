@@ -1,9 +1,11 @@
-import { Component, effect, inject, signal, untracked } from '@angular/core';
+import { Component, computed, effect, inject, signal, untracked } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { NavigationEnd, Router, RouterLink, RouterLinkActive } from '@angular/router';
 import { filter, map } from 'rxjs';
 
-import { MENU_PRINCIPAL, OpcionMenu } from '../menu';
+import { UsuarioActualService } from '@core/autenticacion/usuario-actual.service';
+
+import { MENU_PRINCIPAL, OpcionMenu, menuParaRol } from '../menu';
 
 let contador = 0;
 
@@ -23,7 +25,9 @@ let contador = 0;
   },
 })
 export class SidebarComponent {
-  protected readonly opciones = MENU_PRINCIPAL;
+  private readonly usuario = inject(UsuarioActualService).usuario;
+  /** Opciones que ve el rol del usuario. */
+  protected readonly opciones = computed(() => menuParaRol(MENU_PRINCIPAL, this.usuario()?.rol ?? null));
 
   /** Falso si el logo oficial aún no está en src/assets/marca/. */
   protected readonly logoDisponible = signal(true);
@@ -48,7 +52,7 @@ export class SidebarComponent {
     // Solo depende de la URL: si el usuario pliega el grupo, no se vuelve a abrir hasta que navegue.
     effect(() => {
       const url = this.url();
-      const activo = this.opciones.find((o) => o.hijos && this.contieneUrl(o, url));
+      const activo = this.opciones().find((o) => o.hijos && this.contieneUrl(o, url));
       untracked(() => {
         if (activo && !this.abiertos().has(activo.ruta)) {
           this.abiertos.update((actual) => new Set(actual).add(activo.ruta));

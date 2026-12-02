@@ -1,0 +1,28 @@
+@use '../../../maestros/estilos/formulario';
+@use '../../estilos/secciones';
+
+// Ficha y formulario con el mismo ancho.
+:host {
+  display: block;
+  max-width: 960px;
+}
+
+// Ficha de solo lectura: etiqueta y valor en dos columnas (una sola en pantallas angostas).
+.ficha {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+  gap: 12px 24px;
+  margin: 0;
+
+  dt {
+    font-size: 12px;
+    line-height: 18px;
+    font-weight: 600;
+    color: var(--vri-primario);
+  }
+
+  dd {
+    margin: 0;
+    overflow-wrap: anywhere;
+  }
+}

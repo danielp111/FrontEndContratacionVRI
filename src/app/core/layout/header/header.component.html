@@ -35,6 +35,14 @@
     <ul class="dropdown-menu dropdown-menu-end">
       <li><span class="dropdown-item-text texto-body-3">{{ usuario.correo }}</span></li>
       <li><hr class="dropdown-divider" /></li>
+      @if (usuario.rol === 'ABOGADO') {
+        <li>
+          <a class="dropdown-item d-flex align-items-center gap-2" routerLink="/mis-datos">
+            <span class="material-symbols-outlined" aria-hidden="true">badge</span>
+            Mis datos
+          </a>
+        </li>
+      }
       <li>
         <button type="button" class="dropdown-item d-flex align-items-center gap-2" (click)="cerrarSesion()">
           <span class="material-symbols-outlined" aria-hidden="true">logout</span>

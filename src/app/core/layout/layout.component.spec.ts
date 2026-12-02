@@ -3,6 +3,8 @@ import { TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
 import { RouterTestingHarness } from '@angular/router/testing';
 
+import { UsuarioActualService } from '@core/autenticacion/usuario-actual.service';
+
 import { LayoutComponent } from './layout.component';
 
 @Component({ template: '<h1 class="vri-titulo-pagina"><span>Contratos</span></h1>' })
@@ -27,6 +29,7 @@ describe('LayoutComponent', () => {
         ]),
       ],
     });
+    TestBed.inject(UsuarioActualService).establecer({ id: 1, nombre: 'Admin', correo: 'a@unicauca.edu.co', rol: 'ADMIN', fotoUrl: null });
     harness = await RouterTestingHarness.create();
     await harness.navigateByUrl('/contratos');
   });

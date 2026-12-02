@@ -1,5 +1,6 @@
 import { Routes } from '@angular/router';
 
+import { rolGuard } from '@core/guardias/rol.guard';
 import { sesionGuard, sinSesionGuard } from '@core/guardias/sesion.guard';
 import { LayoutComponent } from '@core/layout/layout.component';
 
@@ -44,16 +45,32 @@ export const routes: Routes = [
       {
         path: 'abogados',
         title: 'Abogados' + sufijo,
+        canActivate: [rolGuard('ADMIN', 'VICERRECTOR')],
         loadChildren: () => import('@features/abogados/abogados.routes').then((m) => m.RUTAS_ABOGADOS),
       },
       {
         path: 'catalogos',
+        canActivate: [rolGuard('ADMIN')],
         loadChildren: () => import('@features/maestros/maestros.routes').then((m) => m.RUTAS_MAESTROS),
       },
       {
         path: 'reportes',
         title: 'Reportes' + sufijo,
+        canActivate: [rolGuard('ADMIN', 'VICERRECTOR')],
         loadChildren: () => import('@features/reportes/reportes.routes').then((m) => m.RUTAS_REPORTES),
+      },
+      {
+        path: 'usuarios',
+        title: 'Usuarios' + sufijo,
+        canActivate: [rolGuard('ADMIN')],
+        loadChildren: () => import('@features/usuarios/usuarios.routes').then((m) => m.RUTAS_USUARIOS),
+      },
+      {
+        path: 'mis-datos',
+        title: 'Mis datos' + sufijo,
+        canActivate: [rolGuard('ABOGADO')],
+        loadComponent: () =>
+          import('@features/abogados/paginas/mis-datos/mis-datos.component').then((m) => m.MisDatosComponent),
       },
       {
         path: 'configuracion',
