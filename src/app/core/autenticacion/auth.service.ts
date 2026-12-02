@@ -77,10 +77,12 @@ export class AuthService {
     sessionStorage.setItem(CLAVE_SESION, JSON.stringify(sesion));
     this.sesionActual.set(sesion);
     this.usuarioActual.establecer({
+      id: sesion.usuario.id,
       nombre: sesion.usuario.nombre,
       correo: sesion.usuario.correo,
       rol: sesion.usuario.rol,
       fotoUrl: sesion.usuario.fotoUrl,
+      abogadoId: sesion.usuario.abogadoId,
     });
   }
 

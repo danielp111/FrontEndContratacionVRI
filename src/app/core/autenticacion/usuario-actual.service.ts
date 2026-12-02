@@ -1,6 +1,6 @@
 import { Injectable, computed, signal } from '@angular/core';
 
-import { ETIQUETAS_ROL } from '@core/modelos/rol';
+import { ETIQUETAS_ROL, Rol } from '@core/modelos/rol';
 import { UsuarioActual } from '@core/modelos/usuario-actual';
 
 /**
@@ -34,6 +34,12 @@ export class UsuarioActualService {
     const rol = this.usuarioActual()?.rol;
     return rol === 'ADMIN' || rol === 'ABOGADO';
   });
+
+  /** El rol del usuario está entre los dados (sin sesión, nunca). */
+  tieneRol(...roles: readonly Rol[]): boolean {
+    const rol = this.usuarioActual()?.rol;
+    return rol !== undefined && roles.includes(rol);
+  }
 
   /** Iniciales del nombre, para el avatar cuando no hay foto ("UP"). */
   readonly iniciales = computed(() => {

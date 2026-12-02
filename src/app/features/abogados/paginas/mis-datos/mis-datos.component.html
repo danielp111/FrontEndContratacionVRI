@@ -1,0 +1,133 @@
+<h1 class="vri-titulo-pagina"><span>Mis</span> datos</h1>
+
+@if (cargando()) {
+  <div class="d-flex align-items-center gap-2 py-4" role="status">
+    <span class="spinner-border spinner-border-sm" aria-hidden="true"></span>
+    Cargando sus datos…
+  </div>
+} @else if (sinFicha()) {
+  <div class="vri-alerta vri-alerta--info" role="status">
+    <span class="material-symbols-outlined vri-alerta__icono" aria-hidden="true">info</span>
+    <div class="vri-alerta__cuerpo">
+      <p class="vri-alerta__titulo">Su cuenta aún no tiene datos de abogado</p>
+      <p class="vri-alerta__texto">
+        Pídale al administrador del sistema que los registre; sin ellos no puede ser responsable de contratos.
+      </p>
+    </div>
+  </div>
+} @else if (errorCarga(); as error) {
+  <div class="vri-alerta vri-alerta--error" role="alert">
+    <span class="material-symbols-outlined vri-alerta__icono" aria-hidden="true">error</span>
+    <div class="vri-alerta__cuerpo">
+      <p class="vri-alerta__titulo">No se pudieron cargar sus datos</p>
+      <p class="vri-alerta__texto">{{ error.mensaje }}</p>
+    </div>
+  </div>
+  <button type="button" class="btn btn-secundario" (click)="cargar()">Intentar de nuevo</button>
+} @else if (abogado(); as a) {
+  <section class="seccion" aria-labelledby="titulo-ficha">
+    <h2 id="titulo-ficha" class="seccion__titulo">Su ficha</h2>
+    <p class="texto-body-3">Estos datos los actualiza el administrador. Si alguno está errado, pídale que lo corrija.</p>
+    <dl class="ficha">
+      <div>
+        <dt>Nombre</dt>
+        <dd>{{ a.nombres }} {{ a.apellidos }}</dd>
+      </div>
+      <div>
+        <dt>Documento</dt>
+        <dd>{{ a.tipoIdentificacionEtiqueta }} {{ a.numeroDocumento }}</dd>
+      </div>
+      <div>
+        <dt>Cuenta</dt>
+        <dd>{{ a.usuarioCorreo }}</dd>
+      </div>
+      <div>
+        <dt>Vinculación</dt>
+        <dd>{{ etiquetasVinculacion[a.tipoVinculacion] }}</dd>
+      </div>
+      <div>
+        <dt>Cargo</dt>
+        <dd>{{ a.cargo ?? '—' }}</dd>
+      </div>
+      <div>
+        <dt>Dependencia</dt>
+        <dd>{{ a.dependenciaNombre ?? '—' }}</dd>
+      </div>
+      <div>
+        <dt>Fecha de ingreso</dt>
+        <dd>{{ a.fechaIngreso ? formatearFecha(a.fechaIngreso) : '—' }}</dd>
+      </div>
+    </dl>
+  </section>
+
+  <form class="formulario" novalidate [formGroup]="formulario" (ngSubmit)="guardar()">
+    <section class="seccion" aria-labelledby="titulo-contacto">
+      <h2 id="titulo-contacto" class="seccion__titulo">Datos de contacto</h2>
+      <p class="texto-body-3">Estos sí los puede actualizar usted.</p>
+      <div class="row g-3">
+        <div class="col-md-6">
+          <label class="form-label" for="mis-datos-correo">Otro correo institucional</label>
+          <input
+            id="mis-datos-correo"
+            class="form-control"
+            type="email"
+            autocomplete="email"
+            formControlName="correoInstitucional"
+            [class.is-invalid]="mensajeError('correoInstitucional')"
+            [attr.aria-invalid]="mensajeError('correoInstitucional') ? true : null"
+            aria-describedby="mis-datos-correo-ayuda mis-datos-correo-error"
+          />
+          <div id="mis-datos-correo-ayuda" class="form-text">
+            Opcional: solo si es distinto del correo con el que inicia sesión. Debe ser @unicauca.edu.co.
+          </div>
+          <div id="mis-datos-correo-error" class="invalid-feedback" [class.d-block]="mensajeError('correoInstitucional')">
+            {{ mensajeError('correoInstitucional') }}
+          </div>
+        </div>
+        <div class="col-sm-6 col-md-3">
+          <label class="form-label" for="mis-datos-telefono">Teléfono</label>
+          <input
+            id="mis-datos-telefono"
+            class="form-control"
+            type="tel"
+            autocomplete="tel"
+            formControlName="telefono"
+            [class.is-invalid]="mensajeError('telefono')"
+            [attr.aria-invalid]="mensajeError('telefono') ? true : null"
+            aria-describedby="mis-datos-telefono-error"
+          />
+          <div id="mis-datos-telefono-error" class="invalid-feedback" [class.d-block]="mensajeError('telefono')">
+            {{ mensajeError('telefono') }}
+          </div>
+        </div>
+        <div class="col-sm-6 col-md-3">
+          <label class="form-label" for="mis-datos-tarjeta">Tarjeta profesional</label>
+          <input
+            id="mis-datos-tarjeta"
+            class="form-control"
+            type="text"
+            autocomplete="off"
+            formControlName="tarjetaProfesional"
+            [class.is-invalid]="mensajeError('tarjetaProfesional')"
+            [attr.aria-invalid]="mensajeError('tarjetaProfesional') ? true : null"
+            aria-describedby="mis-datos-tarjeta-error"
+          />
+          <div id="mis-datos-tarjeta-error" class="invalid-feedback" [class.d-block]="mensajeError('tarjetaProfesional')">
+            {{ mensajeError('tarjetaProfesional') }}
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <div class="d-flex flex-wrap gap-2">
+      <button type="submit" class="btn btn-primary" [disabled]="guardando() || formulario.pristine">
+        @if (guardando()) {
+          <span class="spinner-border spinner-border-sm me-2" aria-hidden="true"></span>Guardando…
+        } @else {
+          Guardar mis datos
+        }
+      </button>
+      <a class="btn btn-terciario" routerLink="/inicio">Volver al inicio</a>
+    </div>
+  </form>
+}

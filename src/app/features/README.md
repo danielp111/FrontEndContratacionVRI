@@ -10,10 +10,10 @@ Una carpeta por área funcional, con los mismos nombres de dominio del backend (
 | `contratos/` | `/api/contratos`, observaciones, cierre y anulación |
 | `terceros/` | `/api/terceros` (personas naturales y jurídicas; ADMIN y ABOGADO crean; solo ADMIN edita y cambia el estado) |
 | `proyectos/` | `/api/proyectos` (ADMIN y ABOGADO crean; solo ADMIN edita y cambia el estado) |
-| `abogados/` | `/api/abogados` |
+| `abogados/` | `/api/abogados` (ADMIN y VICERRECTOR; solo ADMIN guarda) y «Mis datos» (`/mis-datos`, el abogado edita su contacto con `PUT /api/abogados/yo`) |
 | `reportes/` | Consolidado anual, lista de chequeo SECOP y reporte SIRECI |
 | `maestros/` | Catálogos (ruta `/catalogos`): dependencias, rubros, listas del sistema (`/catalogos/listas`, catálogos y sus opciones), clases de contrato SIRECI (`/catalogos/clases-contrato`), tipos de contrato y series documentales (`/catalogos/tipos-contrato`, `/catalogos/series-documentales`) y ordenadores del gasto (`/catalogos/ordenadores-gasto`); solo ADMIN los modifica |
-| `usuarios/` | Usuarios del sistema y su rol (solo ADMIN) |
+| `usuarios/` | `/api/usuarios`: cuentas del sistema y su rol (solo ADMIN) |
 
 Estructura sugerida dentro de un área:
 

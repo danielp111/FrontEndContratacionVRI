@@ -53,6 +53,8 @@ describe('AuthService', () => {
     expect(auth.sesion()?.expiraEn).toBe(VENCE);
     expect(auth.sesion()?.usuario.abogadoId).toBe(3);
     expect(TestBed.inject(UsuarioActualService).usuario()).toEqual({
+      id: YO.id,
+      abogadoId: 3,
       nombre: 'Ana Pérez',
       correo: 'ana.perez@unicauca.edu.co',
       rol: 'ABOGADO',

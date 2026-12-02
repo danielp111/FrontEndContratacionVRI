@@ -13,7 +13,7 @@
 </div>
 
 <ul class="vri-sidebar__menu">
-  @for (opcion of opciones; track opcion.ruta) {
+  @for (opcion of opciones(); track opcion.ruta) {
     <li>
       @if (opcion.hijos) {
         <button

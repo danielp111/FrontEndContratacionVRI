@@ -1,0 +1,127 @@
+@if (esEdicion()) {
+  <h1 class="vri-titulo-pagina"><span>Editar</span> usuario</h1>
+} @else {
+  <h1 class="vri-titulo-pagina"><span>Nuevo</span> usuario</h1>
+}
+
+@if (cargando()) {
+  <div class="d-flex align-items-center gap-2 py-4" role="status">
+    <span class="spinner-border spinner-border-sm" aria-hidden="true"></span>
+    Cargando el usuario…
+  </div>
+} @else if (errorCarga(); as error) {
+  <div class="vri-alerta vri-alerta--error" role="alert">
+    <span class="material-symbols-outlined vri-alerta__icono" aria-hidden="true">error</span>
+    <div class="vri-alerta__cuerpo">
+      <p class="vri-alerta__titulo">No se pudo cargar el usuario</p>
+      <p class="vri-alerta__texto">{{ error.mensaje }}</p>
+    </div>
+  </div>
+  <div class="d-flex flex-wrap gap-2">
+    @if (error.codigoHttp !== 404) {
+      <button type="button" class="btn btn-secundario" (click)="reintentarCarga()">Intentar de nuevo</button>
+    }
+    <a class="btn btn-terciario" routerLink="/usuarios">Volver al listado</a>
+  </div>
+} @else {
+  @if (usuario(); as u) {
+    <p class="texto-body-3 mb-4">
+      Estado:
+      <span class="vri-estado" [class.vri-estado--activo]="u.activo" [class.vri-estado--inactivo]="!u.activo">
+        {{ u.activo ? 'Activo' : 'Inactivo' }}
+      </span>
+      <span class="ms-3">{{ u.vinculadoConGoogle ? 'Ya ingresó con Google' : 'Pendiente del primer ingreso' }}</span>
+      @if (u.creadoEn) {
+        <span class="ms-3">Creado el {{ u.creadoEn | date: 'dd/MM/yyyy' }}</span>
+      }
+    </p>
+  }
+
+  <form class="formulario" novalidate [formGroup]="formulario" (ngSubmit)="guardar()">
+    <div class="mb-4">
+      <label class="form-label" for="usuario-correo">Correo<span class="obligatorio" aria-hidden="true">*</span></label>
+      <input
+        id="usuario-correo"
+        class="form-control"
+        type="email"
+        autocomplete="off"
+        spellcheck="false"
+        required
+        formControlName="correo"
+        [class.is-invalid]="mensajeError('correo')"
+        [attr.aria-invalid]="mensajeError('correo') ? true : null"
+        aria-describedby="usuario-correo-ayuda usuario-correo-error"
+      />
+      <div id="usuario-correo-ayuda" class="form-text">
+        @if (formulario.controls.correo.disabled) {
+          <span class="material-symbols-outlined icono-ayuda" aria-hidden="true">lock</span>
+          No se puede cambiar: la persona ya ingresó con Google usando este correo.
+        } @else {
+          Correo institucional @unicauca.edu.co: con él la persona inicia sesión con Google.
+        }
+      </div>
+      <div id="usuario-correo-error" class="invalid-feedback" [class.d-block]="mensajeError('correo')">
+        {{ mensajeError('correo') }}
+      </div>
+    </div>
+
+    <div class="mb-4">
+      <label class="form-label" for="usuario-nombre">Nombre<span class="obligatorio" aria-hidden="true">*</span></label>
+      <input
+        id="usuario-nombre"
+        class="form-control"
+        type="text"
+        autocomplete="off"
+        required
+        formControlName="nombre"
+        [class.is-invalid]="mensajeError('nombre')"
+        [attr.aria-invalid]="mensajeError('nombre') ? true : null"
+        aria-describedby="usuario-nombre-error"
+      />
+      <div id="usuario-nombre-error" class="invalid-feedback" [class.d-block]="mensajeError('nombre')">
+        {{ mensajeError('nombre') }}
+      </div>
+    </div>
+
+    <fieldset class="mb-4" aria-describedby="usuario-rol-ayuda usuario-rol-error">
+      <legend class="form-label">Rol<span class="obligatorio" aria-hidden="true">*</span></legend>
+      <div class="roles">
+        @for (rol of roles; track rol) {
+          <div class="form-check rol">
+            <input
+              class="form-check-input"
+              type="radio"
+              [id]="'usuario-rol-' + rol"
+              [value]="rol"
+              formControlName="rol"
+              [attr.aria-invalid]="mensajeError('rol') ? true : null"
+              [attr.aria-describedby]="'usuario-rol-' + rol + '-descripcion'"
+            />
+            <label class="form-check-label" [for]="'usuario-rol-' + rol">{{ etiquetasRol[rol] }}</label>
+            <div class="form-text mt-0" [id]="'usuario-rol-' + rol + '-descripcion'">{{ descripcionesRol[rol] }}</div>
+          </div>
+        }
+      </div>
+      <div id="usuario-rol-ayuda" class="form-text">
+        @if (esUsted()) {
+          <span class="material-symbols-outlined icono-ayuda" aria-hidden="true">lock</span>
+          No puede cambiar su propio rol: otro administrador debe hacerlo.
+        }
+      </div>
+      <div id="usuario-rol-error" class="invalid-feedback" [class.d-block]="mensajeError('rol')">
+        {{ mensajeError('rol') }}
+      </div>
+    </fieldset>
+
+    <div class="d-flex flex-wrap gap-2">
+      <button type="submit" class="btn btn-primary" [disabled]="guardando()">
+        @if (guardando()) {
+          <span class="spinner-border spinner-border-sm me-2" aria-hidden="true"></span>Guardando…
+        } @else {
+          {{ esEdicion() ? 'Guardar cambios' : 'Crear usuario' }}
+        }
+      </button>
+      <a class="btn btn-terciario" routerLink="/usuarios">Cancelar</a>
+    </div>
+  </form>
+}

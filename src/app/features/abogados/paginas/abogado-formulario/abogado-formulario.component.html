@@ -1,0 +1,227 @@
+@if (!esEdicion()) {
+  <h1 class="vri-titulo-pagina"><span>Nuevo</span> abogado</h1>
+} @else if (esAdmin()) {
+  <h1 class="vri-titulo-pagina"><span>Editar</span> abogado</h1>
+} @else {
+  <h1 class="vri-titulo-pagina"><span>Datos</span> del abogado</h1>
+}
+
+<!-- Campo de texto o fecha: etiqueta, ayuda y error enlazados con aria-describedby. -->
+<ng-template #campoTexto let-d>
+  <div [class]="d.columna">
+    <label class="form-label" [for]="'abogado-' + d.campo">
+      {{ d.etiqueta }}@if (d.obligatorio) {<span class="obligatorio" aria-hidden="true">*</span>}
+    </label>
+    <input
+      class="form-control"
+      autocomplete="off"
+      [id]="'abogado-' + d.campo"
+      [type]="d.tipo ?? 'text'"
+      [attr.max]="d.tipo === 'date' ? hoy : null"
+      [attr.required]="d.obligatorio ? '' : null"
+      [formControl]="d.control"
+      [class.is-invalid]="mensajeError(d.campo)"
+      [attr.aria-invalid]="mensajeError(d.campo) ? true : null"
+      [attr.aria-describedby]="(d.ayuda ? 'abogado-' + d.campo + '-ayuda ' : '') + 'abogado-' + d.campo + '-error'"
+    />
+    @if (d.ayuda) {
+      <div class="form-text" [id]="'abogado-' + d.campo + '-ayuda'">{{ d.ayuda }}</div>
+    }
+    <div class="invalid-feedback" [id]="'abogado-' + d.campo + '-error'" [class.d-block]="mensajeError(d.campo)">
+      {{ mensajeError(d.campo) }}
+    </div>
+  </div>
+</ng-template>
+
+@if (cargando()) {
+  <div class="d-flex align-items-center gap-2 py-4" role="status">
+    <span class="spinner-border spinner-border-sm" aria-hidden="true"></span>
+    Cargando…
+  </div>
+} @else if (errorCarga(); as error) {
+  <div class="vri-alerta vri-alerta--error" role="alert">
+    <span class="material-symbols-outlined vri-alerta__icono" aria-hidden="true">error</span>
+    <div class="vri-alerta__cuerpo">
+      <p class="vri-alerta__titulo">{{ esEdicion() ? 'No se pudo cargar el abogado' : 'No se pudo preparar el formulario' }}</p>
+      <p class="vri-alerta__texto">{{ error.mensaje }}</p>
+    </div>
+  </div>
+  <div class="d-flex flex-wrap gap-2">
+    @if (error.codigoHttp !== 404) {
+      <button type="button" class="btn btn-secundario" (click)="cargar()">Intentar de nuevo</button>
+    }
+    <a class="btn btn-terciario" routerLink="/abogados">Volver al listado</a>
+  </div>
+} @else if (!esEdicion() && !esAdmin()) {
+  <div class="vri-alerta vri-alerta--info" role="status">
+    <span class="material-symbols-outlined vri-alerta__icono" aria-hidden="true">info</span>
+    <div class="vri-alerta__cuerpo">
+      <p class="vri-alerta__titulo">Solo un administrador puede registrar abogados</p>
+    </div>
+  </div>
+  <a class="btn btn-secundario" routerLink="/abogados">Volver al listado</a>
+} @else {
+  @if (abogado(); as a) {
+    <p class="texto-body-3 mb-4">
+      Estado:
+      <span class="vri-estado" [class.vri-estado--activo]="a.activo" [class.vri-estado--inactivo]="!a.activo">
+        {{ a.activo ? 'Activo' : 'Inactivo' }}
+      </span>
+      @if (a.creadoEn) {
+        <span class="ms-3">Creado el {{ a.creadoEn | date: 'dd/MM/yyyy' }}</span>
+      }
+      @if (a.actualizadoEn) {
+        <span class="ms-3">Última actualización: {{ a.actualizadoEn | date: 'dd/MM/yyyy' }}</span>
+      }
+    </p>
+  }
+
+  <form class="formulario" novalidate [formGroup]="formulario" (ngSubmit)="guardar()">
+    <section class="seccion" aria-labelledby="titulo-cuenta">
+      <h2 id="titulo-cuenta" class="seccion__titulo">Cuenta</h2>
+      @if (esAdmin()) {
+        <label class="form-label" for="abogado-usuarioId">
+          Cuenta con la que inicia sesión<span class="obligatorio" aria-hidden="true">*</span>
+        </label>
+        <select
+          id="abogado-usuarioId"
+          class="form-select"
+          required
+          formControlName="usuarioId"
+          [class.is-invalid]="mensajeError('usuarioId')"
+          [attr.aria-invalid]="mensajeError('usuarioId') ? true : null"
+          aria-describedby="abogado-usuarioId-ayuda abogado-usuarioId-error"
+        >
+          <option [ngValue]="null" disabled>Elija una cuenta</option>
+          @for (cuenta of cuentasLibres(); track cuenta.id) {
+            <option [ngValue]="cuenta.id">{{ etiquetaCuenta(cuenta) }}</option>
+          }
+        </select>
+        <div id="abogado-usuarioId-ayuda" class="form-text">
+          Cuentas con rol Abogado que aún no tienen datos de abogado.
+          @if (!cuentasLibres().length) {
+            No hay ninguna libre:
+          }
+          <a routerLink="/usuarios/nuevo">Crear una cuenta</a>
+        </div>
+        <div id="abogado-usuarioId-error" class="invalid-feedback" [class.d-block]="mensajeError('usuarioId')">
+          {{ mensajeError('usuarioId') }}
+        </div>
+      } @else if (abogado(); as a) {
+        <p class="mb-0">Inicia sesión con <strong>{{ a.usuarioCorreo }}</strong></p>
+      }
+    </section>
+
+    <section class="seccion" aria-labelledby="titulo-identificacion">
+      <h2 id="titulo-identificacion" class="seccion__titulo">Identificación</h2>
+      <div class="row g-3">
+        <div class="col-sm-6">
+          <label class="form-label" for="abogado-tipoIdentificacionId">
+            Tipo de identificación<span class="obligatorio" aria-hidden="true">*</span>
+          </label>
+          <select
+            id="abogado-tipoIdentificacionId"
+            class="form-select"
+            required
+            formControlName="tipoIdentificacionId"
+            [class.is-invalid]="mensajeError('tipoIdentificacionId')"
+            [attr.aria-invalid]="mensajeError('tipoIdentificacionId') ? true : null"
+            aria-describedby="abogado-tipoIdentificacionId-error"
+          >
+            <option [ngValue]="null" disabled>Elija un tipo</option>
+            @for (opcion of opcionesTipo(); track opcion.id) {
+              <option [ngValue]="opcion.id">{{ opcion.etiqueta }}</option>
+            }
+          </select>
+          <div
+            id="abogado-tipoIdentificacionId-error"
+            class="invalid-feedback"
+            [class.d-block]="mensajeError('tipoIdentificacionId')"
+          >
+            {{ mensajeError('tipoIdentificacionId') }}
+          </div>
+        </div>
+        <ng-container [ngTemplateOutlet]="campoTexto" [ngTemplateOutletContext]="{ $implicit: campos.numeroDocumento }" />
+        <ng-container [ngTemplateOutlet]="campoTexto" [ngTemplateOutletContext]="{ $implicit: campos.nombres }" />
+        <ng-container [ngTemplateOutlet]="campoTexto" [ngTemplateOutletContext]="{ $implicit: campos.apellidos }" />
+      </div>
+    </section>
+
+    <section class="seccion" aria-labelledby="titulo-vinculacion">
+      <h2 id="titulo-vinculacion" class="seccion__titulo">Vinculación</h2>
+      <fieldset class="mb-3" aria-describedby="abogado-tipoVinculacion-error">
+        <legend class="form-label">Tipo de vinculación<span class="obligatorio" aria-hidden="true">*</span></legend>
+        @for (vinculacion of vinculaciones; track vinculacion) {
+          <div class="form-check form-check-inline">
+            <input
+              class="form-check-input"
+              type="radio"
+              [id]="'abogado-vinculacion-' + vinculacion"
+              [value]="vinculacion"
+              formControlName="tipoVinculacion"
+              [attr.aria-invalid]="mensajeError('tipoVinculacion') ? true : null"
+            />
+            <label class="form-check-label" [for]="'abogado-vinculacion-' + vinculacion">
+              {{ etiquetasVinculacion[vinculacion] }}
+            </label>
+          </div>
+        }
+        <div
+          id="abogado-tipoVinculacion-error"
+          class="invalid-feedback"
+          [class.d-block]="mensajeError('tipoVinculacion')"
+        >
+          {{ mensajeError('tipoVinculacion') }}
+        </div>
+      </fieldset>
+      <div class="row g-3">
+        <ng-container [ngTemplateOutlet]="campoTexto" [ngTemplateOutletContext]="{ $implicit: campos.cargo }" />
+        <div class="col-md-6">
+          <label class="form-label" for="abogado-dependenciaId">Dependencia</label>
+          <select
+            id="abogado-dependenciaId"
+            class="form-select"
+            formControlName="dependenciaId"
+            [class.is-invalid]="mensajeError('dependenciaId')"
+            [attr.aria-invalid]="mensajeError('dependenciaId') ? true : null"
+            aria-describedby="abogado-dependenciaId-error"
+          >
+            <option [ngValue]="null">Sin dependencia</option>
+            @for (opcion of opcionesDependencia(); track opcion.id) {
+              <option [ngValue]="opcion.id">{{ opcion.nombre }}</option>
+            }
+          </select>
+          <div id="abogado-dependenciaId-error" class="invalid-feedback" [class.d-block]="mensajeError('dependenciaId')">
+            {{ mensajeError('dependenciaId') }}
+          </div>
+        </div>
+        <ng-container [ngTemplateOutlet]="campoTexto" [ngTemplateOutletContext]="{ $implicit: campos.fechaIngreso }" />
+      </div>
+    </section>
+
+    <section class="seccion" aria-labelledby="titulo-contacto">
+      <h2 id="titulo-contacto" class="seccion__titulo">Contacto</h2>
+      <p class="texto-body-3">El abogado puede actualizar estos datos él mismo, desde «Mis datos».</p>
+      <div class="row g-3">
+        <ng-container [ngTemplateOutlet]="campoTexto" [ngTemplateOutletContext]="{ $implicit: campos.correoInstitucional }" />
+        <ng-container [ngTemplateOutlet]="campoTexto" [ngTemplateOutletContext]="{ $implicit: campos.telefono }" />
+        <ng-container [ngTemplateOutlet]="campoTexto" [ngTemplateOutletContext]="{ $implicit: campos.tarjetaProfesional }" />
+      </div>
+    </section>
+
+    <div class="d-flex flex-wrap gap-2">
+      @if (esAdmin()) {
+        <button type="submit" class="btn btn-primary" [disabled]="guardando()">
+          @if (guardando()) {
+            <span class="spinner-border spinner-border-sm me-2" aria-hidden="true"></span>Guardando…
+          } @else {
+            {{ esEdicion() ? 'Guardar cambios' : 'Registrar abogado' }}
+          }
+        </button>
+        <a class="btn btn-terciario" routerLink="/abogados">Cancelar</a>
+      } @else {
+        <a class="btn btn-secundario" routerLink="/abogados">Volver al listado</a>
+      }
+    </div>
+  </form>
+}

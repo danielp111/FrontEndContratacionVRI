@@ -1,0 +1,15 @@
+// Secciones con subtítulo dentro de los formularios de abogados (ficha y "Mis datos").
+.seccion {
+  margin-bottom: 32px;
+
+  &__titulo {
+    margin-bottom: 16px;
+    padding-bottom: 8px;
+    border-bottom: 1px solid var(--vri-neutro-80);
+    font-family: var(--vri-fuente-titulos);
+    font-size: 18px;
+    font-weight: 600;
+    line-height: 22.5px;
+    color: var(--vri-terciario);
+  }
+}

@@ -9,7 +9,10 @@ export interface OpcionMenu {
   ruta: string;
   /** Si tiene hijos, la opción es un grupo que se despliega (submenú) y no navega. */
   hijos?: readonly OpcionMenu[];
-  /** Roles que ven la opción. Sin roles, la ven todos. Aún no se filtra. */
+  /**
+   * Roles que ven la opción. Sin roles, la ven todos. Es solo para no ofrecer lo que el rol no
+   * puede usar: las rutas tienen además `rolGuard` y el backend valida cada petición.
+   */
   roles?: readonly Rol[];
 }
 
@@ -18,11 +21,13 @@ export const MENU_PRINCIPAL: readonly OpcionMenu[] = [
   { etiqueta: 'Contratos', icono: 'description', ruta: '/contratos' },
   { etiqueta: 'Terceros', icono: 'groups', ruta: '/terceros' },
   { etiqueta: 'Proyectos', icono: 'science', ruta: '/proyectos' },
-  { etiqueta: 'Abogados', icono: 'gavel', ruta: '/abogados' },
+  { etiqueta: 'Abogados', icono: 'gavel', ruta: '/abogados', roles: ['ADMIN', 'VICERRECTOR'] },
+  { etiqueta: 'Usuarios', icono: 'manage_accounts', ruta: '/usuarios', roles: ['ADMIN'] },
   {
     etiqueta: 'Catálogos',
     icono: 'list_alt',
     ruta: '/catalogos',
+    roles: ['ADMIN'],
     hijos: [
       { etiqueta: 'Dependencias', ruta: '/catalogos/dependencias' },
       { etiqueta: 'Rubros presupuestales', ruta: '/catalogos/rubros' },
@@ -33,6 +38,15 @@ export const MENU_PRINCIPAL: readonly OpcionMenu[] = [
       { etiqueta: 'Listas', ruta: '/catalogos/listas' },
     ],
   },
-  { etiqueta: 'Reportes', icono: 'bar_chart', ruta: '/reportes' },
+  { etiqueta: 'Reportes', icono: 'bar_chart', ruta: '/reportes', roles: ['ADMIN', 'VICERRECTOR'] },
   { etiqueta: 'Configuración', icono: 'settings', ruta: '/configuracion' },
 ];
+
+/** Opciones (y subopciones) que ve un rol. Sin sesión, solo las que no piden rol. */
+export function menuParaRol(menu: readonly OpcionMenu[], rol: Rol | null): OpcionMenu[] {
+  const visible = (o: OpcionMenu) => !o.roles || (rol !== null && o.roles.includes(rol));
+  return menu
+    .filter(visible)
+    .map((o) => (o.hijos ? { ...o, hijos: o.hijos.filter(visible) } : o))
+    .filter((o) => !o.hijos || o.hijos.length > 0);
+}
