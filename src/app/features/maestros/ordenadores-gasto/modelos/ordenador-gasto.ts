@@ -1,3 +1,5 @@
+import { formatearFecha } from '@shared/utilidades/formato';
+
 /**
  * Ordenador del gasto: periodo en que una persona natural firma contratos con un cargo, o por
  * delegación (dominio `ordenador` del backend, `/api/ordenadores-gasto`). El contrato guarda el
@@ -66,11 +68,7 @@ export function situacion(o: OrdenadorGasto, hoy: string): Situacion {
   return 'vigente';
 }
 
-/** "2026-01-31" → "31/01/2026" (sin pasar por Date, para no correr el día por la zona horaria). */
-export function formatearFecha(iso: string | null): string {
-  const partes = /^(\d{4})-(\d{2})-(\d{2})/.exec(iso ?? '');
-  return partes ? `${partes[3]}/${partes[2]}/${partes[1]}` : '';
-}
+export { formatearFecha };
 
 /** "01/01/2026 – 30/06/2026" o "Desde el 01/01/2026 (abierto)". */
 export function textoPeriodo(o: Pick<OrdenadorGasto, 'fechaDesde' | 'fechaHasta'>): string {

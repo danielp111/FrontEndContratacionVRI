@@ -1,0 +1,954 @@
+<div class="expediente">
+  @if (cargando()) {
+    <div class="estado-carga" role="status">
+      <span class="spinner-border spinner-border-sm" aria-hidden="true"></span> Cargando el contrato…
+    </div>
+  } @else if (errorCarga(); as error) {
+    <h1 class="vri-titulo-pagina"><span>Contrato</span></h1>
+    <div class="vri-alerta vri-alerta--error" role="alert">
+      <span class="material-symbols-outlined vri-alerta__icono" aria-hidden="true">error</span>
+      <div class="vri-alerta__cuerpo">
+        <p class="vri-alerta__titulo">No se pudo cargar el contrato</p>
+        <p class="vri-alerta__texto">{{ error.mensaje }}</p>
+      </div>
+    </div>
+    <div class="d-flex gap-2">
+      <button type="button" class="btn btn-secundario" (click)="cargar()">Intentar de nuevo</button>
+      <a class="btn btn-terciario" routerLink="..">Volver a contratos</a>
+    </div>
+  } @else if (contrato(); as c) {
+    <!-- Cabecera: número, estado y acciones del contrato -->
+    <header class="cabecera">
+      <div>
+        <h1 class="vri-titulo-pagina"><span>Contrato</span> {{ c.numero }}</h1>
+        <p class="cabecera__datos">
+          <span class="vri-estado" [class]="claseEstado(c.estado)">{{ etiquetasEstado[c.estado] }}</span>
+          <span>{{ c.tipoContratoNombre }}</span>
+          <span aria-hidden="true">·</span>
+          <span>Vigencia {{ c.anio }}</span>
+          <span aria-hidden="true">·</span>
+          <span>{{ c.responsableNombre }}</span>
+        </p>
+      </div>
+      <div class="cabecera__acciones">
+        <button type="button" class="btn btn-secundario" (click)="estadoObservaciones.abrir(null)">
+          <span class="material-symbols-outlined" aria-hidden="true">comment</span>
+          Observaciones
+          @if (estadoObservaciones.conteo().pendientes > 0) {
+            <span class="cuenta-pendientes">{{ estadoObservaciones.conteo().pendientes }}</span>
+            <span class="visually-hidden">pendientes</span>
+          }
+        </button>
+        @if (enTramite() && esAdmin()) {
+          <button type="button" class="btn btn-terciario" (click)="abrirAnular()">
+            <span class="material-symbols-outlined" aria-hidden="true">block</span>Anular número
+          </button>
+        }
+      </div>
+    </header>
+
+    @if (anulado()) {
+      <div class="vri-alerta vri-alerta--info" role="status">
+        <span class="material-symbols-outlined vri-alerta__icono" aria-hidden="true">block</span>
+        <div class="vri-alerta__cuerpo">
+          <p class="vri-alerta__titulo">Número anulado el {{ formatearFecha(c.fechaAnulacion) }}</p>
+          <p class="vri-alerta__texto">Motivo: {{ c.motivoAnulacion }}. El contrato es de solo lectura y su número no se reutiliza.</p>
+        </div>
+      </div>
+    } @else if (enTramite()) {
+      @if (faltantes().length) {
+        <div class="vri-alerta vri-alerta--info" role="status">
+          <span class="material-symbols-outlined vri-alerta__icono" aria-hidden="true">checklist</span>
+          <div class="vri-alerta__cuerpo">
+            <p class="vri-alerta__titulo">Para registrar la suscripción faltan {{ faltantes().length }} datos</p>
+            <p class="vri-alerta__texto">{{ faltantes().join(', ') }}.</p>
+          </div>
+        </div>
+      } @else {
+        <div class="vri-alerta vri-alerta--exito" role="status">
+          <span class="material-symbols-outlined vri-alerta__icono" aria-hidden="true">check_circle</span>
+          <div class="vri-alerta__cuerpo">
+            <p class="vri-alerta__texto">Tiene todo lo necesario para registrar la fecha de suscripción.</p>
+          </div>
+        </div>
+      }
+    }
+
+    @if (c.advertencias?.length) {
+      <div class="vri-alerta vri-alerta--advertencia" role="status">
+        <span class="material-symbols-outlined vri-alerta__icono" aria-hidden="true">warning</span>
+        <div class="vri-alerta__cuerpo">
+          <p class="vri-alerta__titulo">Revise antes de continuar (no impide guardar)</p>
+          @for (aviso of c.advertencias; track aviso) {
+            <p class="vri-alerta__texto">{{ aviso }}</p>
+          }
+        </div>
+      </div>
+    }
+
+    @if (errorGeneral(); as error) {
+      <div class="vri-alerta vri-alerta--error error-general" role="alert" tabindex="-1">
+        <span class="material-symbols-outlined vri-alerta__icono" aria-hidden="true">error</span>
+        <div class="vri-alerta__cuerpo">
+          <p class="vri-alerta__titulo">No se guardó el contrato</p>
+          <p class="vri-alerta__texto">{{ error }}</p>
+        </div>
+      </div>
+    }
+
+    <div class="expediente__cuerpo">
+      <!-- Índice: fijo al costado desde lg; en pantallas angostas, un selector -->
+      <nav class="indice d-none d-lg-block" aria-label="Secciones del contrato">
+        <ul class="indice__lista">
+          @for (s of secciones; track s.id) {
+            @let estado = estadoSecciones()[s.id];
+            <li>
+              <a
+                class="indice__enlace"
+                [href]="'#seccion-' + s.id"
+                [class.activo]="seccionActiva() === s.id"
+                [attr.aria-current]="seccionActiva() === s.id ? 'location' : null"
+                (click)="$event.preventDefault(); irA(s.id)"
+              >
+                @if (s.soloConsulta) {
+                  <span class="material-symbols-outlined indice__icono" aria-hidden="true">calculate</span>
+                  <span class="visually-hidden">Solo consulta: </span>
+                } @else if (estado.conError) {
+                  <span class="material-symbols-outlined indice__icono indice__icono--error" aria-hidden="true">error</span>
+                  <span class="visually-hidden">Con errores: </span>
+                } @else if (estado.completa) {
+                  <span class="material-symbols-outlined indice__icono indice__icono--completa" aria-hidden="true">check_circle</span>
+                  <span class="visually-hidden">Completa: </span>
+                } @else {
+                  <span class="material-symbols-outlined indice__icono" aria-hidden="true">radio_button_unchecked</span>
+                }
+                <span class="indice__titulo">{{ s.titulo }}</span>
+                @if (estado.pendientes > 0) {
+                  <span class="indice__pendientes">
+                    {{ estado.pendientes }}<span class="visually-hidden">
+                      {{ estado.pendientes === 1 ? 'observación pendiente' : 'observaciones pendientes' }}</span
+                    >
+                  </span>
+                }
+              </a>
+            </li>
+          }
+        </ul>
+      </nav>
+
+      <div class="expediente__contenido">
+        <div class="ir-a d-lg-none">
+          <label class="form-label" for="ir-a-seccion">Ir a la sección</label>
+          <select #irASeccion id="ir-a-seccion" class="form-select" (change)="irA(irASeccion.value)">
+            @for (s of secciones; track s.id) {
+              <option [value]="s.id" [selected]="seccionActiva() === s.id">{{ s.titulo }}</option>
+            }
+          </select>
+        </div>
+
+        <form novalidate [formGroup]="formulario" (ngSubmit)="guardar()">
+          <!-- 1. Datos generales -->
+          <section class="seccion" id="seccion-generales" tabindex="-1" aria-labelledby="titulo-generales">
+            <h2 class="seccion__titulo" id="titulo-generales">Datos generales</h2>
+            <div class="row g-3">
+              <div class="col-md-6">
+                <div class="etiqueta-campo">
+                  <label class="form-label" for="c-tipo">Tipo de contrato</label>
+                  <app-boton-observaciones campo="TIPO_CONTRATO" />
+                </div>
+                <input
+                  id="c-tipo"
+                  class="form-control vri-campo-calculado"
+                  type="text"
+                  readonly
+                  [value]="c.tipoContratoNombre + ' (serie ' + c.serieCodigo + ')'"
+                  aria-describedby="c-tipo-ayuda"
+                />
+                <div id="c-tipo-ayuda" class="form-text">No cambia: el número depende de su serie.</div>
+              </div>
+              <div class="col-md-6">
+                <div class="etiqueta-campo">
+                  <label class="form-label" for="c-responsable">Abogado responsable <span class="obligatorio">*</span></label>
+                  <app-boton-observaciones campo="RESPONSABLE" />
+                </div>
+                <select
+                  id="c-responsable"
+                  class="form-select"
+                  formControlName="responsableId"
+                  [class.is-invalid]="mensajeError('responsableId')"
+                  [attr.aria-invalid]="mensajeError('responsableId') ? true : null"
+                  aria-describedby="c-responsable-error"
+                >
+                  @for (a of abogados(); track a.id) {
+                    <option [ngValue]="a.id">{{ a.etiqueta }}</option>
+                  }
+                </select>
+                @if (!esAdmin()) {
+                  <div class="form-text">Solo el administrador reasigna el contrato a otro abogado.</div>
+                }
+                <div id="c-responsable-error" class="invalid-feedback" [class.d-block]="mensajeError('responsableId')">
+                  {{ mensajeError('responsableId') }}
+                </div>
+              </div>
+              <div class="col-md-6">
+                <div class="etiqueta-campo">
+                  <label class="form-label" for="c-clase">Clase de contrato</label>
+                  <app-boton-observaciones campo="CLASE_CONTRATO" />
+                </div>
+                <select
+                  id="c-clase"
+                  class="form-select"
+                  formControlName="claseContratoId"
+                  [class.is-invalid]="mensajeError('claseContratoId')"
+                  [attr.aria-invalid]="mensajeError('claseContratoId') ? true : null"
+                  aria-describedby="c-clase-ayuda c-clase-error"
+                >
+                  <option [ngValue]="null">Sin definir</option>
+                  @for (clase of clases(); track clase.id) {
+                    <option [ngValue]="clase.id">{{ clase.etiqueta }}</option>
+                  }
+                </select>
+                <div id="c-clase-ayuda" class="form-text">
+                  Clase del SIRECI ({{ esConvenio() ? 'convenios' : 'contratos' }}).
+                </div>
+                <div id="c-clase-error" class="invalid-feedback" [class.d-block]="mensajeError('claseContratoId')">
+                  {{ mensajeError('claseContratoId') }}
+                </div>
+              </div>
+              @if (esOtros()) {
+                <div class="col-md-6">
+                  <div class="etiqueta-campo">
+                    <label class="form-label" for="c-otra-clase">Describa la otra clase <span class="obligatorio">*</span></label>
+                    <app-boton-observaciones campo="OTRA_CLASE" />
+                  </div>
+                  <input
+                    id="c-otra-clase"
+                    class="form-control"
+                    type="text"
+                    formControlName="otraClase"
+                    [attr.maxlength]="limites.otraClase"
+                    [class.is-invalid]="mensajeError('otraClase')"
+                    [attr.aria-invalid]="mensajeError('otraClase') ? true : null"
+                    aria-describedby="c-otra-clase-error"
+                  />
+                  <div id="c-otra-clase-error" class="invalid-feedback" [class.d-block]="mensajeError('otraClase')">
+                    {{ mensajeError('otraClase') }}
+                  </div>
+                </div>
+              }
+              <div class="col-12">
+                <div class="etiqueta-campo">
+                  <label class="form-label" for="c-objeto">Objeto del contrato <span class="obligatorio">*</span></label>
+                  <app-boton-observaciones campo="OBJETO" />
+                </div>
+                <textarea
+                  id="c-objeto"
+                  class="form-control"
+                  rows="3"
+                  formControlName="objeto"
+                  [attr.maxlength]="limites.objeto"
+                  [class.is-invalid]="mensajeError('objeto')"
+                  [attr.aria-invalid]="mensajeError('objeto') ? true : null"
+                  aria-describedby="c-objeto-ayuda c-objeto-error"
+                ></textarea>
+                <div id="c-objeto-ayuda" class="form-text">
+                  {{ valores().objeto.length }} de {{ limites.objeto }} caracteres.
+                </div>
+                <div id="c-objeto-error" class="invalid-feedback" [class.d-block]="mensajeError('objeto')">
+                  {{ mensajeError('objeto') }}
+                </div>
+              </div>
+            </div>
+          </section>
+
+          <!-- 2. Contratista y ordenador del gasto -->
+          <section class="seccion" id="seccion-contratista" tabindex="-1" aria-labelledby="titulo-contratista">
+            <h2 class="seccion__titulo" id="titulo-contratista">Contratista y ordenador del gasto</h2>
+            <div class="row g-3">
+              <div class="col-12">
+                <div class="etiqueta-campo">
+                  <label class="form-label" for="c-contratista">Contratista</label>
+                  <app-boton-observaciones campo="CONTRATISTA" />
+                </div>
+                <app-selector-busqueda
+                  idCampo="c-contratista"
+                  formControlName="contratista"
+                  icono="person"
+                  placeholder="Nombre o número de documento"
+                  sinResultados="No hay terceros activos con ese nombre o documento. Revise el texto o regístrelo en Terceros."
+                  [buscar]="buscadores.terceroCualquiera"
+                  [invalido]="!!mensajeError('contratista')"
+                  describedBy="c-contratista-ayuda c-contratista-error"
+                />
+                <div id="c-contratista-ayuda" class="form-text">
+                  Persona natural o jurídica.
+                  <a routerLink="/terceros/nuevo" target="_blank">Registrar un tercero nuevo</a> (se abre en otra pestaña).
+                </div>
+                <div id="c-contratista-error" class="invalid-feedback" [class.d-block]="mensajeError('contratista')">
+                  {{ mensajeError('contratista') }}
+                </div>
+              </div>
+              <div class="col-md-8">
+                <div class="etiqueta-campo">
+                  <label class="form-label" for="c-ordenador">Ordenador del gasto o su delegado</label>
+                  <app-boton-observaciones campo="ORDENADOR_GASTO" />
+                </div>
+                <select
+                  id="c-ordenador"
+                  class="form-select"
+                  formControlName="ordenadorGastoId"
+                  [class.is-invalid]="mensajeError('ordenadorGastoId')"
+                  [attr.aria-invalid]="mensajeError('ordenadorGastoId') ? true : null"
+                  aria-describedby="c-ordenador-ayuda c-ordenador-error"
+                >
+                  <option [ngValue]="null">Sin definir</option>
+                  @for (o of ordenadores(); track o.id) {
+                    <option [ngValue]="o.id">{{ o.etiqueta }}</option>
+                  }
+                </select>
+                <div id="c-ordenador-ayuda" class="form-text">
+                  @if (valores().fechaSuscripcion) {
+                    Periodos que cubren la fecha de suscripción ({{ formatearFecha(valores().fechaSuscripcion) }}).
+                  } @else {
+                    Periodos activos. Al registrar la suscripción, el periodo debe cubrir esa fecha.
+                  }
+                </div>
+                <div id="c-ordenador-error" class="invalid-feedback" [class.d-block]="mensajeError('ordenadorGastoId')">
+                  {{ mensajeError('ordenadorGastoId') }}
+                </div>
+              </div>
+              <div class="col-md-4">
+                <label class="form-label" for="c-ordenador-cedula">Cédula del ordenador</label>
+                <input
+                  id="c-ordenador-cedula"
+                  class="form-control vri-campo-calculado"
+                  type="text"
+                  readonly
+                  [value]="ordenadorElegido()?.cedula ?? '—'"
+                />
+              </div>
+            </div>
+          </section>
+
+          <!-- 3. Valores y plazo -->
+          <section class="seccion" id="seccion-valores" tabindex="-1" aria-labelledby="titulo-valores">
+            <h2 class="seccion__titulo" id="titulo-valores">Valores y plazo</h2>
+            <div class="row g-3">
+              <div class="col-sm-6 col-lg-4">
+                <div class="etiqueta-campo">
+                  <label class="form-label" for="c-valor">Valor sin IVA</label>
+                  <app-boton-observaciones campo="VALOR_SIN_IVA" />
+                </div>
+                <input
+                  id="c-valor"
+                  class="form-control"
+                  type="number"
+                  inputmode="decimal"
+                  min="0"
+                  step="0.01"
+                  formControlName="valorSinIva"
+                  [class.is-invalid]="mensajeError('valorSinIva')"
+                  [attr.aria-invalid]="mensajeError('valorSinIva') ? true : null"
+                  aria-describedby="c-valor-ayuda c-valor-error"
+                />
+                <div id="c-valor-ayuda" class="form-text">{{ formatearPesos(valores().valorSinIva) || 'En pesos colombianos.' }}</div>
+                <div id="c-valor-error" class="invalid-feedback" [class.d-block]="mensajeError('valorSinIva')">
+                  {{ mensajeError('valorSinIva') }}
+                </div>
+              </div>
+              <div class="col-sm-6 col-lg-4">
+                <div class="etiqueta-campo">
+                  <label class="form-label" for="c-iva">IVA</label>
+                  <app-boton-observaciones campo="IVA" />
+                </div>
+                <input
+                  id="c-iva"
+                  class="form-control"
+                  type="number"
+                  inputmode="decimal"
+                  min="0"
+                  step="0.01"
+                  formControlName="iva"
+                  [class.is-invalid]="mensajeError('iva')"
+                  [attr.aria-invalid]="mensajeError('iva') ? true : null"
+                  aria-describedby="c-iva-ayuda c-iva-error"
+                />
+                <div id="c-iva-ayuda" class="form-text">{{ formatearPesos(valores().iva) || 'Escriba 0 si no aplica.' }}</div>
+                <div id="c-iva-error" class="invalid-feedback" [class.d-block]="mensajeError('iva')">
+                  {{ mensajeError('iva') }}
+                </div>
+              </div>
+              <div class="col-sm-6 col-lg-4">
+                <label class="form-label" for="c-valor-inicial">Valor inicial</label>
+                <input
+                  id="c-valor-inicial"
+                  class="form-control vri-campo-calculado"
+                  type="text"
+                  readonly
+                  [value]="formatearPesos(valorInicial()) || '—'"
+                  aria-describedby="c-valor-inicial-ayuda"
+                />
+                <div id="c-valor-inicial-ayuda" class="form-text">Valor sin IVA + IVA.</div>
+              </div>
+              <div class="col-sm-6 col-lg-4">
+                <div class="etiqueta-campo">
+                  <label class="form-label" for="c-plazo">Plazo (días)</label>
+                  <app-boton-observaciones campo="PLAZO_DIAS" />
+                </div>
+                <input
+                  id="c-plazo"
+                  class="form-control"
+                  type="number"
+                  inputmode="numeric"
+                  min="1"
+                  step="1"
+                  formControlName="plazoDias"
+                  [class.is-invalid]="mensajeError('plazoDias')"
+                  [attr.aria-invalid]="mensajeError('plazoDias') ? true : null"
+                  aria-describedby="c-plazo-error"
+                />
+                <div id="c-plazo-error" class="invalid-feedback" [class.d-block]="mensajeError('plazoDias')">
+                  {{ mensajeError('plazoDias') }}
+                </div>
+              </div>
+              <div class="col-sm-6 col-lg-4">
+                <div class="etiqueta-campo">
+                  <label class="form-label" for="c-pagos">Número de pagos</label>
+                  <app-boton-observaciones campo="NUMERO_PAGOS" />
+                </div>
+                <input
+                  id="c-pagos"
+                  class="form-control"
+                  type="number"
+                  inputmode="numeric"
+                  min="0"
+                  max="999"
+                  step="1"
+                  formControlName="numeroPagos"
+                  [class.is-invalid]="mensajeError('numeroPagos')"
+                  [attr.aria-invalid]="mensajeError('numeroPagos') ? true : null"
+                  aria-describedby="c-pagos-ayuda c-pagos-error"
+                />
+                <div id="c-pagos-ayuda" class="form-text">El acta final exige que estén registrados todos.</div>
+                <div id="c-pagos-error" class="invalid-feedback" [class.d-block]="mensajeError('numeroPagos')">
+                  {{ mensajeError('numeroPagos') }}
+                </div>
+              </div>
+            </div>
+          </section>
+
+          <!-- 4. Presupuesto -->
+          <section class="seccion" id="seccion-presupuesto" tabindex="-1" aria-labelledby="titulo-presupuesto">
+            <h2 class="seccion__titulo" id="titulo-presupuesto">Presupuesto</h2>
+            <div class="row g-3">
+              <div class="col-md-7">
+                <div class="etiqueta-campo">
+                  <label class="form-label" for="c-rubro">Código de afectación presupuestal</label>
+                  <app-boton-observaciones campo="RUBRO" />
+                </div>
+                <app-selector-busqueda
+                  idCampo="c-rubro"
+                  formControlName="rubro"
+                  icono="account_balance"
+                  placeholder="Inicio del código o parte del nombre"
+                  sinResultados="No hay rubros activos con ese código o nombre. Revise el texto."
+                  [minimo]="1"
+                  [buscar]="buscadores.rubro"
+                  [invalido]="!!mensajeError('rubro')"
+                  describedBy="c-rubro-error"
+                />
+                <div id="c-rubro-error" class="invalid-feedback" [class.d-block]="mensajeError('rubro')">
+                  {{ mensajeError('rubro') }}
+                </div>
+              </div>
+              <div class="col-md-5">
+                <label class="form-label" for="c-dependencia-afectacion">Dependencia de afectación</label>
+                <input
+                  id="c-dependencia-afectacion"
+                  class="form-control vri-campo-calculado"
+                  type="text"
+                  readonly
+                  [value]="valores().rubro?.extra ?? '—'"
+                  aria-describedby="c-dependencia-afectacion-ayuda"
+                />
+                <div id="c-dependencia-afectacion-ayuda" class="form-text">Es el nombre del rubro.</div>
+              </div>
+              <div class="col-md-7">
+                <div class="etiqueta-campo">
+                  <label class="form-label" for="c-proyecto">Proyecto</label>
+                  <app-boton-observaciones campo="PROYECTO" />
+                </div>
+                <app-selector-busqueda
+                  idCampo="c-proyecto"
+                  formControlName="proyecto"
+                  icono="science"
+                  placeholder="Código o parte del nombre"
+                  sinResultados="No hay proyectos activos con ese código o nombre. Revise el texto o regístrelo en Proyectos."
+                  [minimo]="1"
+                  [buscar]="buscadores.proyecto"
+                  [invalido]="!!mensajeError('proyecto')"
+                  describedBy="c-proyecto-error"
+                />
+                <div id="c-proyecto-error" class="invalid-feedback" [class.d-block]="mensajeError('proyecto')">
+                  {{ mensajeError('proyecto') }}
+                </div>
+              </div>
+              <div class="col-md-5">
+                <div class="etiqueta-campo">
+                  <label class="form-label" for="c-paa">PAA</label>
+                  <app-boton-observaciones campo="PAA" />
+                </div>
+                <input
+                  id="c-paa"
+                  class="form-control"
+                  type="text"
+                  formControlName="paa"
+                  [attr.maxlength]="limites.paa"
+                  [class.is-invalid]="mensajeError('paa')"
+                  [attr.aria-invalid]="mensajeError('paa') ? true : null"
+                  aria-describedby="c-paa-ayuda c-paa-error"
+                />
+                <div id="c-paa-ayuda" class="form-text">Código del plan anual de adquisiciones.</div>
+                <div id="c-paa-error" class="invalid-feedback" [class.d-block]="mensajeError('paa')">
+                  {{ mensajeError('paa') }}
+                </div>
+              </div>
+              <div class="col-md-6">
+                <div class="etiqueta-campo">
+                  <label class="form-label" for="c-fuente">Fuente de financiación</label>
+                  <app-boton-observaciones campo="FUENTE_FINANCIACION" />
+                </div>
+                <select
+                  id="c-fuente"
+                  class="form-select"
+                  formControlName="fuenteFinanciacionId"
+                  [class.is-invalid]="mensajeError('fuenteFinanciacionId')"
+                  [attr.aria-invalid]="mensajeError('fuenteFinanciacionId') ? true : null"
+                  aria-describedby="c-fuente-error"
+                >
+                  <option [ngValue]="null">Sin definir</option>
+                  @for (f of fuentes(); track f.id) {
+                    <option [ngValue]="f.id">{{ f.etiqueta }}</option>
+                  }
+                </select>
+                <div id="c-fuente-error" class="invalid-feedback" [class.d-block]="mensajeError('fuenteFinanciacionId')">
+                  {{ mensajeError('fuenteFinanciacionId') }}
+                </div>
+              </div>
+              <div class="col-md-6">
+                <div class="etiqueta-campo">
+                  <label class="form-label" for="c-dependencia">Dependencia que solicita</label>
+                  <app-boton-observaciones campo="DEPENDENCIA_SOLICITANTE" />
+                </div>
+                <select
+                  id="c-dependencia"
+                  class="form-select"
+                  formControlName="dependenciaSolicitanteId"
+                  [class.is-invalid]="mensajeError('dependenciaSolicitanteId')"
+                  [attr.aria-invalid]="mensajeError('dependenciaSolicitanteId') ? true : null"
+                  aria-describedby="c-dependencia-error"
+                >
+                  <option [ngValue]="null">Sin definir</option>
+                  @for (d of dependencias(); track d.id) {
+                    <option [ngValue]="d.id">{{ d.etiqueta }}</option>
+                  }
+                </select>
+                <div id="c-dependencia-error" class="invalid-feedback" [class.d-block]="mensajeError('dependenciaSolicitanteId')">
+                  {{ mensajeError('dependenciaSolicitanteId') }}
+                </div>
+              </div>
+              <div class="col-md-6">
+                <fieldset>
+                  <div class="etiqueta-campo">
+                    <legend class="form-label">Recursos de contrato o convenio interadministrativo</legend>
+                    <app-boton-observaciones campo="RECURSOS_DE_CONVENIO" />
+                  </div>
+                  <div class="form-check form-check-inline">
+                    <input class="form-check-input" type="radio" id="c-convenio-si" formControlName="recursosDeConvenio" [value]="true" />
+                    <label class="form-check-label" for="c-convenio-si">Sí</label>
+                  </div>
+                  <div class="form-check form-check-inline">
+                    <input class="form-check-input" type="radio" id="c-convenio-no" formControlName="recursosDeConvenio" [value]="false" />
+                    <label class="form-check-label" for="c-convenio-no">No</label>
+                  </div>
+                </fieldset>
+              </div>
+              <div class="col-md-6">
+                <fieldset>
+                  <div class="etiqueta-campo">
+                    <legend class="form-label">Naturaleza del gasto</legend>
+                    <app-boton-observaciones campo="NATURALEZA_GASTO" />
+                  </div>
+                  @for (n of naturalezas; track n) {
+                    <div class="form-check form-check-inline">
+                      <input class="form-check-input" type="radio" [id]="'c-naturaleza-' + n" formControlName="naturalezaGasto" [value]="n" />
+                      <label class="form-check-label" [for]="'c-naturaleza-' + n">{{ etiquetasNaturaleza[n] }}</label>
+                    </div>
+                  }
+                </fieldset>
+              </div>
+              @if (valores().recursosDeConvenio === true) {
+                <div class="col-12">
+                  <div class="etiqueta-campo">
+                    <label class="form-label" for="c-entidad">
+                      Entidad de donde provienen los recursos <span class="obligatorio">*</span>
+                    </label>
+                    <app-boton-observaciones campo="ENTIDAD_FINANCIADORA" />
+                  </div>
+                  <app-selector-busqueda
+                    idCampo="c-entidad"
+                    formControlName="entidadFinanciadora"
+                    icono="corporate_fare"
+                    placeholder="Razón social o NIT"
+                    sinResultados="No hay personas jurídicas activas con NIT con ese nombre o número. Revise el texto o regístrela en Terceros."
+                    [buscar]="buscadores.entidadConNit"
+                    [invalido]="!!mensajeError('entidadFinanciadora')"
+                    describedBy="c-entidad-ayuda c-entidad-error"
+                  />
+                  <div id="c-entidad-ayuda" class="form-text">Persona jurídica con NIT; su DV lo calcula el sistema.</div>
+                  <div id="c-entidad-error" class="invalid-feedback" [class.d-block]="mensajeError('entidadFinanciadora')">
+                    {{ mensajeError('entidadFinanciadora') }}
+                  </div>
+                </div>
+              }
+              <div class="col-md-4">
+                <div class="etiqueta-campo">
+                  <label class="form-label" for="c-anticipo">Anticipo o pago anticipado</label>
+                  <app-boton-observaciones campo="TIPO_ANTICIPO" />
+                </div>
+                <select
+                  id="c-anticipo"
+                  class="form-select"
+                  formControlName="tipoAnticipoId"
+                  [class.is-invalid]="mensajeError('tipoAnticipoId')"
+                  [attr.aria-invalid]="mensajeError('tipoAnticipoId') ? true : null"
+                  aria-describedby="c-anticipo-error"
+                >
+                  <option [ngValue]="null">Sin definir</option>
+                  @for (t of tiposAnticipo(); track t.id) {
+                    <option [ngValue]="t.id">{{ t.etiqueta }}</option>
+                  }
+                </select>
+                <div id="c-anticipo-error" class="invalid-feedback" [class.d-block]="mensajeError('tipoAnticipoId')">
+                  {{ mensajeError('tipoAnticipoId') }}
+                </div>
+              </div>
+              <div class="col-sm-6 col-md-4">
+                <div class="etiqueta-campo">
+                  <label class="form-label" for="c-valor-anticipo">
+                    Valor del anticipo
+                    @if (codigoAnticipo() && codigoAnticipo() !== 'NO_PACTADO') {
+                      <span class="obligatorio">*</span>
+                    }
+                  </label>
+                  <app-boton-observaciones campo="VALOR_ANTICIPO" />
+                </div>
+                <input
+                  id="c-valor-anticipo"
+                  class="form-control"
+                  type="number"
+                  inputmode="decimal"
+                  min="0"
+                  step="0.01"
+                  formControlName="valorAnticipo"
+                  [class.is-invalid]="mensajeError('valorAnticipo')"
+                  [attr.aria-invalid]="mensajeError('valorAnticipo') ? true : null"
+                  aria-describedby="c-valor-anticipo-ayuda c-valor-anticipo-error"
+                />
+                <div id="c-valor-anticipo-ayuda" class="form-text">
+                  @if (!codigoAnticipo()) {
+                    Elija primero el tipo de anticipo.
+                  } @else if (codigoAnticipo() === 'NO_PACTADO') {
+                    Sin anticipo pactado: el valor es 0.
+                  } @else {
+                    {{ formatearPesos(valores().valorAnticipo) || 'No puede superar el valor inicial.' }}
+                  }
+                </div>
+                <div id="c-valor-anticipo-error" class="invalid-feedback" [class.d-block]="mensajeError('valorAnticipo')">
+                  {{ mensajeError('valorAnticipo') }}
+                </div>
+              </div>
+              <div class="col-sm-6 col-md-4">
+                <label class="form-label" for="c-porcentaje-anticipo">Porcentaje del anticipo</label>
+                <input
+                  id="c-porcentaje-anticipo"
+                  class="form-control vri-campo-calculado"
+                  type="text"
+                  readonly
+                  [value]="formatearPorcentaje(porcentajeAnticipo()) || '—'"
+                  aria-describedby="c-porcentaje-anticipo-ayuda"
+                />
+                <div id="c-porcentaje-anticipo-ayuda" class="form-text">Anticipo × 100 ÷ valor inicial.</div>
+              </div>
+            </div>
+          </section>
+
+          <!-- 5. Supervisión -->
+          <section class="seccion" id="seccion-seguimiento" tabindex="-1" aria-labelledby="titulo-seguimiento">
+            <h2 class="seccion__titulo" id="titulo-seguimiento">Supervisión</h2>
+            <div class="row g-3 mb-3">
+              <div class="col-md-6">
+                <div class="etiqueta-campo">
+                  <label class="form-label" for="c-tipo-seguimiento">Tipo de seguimiento</label>
+                  <app-boton-observaciones campo="TIPO_SEGUIMIENTO" />
+                </div>
+                <select
+                  id="c-tipo-seguimiento"
+                  class="form-select"
+                  formControlName="tipoSeguimientoId"
+                  [class.is-invalid]="mensajeError('tipoSeguimientoId')"
+                  [attr.aria-invalid]="mensajeError('tipoSeguimientoId') ? true : null"
+                  aria-describedby="c-tipo-seguimiento-ayuda c-tipo-seguimiento-error"
+                >
+                  <option [ngValue]="null">Sin definir</option>
+                  @for (t of tiposSeguimiento(); track t.id) {
+                    <option [ngValue]="t.id">{{ t.etiqueta }}</option>
+                  }
+                </select>
+                <div id="c-tipo-seguimiento-ayuda" class="form-text">Decide si se pide supervisor, interventor o ambos.</div>
+                <div id="c-tipo-seguimiento-error" class="invalid-feedback" [class.d-block]="mensajeError('tipoSeguimientoId')">
+                  {{ mensajeError('tipoSeguimientoId') }}
+                </div>
+              </div>
+            </div>
+            <app-seccion-seguimiento
+              [contratoId]="c.id"
+              [tipoGuardado]="tipoSeguimientoGuardado()"
+              [tipoSinGuardar]="tipoSeguimientoSinGuardar()"
+              [tipoFormulario]="tipoSeguimientoFormulario()"
+              [guardandoContrato]="guardando()"
+              [editable]="!anulado()"
+              [fechaSuscripcion]="c.fechaSuscripcion"
+              [error]="errorSeguimiento()"
+              [(seguimientos)]="seguimientos"
+              (guardarYRegistrar)="guardarYRegistrarSeguimiento()"
+            />
+          </section>
+
+          <!-- 6. Fechas y cierre -->
+          <section class="seccion" id="seccion-fechas" tabindex="-1" aria-labelledby="titulo-fechas">
+            <h2 class="seccion__titulo" id="titulo-fechas">Fechas y cierre</h2>
+            <p class="form-text mt-0">
+              Se registran en orden: suscripción, inicio, terminación y acta final. El estado del contrato sale de estas fechas.
+            </p>
+            <div class="row g-3">
+              <div class="col-sm-6 col-lg-4">
+                <div class="etiqueta-campo">
+                  <label class="form-label" for="c-suscripcion">Fecha de suscripción</label>
+                  <app-boton-observaciones campo="FECHA_SUSCRIPCION" />
+                </div>
+                <input
+                  id="c-suscripcion"
+                  class="form-control"
+                  type="date"
+                  formControlName="fechaSuscripcion"
+                  [attr.min]="c.anio + '-01-01'"
+                  [attr.max]="c.anio + '-12-31'"
+                  [class.is-invalid]="mensajeError('fechaSuscripcion')"
+                  [attr.aria-invalid]="mensajeError('fechaSuscripcion') ? true : null"
+                  aria-describedby="c-suscripcion-ayuda c-suscripcion-error"
+                />
+                <div id="c-suscripcion-ayuda" class="form-text">Dentro de la vigencia {{ c.anio }}. Exige el contrato completo.</div>
+                <div id="c-suscripcion-error" class="invalid-feedback" [class.d-block]="mensajeError('fechaSuscripcion')">
+                  {{ mensajeError('fechaSuscripcion') }}
+                </div>
+              </div>
+              <div class="col-sm-6 col-lg-4">
+                <div class="etiqueta-campo">
+                  <label class="form-label" for="c-inicio">Fecha de inicio</label>
+                  <app-boton-observaciones campo="FECHA_INICIO" />
+                </div>
+                <input
+                  id="c-inicio"
+                  class="form-control"
+                  type="date"
+                  formControlName="fechaInicio"
+                  [attr.min]="valores().fechaSuscripcion || null"
+                  [class.is-invalid]="mensajeError('fechaInicio')"
+                  [attr.aria-invalid]="mensajeError('fechaInicio') ? true : null"
+                  aria-describedby="c-inicio-ayuda c-inicio-error"
+                />
+                <div id="c-inicio-ayuda" class="form-text">Acta de inicio. Se habilita con la suscripción.</div>
+                <div id="c-inicio-error" class="invalid-feedback" [class.d-block]="mensajeError('fechaInicio')">
+                  {{ mensajeError('fechaInicio') }}
+                </div>
+              </div>
+              <div class="col-sm-6 col-lg-4">
+                <div class="etiqueta-campo">
+                  <label class="form-label" for="c-terminacion">Fecha de terminación</label>
+                  <app-boton-observaciones campo="FECHA_TERMINACION" />
+                </div>
+                <input
+                  id="c-terminacion"
+                  class="form-control"
+                  type="date"
+                  formControlName="fechaTerminacion"
+                  [attr.min]="valores().fechaInicio || null"
+                  [class.is-invalid]="mensajeError('fechaTerminacion')"
+                  [attr.aria-invalid]="mensajeError('fechaTerminacion') ? true : null"
+                  aria-describedby="c-terminacion-ayuda c-terminacion-error"
+                />
+                <div id="c-terminacion-ayuda" class="form-text">
+                  @if (c.resumen?.fechaTerminacionEstimada; as estimada) {
+                    Estimada: {{ formatearFecha(estimada) }}.
+                  } @else {
+                    Se habilita con la fecha de inicio.
+                  }
+                </div>
+                <div id="c-terminacion-error" class="invalid-feedback" [class.d-block]="mensajeError('fechaTerminacion')">
+                  {{ mensajeError('fechaTerminacion') }}
+                </div>
+              </div>
+            </div>
+
+            <h3 class="seccion__subtitulo">Cierre</h3>
+            <p class="resumen-pagos">
+              <span class="material-symbols-outlined" aria-hidden="true">payments</span>
+              <span>
+                Pagos: {{ c.resumen?.pagosRegistrados ?? 0 }}
+                @if (c.numeroPagos !== null) {
+                  de {{ c.numeroPagos }} pactados.
+                } @else {
+                  registrados.
+                }
+                @if (c.fechaInicio && !anulado() && esAdmin()) {
+                  <a [routerLink]="['/pagos', c.id]">Ver y registrar pagos</a>
+                } @else if (c.fechaInicio) {
+                  <a [routerLink]="['/pagos', c.id]">Ver pagos</a>
+                } @else {
+                  Se registran desde la fecha de inicio.
+                }
+              </span>
+            </p>
+            @if (!esAdmin()) {
+              <p class="form-text mt-0">El acta final y la certificación de pago las registra el administrador.</p>
+            }
+            <div class="row g-3">
+              <div class="col-sm-6 col-lg-4">
+                <div class="etiqueta-campo">
+                  <label class="form-label" for="c-acta-final">Fecha del acta final o liquidación</label>
+                  <app-boton-observaciones campo="FECHA_ACTA_FINAL" />
+                </div>
+                <input
+                  id="c-acta-final"
+                  class="form-control"
+                  type="date"
+                  formControlName="fechaActaFinal"
+                  [attr.min]="valores().fechaTerminacion || null"
+                  [class.is-invalid]="mensajeError('fechaActaFinal')"
+                  [attr.aria-invalid]="mensajeError('fechaActaFinal') ? true : null"
+                  aria-describedby="c-acta-final-ayuda c-acta-final-error"
+                />
+                <div id="c-acta-final-ayuda" class="form-text">Exige la terminación y todos los pagos pactados.</div>
+                <div id="c-acta-final-error" class="invalid-feedback" [class.d-block]="mensajeError('fechaActaFinal')">
+                  {{ mensajeError('fechaActaFinal') }}
+                </div>
+              </div>
+              <div class="col-sm-6 col-lg-4">
+                <div class="etiqueta-campo">
+                  <label class="form-label" for="c-certificacion">Fecha de certificación de pago</label>
+                  <app-boton-observaciones campo="FECHA_CERTIFICACION_PAGO" />
+                </div>
+                <input
+                  id="c-certificacion"
+                  class="form-control"
+                  type="date"
+                  formControlName="fechaCertificacionPago"
+                  [class.is-invalid]="mensajeError('fechaCertificacionPago')"
+                  [attr.aria-invalid]="mensajeError('fechaCertificacionPago') ? true : null"
+                  aria-describedby="c-certificacion-error"
+                />
+                <div id="c-certificacion-error" class="invalid-feedback" [class.d-block]="mensajeError('fechaCertificacionPago')">
+                  {{ mensajeError('fechaCertificacionPago') }}
+                </div>
+              </div>
+            </div>
+          </section>
+
+          <!-- 7. Resumen calculado -->
+          <section class="seccion" id="seccion-resumen" tabindex="-1" aria-labelledby="titulo-resumen">
+            <h2 class="seccion__titulo" id="titulo-resumen">Resumen calculado</h2>
+            <p class="form-text mt-0">Lo calcula el sistema con los datos guardados; se actualiza al guardar.</p>
+            <app-resumen-contrato [resumen]="c.resumen" />
+          </section>
+
+          @if (!anulado()) {
+            <div class="barra-acciones">
+              <span class="barra-acciones__estado" aria-live="polite">
+                @if (formulario.dirty) {
+                  <span class="material-symbols-outlined" aria-hidden="true">edit</span>Hay cambios sin guardar
+                } @else {
+                  <span class="material-symbols-outlined" aria-hidden="true">cloud_done</span>Sin cambios pendientes
+                }
+              </span>
+              <!-- En el celular la barra queda en una fila: se vuelve al listado con el menú. -->
+              <a class="btn btn-terciario d-none d-sm-inline-block" routerLink="..">Volver a contratos</a>
+              <button type="submit" class="btn btn-primary" [disabled]="guardando()">
+                @if (guardando()) {
+                  <span class="spinner-border spinner-border-sm me-2" aria-hidden="true"></span>Guardando…
+                } @else {
+                  Guardar contrato
+                }
+              </button>
+            </div>
+          } @else {
+            <a class="btn btn-terciario" routerLink="..">Volver a contratos</a>
+          }
+        </form>
+      </div>
+    </div>
+  }
+
+  <app-panel-observaciones />
+
+  <!-- Confirmación de la anulación: es irreversible -->
+  <div
+    #modalAnular
+    class="modal fade"
+    id="modal-anular"
+    tabindex="-1"
+    aria-labelledby="modal-anular-titulo"
+    aria-hidden="true"
+  >
+    <div class="modal-dialog modal-dialog-centered">
+      <div class="modal-content">
+        <div class="modal-header">
+          <h2 class="modal-title" id="modal-anular-titulo">Anular el número {{ contrato()?.numero }}</h2>
+          <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Cerrar sin anular"></button>
+        </div>
+        <div class="modal-body">
+          <p>
+            El contrato quedará de solo lectura y su número <strong>no se volverá a usar</strong>. Esta acción no se puede
+            deshacer.
+          </p>
+          <label class="form-label" for="motivo-anulacion">Motivo de la anulación <span class="obligatorio">*</span></label>
+          <textarea
+            id="motivo-anulacion"
+            class="form-control"
+            rows="3"
+            [formControl]="motivo"
+            [attr.maxlength]="limites.motivo"
+            [class.is-invalid]="mensajeMotivo()"
+            [attr.aria-invalid]="mensajeMotivo() ? true : null"
+            aria-describedby="motivo-anulacion-error"
+          ></textarea>
+          <div id="motivo-anulacion-error" class="invalid-feedback" [class.d-block]="mensajeMotivo()">
+            {{ mensajeMotivo() }}
+          </div>
+          @if (errorAnular(); as error) {
+            <p class="mensaje-error mt-2" role="alert">No se pudo anular: {{ error }}</p>
+          }
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-terciario" data-bs-dismiss="modal">Cancelar</button>
+          <button type="button" class="btn btn-primary" [disabled]="anulando()" (click)="anular()">
+            @if (anulando()) {
+              <span class="spinner-border spinner-border-sm me-2" aria-hidden="true"></span>
+            }
+            Anular el número
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>

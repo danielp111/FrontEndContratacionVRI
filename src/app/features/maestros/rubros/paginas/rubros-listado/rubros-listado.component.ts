@@ -9,6 +9,7 @@ import { PaginaRespuesta, paginaVacia } from '@core/modelos/pagina-respuesta';
 import { NotificacionService } from '@core/notificaciones/notificacion.service';
 import { PaginadorComponent } from '@shared/componentes/paginador/paginador.component';
 import { TooltipDirective } from '@shared/directivas/tooltip.directive';
+import { OcupaFilaDirective } from '@shared/directivas/ocupa-fila.directive';
 
 import { FiltroRubros, Rubro } from '../../modelos/rubro';
 import { RubroService } from '../../servicios/rubro.service';
@@ -26,7 +27,7 @@ type Resultado = { pagina: PaginaRespuesta<Rubro> } | { error: ErrorRespuesta };
  */
 @Component({
   selector: 'app-rubros-listado',
-  imports: [ReactiveFormsModule, RouterLink, PaginadorComponent, TooltipDirective],
+  imports: [OcupaFilaDirective, ReactiveFormsModule, RouterLink, PaginadorComponent, TooltipDirective],
   templateUrl: './rubros-listado.component.html',
   styleUrl: './rubros-listado.component.scss',
 })

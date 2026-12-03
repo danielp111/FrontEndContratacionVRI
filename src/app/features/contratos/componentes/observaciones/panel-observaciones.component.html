@@ -1,0 +1,171 @@
+<div
+  #panel
+  class="offcanvas offcanvas-end panel-observaciones"
+  tabindex="-1"
+  id="panel-observaciones"
+  aria-labelledby="panel-observaciones-titulo"
+>
+  <div class="offcanvas-header">
+    <h2 class="offcanvas-title" id="panel-observaciones-titulo">Observaciones</h2>
+    <button type="button" class="btn-close" aria-label="Cerrar las observaciones" (click)="cerrar()"></button>
+  </div>
+
+  <div class="offcanvas-body">
+    <div class="mb-3">
+      <label class="form-label" for="observaciones-filtro">Campo</label>
+      <select id="observaciones-filtro" class="form-select" [formControl]="filtroCampo">
+        <option value="">Todos los campos</option>
+        @for (campo of estado.campos(); track campo.codigo) {
+          <option [value]="campo.codigo">{{ campo.etiqueta }}</option>
+        }
+      </select>
+    </div>
+
+    @if (estado.admiteNuevas()) {
+      <form class="nueva" novalidate [formGroup]="nueva" (ngSubmit)="agregar()">
+        <h3 class="panel-subtitulo">Nueva observación</h3>
+        @if (!filtroCampo.value) {
+          <div class="mb-3">
+            <label class="form-label" for="observacion-campo">Campo observado <span class="obligatorio">*</span></label>
+            <select
+              id="observacion-campo"
+              class="form-select"
+              formControlName="campo"
+              [class.is-invalid]="errorCampoNueva('campo')"
+              [attr.aria-invalid]="errorCampoNueva('campo') ? true : null"
+              aria-describedby="observacion-campo-error"
+            >
+              <option value="" disabled>Elija un campo</option>
+              @for (campo of estado.campos(); track campo.codigo) {
+                <option [value]="campo.codigo">{{ campo.etiqueta }}</option>
+              }
+            </select>
+            <div id="observacion-campo-error" class="invalid-feedback" [class.d-block]="errorCampoNueva('campo')">
+              {{ errorCampoNueva('campo') }}
+            </div>
+          </div>
+        }
+        <div class="mb-2">
+          <label class="form-label" for="observacion-texto">
+            Observación @if (filtroCampo.value) { sobre «{{ estado.etiqueta(filtroCampo.value) }}» }
+            <span class="obligatorio">*</span>
+          </label>
+          <textarea
+            #campoTexto
+            id="observacion-texto"
+            class="form-control"
+            rows="3"
+            formControlName="texto"
+            [attr.maxlength]="maximo"
+            [class.is-invalid]="errorCampoNueva('texto')"
+            [attr.aria-invalid]="errorCampoNueva('texto') ? true : null"
+            aria-describedby="observacion-texto-ayuda observacion-texto-error"
+          ></textarea>
+          <div id="observacion-texto-ayuda" class="form-text">
+            Qué hay que revisar o corregir. {{ nueva.controls.texto.value.length }} de {{ maximo }} caracteres.
+          </div>
+          <div id="observacion-texto-error" class="invalid-feedback" [class.d-block]="errorCampoNueva('texto')">
+            {{ errorCampoNueva('texto') }}
+          </div>
+        </div>
+        @if (errorNueva(); as error) {
+          <p class="mensaje-error" role="alert">No se pudo agregar la observación: {{ error }}</p>
+        }
+        <button type="submit" class="btn btn-primary" [disabled]="enviando()">
+          @if (enviando()) {
+            <span class="spinner-border spinner-border-sm me-2" aria-hidden="true"></span>
+          }
+          Agregar observación
+        </button>
+      </form>
+    } @else if (!estado.gestiona()) {
+      <div class="vri-alerta vri-alerta--info" role="status">
+        <span class="material-symbols-outlined vri-alerta__icono" aria-hidden="true">info</span>
+        <div class="vri-alerta__cuerpo">
+          <p class="vri-alerta__texto">
+            Las observaciones las registra y las resuelve el administrador. Corrija el campo observado y guarde el
+            contrato: el administrador la marcará como resuelta.
+          </p>
+        </div>
+      </div>
+    } @else {
+      <div class="vri-alerta vri-alerta--info" role="status">
+        <span class="material-symbols-outlined vri-alerta__icono" aria-hidden="true">info</span>
+        <div class="vri-alerta__cuerpo">
+          <p class="vri-alerta__texto">El contrato está anulado: no admite observaciones nuevas. Las suyas se pueden leer y resolver.</p>
+        </div>
+      </div>
+    }
+
+    <h3 class="panel-subtitulo mt-4">
+      Historial
+      @if (lista().length) {
+        <span class="historial-cuenta">({{ lista().length }}, {{ pendientes() }} {{ pendientes() === 1 ? 'pendiente' : 'pendientes' }})</span>
+      }
+    </h3>
+    <p class="form-text mt-0">
+      Las observaciones no se editan ni se borran: se resuelven y, si el problema sigue, se agrega otra.
+    </p>
+
+    @if (carga() === null) {
+        <div class="estado-carga" role="status">
+          <span class="spinner-border spinner-border-sm" aria-hidden="true"></span> Cargando observaciones…
+        </div>
+    } @else if (errorCarga(); as error) {
+        <p class="mensaje-error" role="alert">No se pudieron cargar las observaciones: {{ error.mensaje }}</p>
+        <button type="button" class="btn btn-secundario" (click)="reintentar()">Intentar de nuevo</button>
+    } @else {
+        @for (obs of lista(); track obs.id) {
+          <article class="observacion" [class.observacion--resuelta]="obs.resuelta">
+            <header class="observacion__encabezado">
+              <span class="observacion__campo">{{ obs.campoEtiqueta }}</span>
+              <span class="vri-estado" [class.vri-estado--en-tramite]="!obs.resuelta" [class.vri-estado--activo]="obs.resuelta">
+                {{ obs.resuelta ? 'Resuelta' : 'Pendiente' }}
+              </span>
+            </header>
+            <p class="observacion__texto">{{ obs.texto }}</p>
+            @if (obs.creadoEn) {
+              <p class="observacion__fecha">Registrada el {{ formatearFechaHora(obs.creadoEn) }}</p>
+            }
+            @if (obs.resuelta) {
+              <div class="observacion__respuesta">
+                <p class="mb-1"><strong>Respuesta:</strong> {{ obs.respuesta ?? 'Se resolvió sin respuesta escrita.' }}</p>
+                @if (obs.resueltaEn) {
+                  <p class="observacion__fecha mb-0">Resuelta el {{ formatearFechaHora(obs.resueltaEn) }}</p>
+                }
+              </div>
+            } @else if (resolviendo() === obs.id) {
+              <div class="observacion__resolver">
+                <label class="form-label" [for]="'respuesta-' + obs.id">Cómo se atendió (opcional)</label>
+                <textarea
+                  class="form-control"
+                  rows="2"
+                  [id]="'respuesta-' + obs.id"
+                  [formControl]="respuesta"
+                  [attr.maxlength]="maximo"
+                  [class.is-invalid]="respuesta.invalid && respuesta.touched"
+                ></textarea>
+                @if (errorResolver(); as error) {
+                  <p class="mensaje-error" role="alert">No se pudo resolver: {{ error }}</p>
+                }
+                <div class="d-flex flex-wrap gap-2 mt-2">
+                  <button type="button" class="btn btn-primary" [disabled]="enviando()" (click)="resolver(obs)">
+                    Marcar como resuelta
+                  </button>
+                  <button type="button" class="btn btn-terciario" (click)="resolviendo.set(null)">Cancelar</button>
+                </div>
+              </div>
+            } @else if (estado.gestiona()) {
+              <button type="button" class="btn btn-secundario btn-sm" (click)="empezarAResolver(obs)">
+                <span class="material-symbols-outlined" aria-hidden="true">check</span>Resolver
+              </button>
+            }
+          </article>
+        } @empty {
+          <p class="sin-observaciones">
+            {{ filtroCampo.value ? 'Este campo no tiene observaciones.' : 'El contrato no tiene observaciones.' }}
+          </p>
+        }
+    }
+  </div>
+</div>

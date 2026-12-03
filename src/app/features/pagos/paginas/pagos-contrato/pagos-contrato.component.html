@@ -1,0 +1,309 @@
+@if (cargando()) {
+  <div class="estado-carga" role="status">
+    <span class="spinner-border spinner-border-sm" aria-hidden="true"></span> Cargando los pagos del contrato…
+  </div>
+} @else if (!contrato() && errorCarga(); as error) {
+  <h1 class="vri-titulo-pagina"><span>Pagos</span></h1>
+  <div class="vri-alerta vri-alerta--error" role="alert">
+    <span class="material-symbols-outlined vri-alerta__icono" aria-hidden="true">error</span>
+    <div class="vri-alerta__cuerpo">
+      <p class="vri-alerta__titulo">No se pudieron cargar los pagos</p>
+      <p class="vri-alerta__texto">{{ error.mensaje }}</p>
+    </div>
+  </div>
+  <div class="d-flex gap-2">
+    <button type="button" class="btn btn-secundario" (click)="cargar()">Intentar de nuevo</button>
+    <a class="btn btn-terciario" routerLink="..">Volver a pagos</a>
+  </div>
+} @else if (contrato(); as c) {
+  <header class="cabecera">
+    <div>
+      <h1 class="vri-titulo-pagina"><span>Pagos</span> del contrato {{ c.numero }}</h1>
+      <p class="cabecera__datos">
+        <span class="vri-estado" [class]="claseEstado(c.estado)">{{ etiquetasEstado[c.estado] }}</span>
+        <span>{{ c.contratistaNombre ?? 'Sin contratista' }}</span>
+        @if (c.fechaInicio) {
+          <span aria-hidden="true">·</span>
+          <span>Inicio {{ formatearFecha(c.fechaInicio) }}</span>
+        }
+      </p>
+    </div>
+    <div class="d-flex flex-wrap gap-2">
+      <a class="btn btn-secundario" [routerLink]="['/contratos', c.id]">
+        <span class="material-symbols-outlined" aria-hidden="true">description</span>Abrir el contrato
+      </a>
+      <a class="btn btn-terciario" routerLink="..">Volver a pagos</a>
+    </div>
+  </header>
+
+  @if (anulado()) {
+    <div class="vri-alerta vri-alerta--info" role="status">
+      <span class="material-symbols-outlined vri-alerta__icono" aria-hidden="true">block</span>
+      <div class="vri-alerta__cuerpo">
+        <p class="vri-alerta__texto">El contrato está anulado: sus pagos solo se consultan.</p>
+      </div>
+    </div>
+  } @else if (!c.fechaInicio) {
+    <div class="vri-alerta vri-alerta--info" role="status">
+      <span class="material-symbols-outlined vri-alerta__icono" aria-hidden="true">info</span>
+      <div class="vri-alerta__cuerpo">
+        <p class="vri-alerta__titulo">El contrato aún no tiene fecha de inicio</p>
+        <p class="vri-alerta__texto">Los pagos se registran desde el acta de inicio. Regístrela en el contrato.</p>
+      </div>
+    </div>
+  } @else if (!esAdmin()) {
+    <div class="vri-alerta vri-alerta--info" role="status">
+      <span class="material-symbols-outlined vri-alerta__icono" aria-hidden="true">info</span>
+      <div class="vri-alerta__cuerpo">
+        <p class="vri-alerta__texto">Los pagos los registra el administrador. Aquí puede consultarlos.</p>
+      </div>
+    </div>
+  } @else if (plazoCumplido()) {
+    <div class="vri-alerta vri-alerta--info" role="status">
+      <span class="material-symbols-outlined vri-alerta__icono" aria-hidden="true">event_busy</span>
+      <div class="vri-alerta__cuerpo">
+        <p class="vri-alerta__titulo">El contrato ya cumplió su tiempo de ejecución</p>
+        <p class="vri-alerta__texto">
+          Terminó el {{ formatearFecha(finEjecucion()) }}: solo se registran pagos con fecha hasta ese día. Si se
+          amplió el plazo, registre primero la adición en tiempo.
+        </p>
+      </div>
+    </div>
+  }
+
+  @if (advertencias().length) {
+    <div class="vri-alerta vri-alerta--advertencia" role="status">
+      <span class="material-symbols-outlined vri-alerta__icono" aria-hidden="true">warning</span>
+      <div class="vri-alerta__cuerpo">
+        <p class="vri-alerta__titulo">Revise (no impidió guardar)</p>
+        @for (aviso of advertencias(); track aviso) {
+          <p class="vri-alerta__texto">{{ aviso }}.</p>
+        }
+      </div>
+    </div>
+  }
+
+  <!-- Resumen financiero (lo calcula el backend) -->
+  <section class="resumen" aria-labelledby="titulo-resumen">
+    <h2 class="seccion__titulo" id="titulo-resumen">Resumen financiero</h2>
+    @if (resumen(); as r) {
+      <dl class="cifras">
+        <div class="cifra">
+          <dt>Valor final</dt>
+          <dd>{{ formatearPesos(r.valorFinal) || '—' }}</dd>
+        </div>
+        <div class="cifra">
+          <dt>Anticipo</dt>
+          <dd>{{ formatearPesos(r.valorAnticipo) || '—' }}</dd>
+        </div>
+        <div class="cifra">
+          <dt>Pagado</dt>
+          <dd>{{ formatearPesos(r.pagosAcumulados) || '$0' }}</dd>
+        </div>
+        <div class="cifra cifra--destacada">
+          <dt>Saldo</dt>
+          <dd>{{ formatearPesos(r.saldo) || '—' }}</dd>
+        </div>
+        <div class="cifra">
+          <dt>Pagos</dt>
+          <dd>
+            {{ r.pagosRegistrados }}
+            @if (r.numeroPagosPactados !== null) {
+              de {{ r.numeroPagosPactados }} pactados
+            } @else {
+              registrados
+            }
+          </dd>
+        </div>
+        <div class="cifra">
+          <dt>Avance presupuestal</dt>
+          <dd>{{ formatearPorcentaje(r.avancePresupuestalReal) || '—' }}</dd>
+        </div>
+      </dl>
+    } @else {
+      <p class="text-secondary">El contrato aún no tiene valores para calcular el resumen.</p>
+    }
+  </section>
+
+  <!-- Tabla de pagos -->
+  <section aria-labelledby="titulo-pagos">
+    <h2 class="seccion__titulo" id="titulo-pagos">Pagos registrados</h2>
+    <div class="table-responsive">
+      <table class="table vri-tabla">
+        <caption class="visually-hidden">Pagos del contrato, del primero al último</caption>
+        <thead>
+          <tr>
+            <th scope="col" class="col-numero">Pago</th>
+            <th scope="col" class="col-fecha">Fecha</th>
+            <th scope="col" class="text-end">Valor</th>
+            <th scope="col" class="text-end d-none d-md-table-cell">Acumulado</th>
+            <th scope="col" class="text-end d-none d-sm-table-cell">Saldo después</th>
+            @if (registra()) {
+              <th scope="col" class="col-acciones text-end"><span class="visually-hidden">Acciones</span></th>
+            }
+          </tr>
+        </thead>
+        <tbody>
+          @for (fila of filas(); track fila.id; let esUltimo = $last) {
+            <tr [class.editando]="editando()?.id === fila.id">
+              <td>{{ fila.numero }}</td>
+              <td>{{ formatearFecha(fila.fecha) }}</td>
+              <td class="valor-moneda">{{ formatearPesos(fila.valor) }}</td>
+              <td class="valor-moneda d-none d-md-table-cell">{{ formatearPesos(fila.acumulado) }}</td>
+              <td class="valor-moneda d-none d-sm-table-cell">
+                {{ fila.saldoDespues === null ? '—' : formatearPesos(fila.saldoDespues) }}
+              </td>
+              @if (registra()) {
+                <td class="text-end acciones">
+                  @if (esUltimo) {
+                    <button
+                      type="button"
+                      class="btn btn-terciario btn-sm"
+                      [attr.aria-label]="'Corregir el pago ' + fila.numero"
+                      (click)="corregir(fila)"
+                    >
+                      Corregir
+                    </button>
+                    @if (puedeBorrarUltimo()) {
+                      <button
+                        type="button"
+                        class="btn btn-terciario btn-sm"
+                        [attr.aria-label]="'Borrar el pago ' + fila.numero"
+                        (click)="abrirBorrar()"
+                      >
+                        Borrar
+                      </button>
+                    }
+                  }
+                </td>
+              }
+            </tr>
+          } @empty {
+            <tr>
+              <td colspan="6" class="sin-resultados" appOcupaFila>Aún no hay pagos registrados.</td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+    @if (filas().length > 1 && registra()) {
+      <p class="form-text">Solo el último pago se corrige o se borra, para no romper la numeración.</p>
+    }
+  </section>
+
+  <!-- Registrar o corregir -->
+  @if (registra()) {
+    <section class="registro" aria-labelledby="titulo-registro">
+      <h2 class="seccion__titulo" id="titulo-registro">
+        {{ editando() ? 'Corregir el pago ' + editando()!.numero : 'Registrar el pago ' + siguienteNumero() }}
+      </h2>
+      <form novalidate [formGroup]="formulario" (ngSubmit)="guardar()">
+        @if (errorGeneral(); as error) {
+          <div class="vri-alerta vri-alerta--error" role="alert">
+            <span class="material-symbols-outlined vri-alerta__icono" aria-hidden="true">error</span>
+            <div class="vri-alerta__cuerpo">
+              <p class="vri-alerta__titulo">No se guardó el pago</p>
+              <p class="vri-alerta__texto">{{ error }}</p>
+            </div>
+          </div>
+        }
+        <div class="row g-3">
+          <div class="col-sm-6 col-lg-4">
+            <label class="form-label" for="pago-valor">Valor <span class="obligatorio">*</span></label>
+            <input
+              id="pago-valor"
+              class="form-control"
+              type="number"
+              inputmode="decimal"
+              min="0.01"
+              step="0.01"
+              formControlName="valor"
+              [class.is-invalid]="mensajeError('valor')"
+              [attr.aria-invalid]="mensajeError('valor') ? true : null"
+              aria-describedby="pago-valor-ayuda pago-valor-error"
+            />
+            <div id="pago-valor-ayuda" class="form-text">
+              @if (formulario.controls.valor.value) {
+                {{ formatearPesos(formulario.controls.valor.value) }}.
+              }
+              @if (disponible() !== null) {
+                Disponible: {{ formatearPesos(disponible()) }}.
+              }
+            </div>
+            <div id="pago-valor-error" class="invalid-feedback" [class.d-block]="mensajeError('valor')">
+              {{ mensajeError('valor') }}
+            </div>
+          </div>
+          <div class="col-sm-6 col-lg-4">
+            <label class="form-label" for="pago-fecha">Fecha <span class="obligatorio">*</span></label>
+            <input
+              id="pago-fecha"
+              class="form-control"
+              type="date"
+              formControlName="fecha"
+              [attr.min]="c.fechaInicio"
+              [attr.max]="finEjecucion()"
+              [class.is-invalid]="mensajeError('fecha')"
+              [attr.aria-invalid]="mensajeError('fecha') ? true : null"
+              aria-describedby="pago-fecha-ayuda pago-fecha-error"
+            />
+            <div id="pago-fecha-ayuda" class="form-text">
+              @if (finEjecucion(); as fin) {
+                Entre el inicio ({{ formatearFecha(c.fechaInicio) }}) y el fin de la ejecución ({{ formatearFecha(fin) }}).
+              } @else {
+                Desde el inicio del contrato ({{ formatearFecha(c.fechaInicio) }}).
+              }
+            </div>
+            <div id="pago-fecha-error" class="invalid-feedback" [class.d-block]="mensajeError('fecha')">
+              {{ mensajeError('fecha') }}
+            </div>
+          </div>
+        </div>
+        <div class="d-flex flex-wrap gap-2 mt-3">
+          <button type="submit" class="btn btn-primary" [disabled]="guardando()">
+            @if (guardando()) {
+              <span class="spinner-border spinner-border-sm me-2" aria-hidden="true"></span>Guardando…
+            } @else {
+              {{ editando() ? 'Guardar la corrección' : 'Registrar pago' }}
+            }
+          </button>
+          @if (editando()) {
+            <button type="button" class="btn btn-terciario" (click)="cancelarCorreccion()">Cancelar</button>
+          }
+        </div>
+      </form>
+    </section>
+  }
+}
+
+<!-- Confirmación para borrar el último pago: no se puede deshacer -->
+<div #modalBorrar class="modal fade" id="modal-borrar-pago" tabindex="-1" aria-labelledby="modal-borrar-titulo" aria-hidden="true">
+  <div class="modal-dialog modal-dialog-centered">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h2 class="modal-title" id="modal-borrar-titulo">Borrar el pago {{ ultimo()?.numero }}</h2>
+        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Cerrar sin borrar"></button>
+      </div>
+      <div class="modal-body">
+        @if (ultimo(); as u) {
+          <p>
+            Se borrará el pago de <strong>{{ formatearPesos(u.valor) }}</strong> del {{ formatearFecha(u.fecha) }} y el saldo
+            se recalculará. Esta acción no se puede deshacer.
+          </p>
+        }
+        @if (errorBorrar(); as error) {
+          <p class="mensaje-error" role="alert">No se pudo borrar: {{ error }}</p>
+        }
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-terciario" data-bs-dismiss="modal">Cancelar</button>
+        <button type="button" class="btn btn-primary" [disabled]="borrando()" (click)="borrar()">
+          @if (borrando()) {
+            <span class="spinner-border spinner-border-sm me-2" aria-hidden="true"></span>
+          }
+          Borrar el pago
+        </button>
+      </div>
+    </div>
+  </div>
+</div>

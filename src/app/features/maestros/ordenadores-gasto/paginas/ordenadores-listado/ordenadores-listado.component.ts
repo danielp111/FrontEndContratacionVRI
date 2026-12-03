@@ -10,6 +10,7 @@ import { hoyIso } from '@features/terceros/modelos/tercero';
 import { PaginadorComponent } from '@shared/componentes/paginador/paginador.component';
 import { TooltipDirective } from '@shared/directivas/tooltip.directive';
 import { normalizarParaBusqueda } from '@shared/utilidades/texto';
+import { OcupaFilaDirective } from '@shared/directivas/ocupa-fila.directive';
 
 import {
   ETIQUETAS_SITUACION,
@@ -31,7 +32,7 @@ export type FiltroEstado = 'todos' | 'vigentes' | 'activos' | 'inactivos';
  */
 @Component({
   selector: 'app-ordenadores-listado',
-  imports: [ReactiveFormsModule, RouterLink, PaginadorComponent, TooltipDirective],
+  imports: [OcupaFilaDirective, ReactiveFormsModule, RouterLink, PaginadorComponent, TooltipDirective],
   templateUrl: './ordenadores-listado.component.html',
   styleUrl: './ordenadores-listado.component.scss',
 })

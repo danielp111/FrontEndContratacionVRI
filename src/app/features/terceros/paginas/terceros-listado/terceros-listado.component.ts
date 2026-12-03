@@ -10,6 +10,7 @@ import { PaginaRespuesta, paginaVacia } from '@core/modelos/pagina-respuesta';
 import { NotificacionService } from '@core/notificaciones/notificacion.service';
 import { PaginadorComponent } from '@shared/componentes/paginador/paginador.component';
 import { TooltipDirective } from '@shared/directivas/tooltip.directive';
+import { OcupaFilaDirective } from '@shared/directivas/ocupa-fila.directive';
 
 import {
   ETIQUETAS_NATURALEZA,
@@ -35,7 +36,7 @@ type Resultado = { pagina: PaginaRespuesta<TerceroResumen> } | { error: ErrorRes
  */
 @Component({
   selector: 'app-terceros-listado',
-  imports: [ReactiveFormsModule, RouterLink, PaginadorComponent, TooltipDirective],
+  imports: [OcupaFilaDirective, ReactiveFormsModule, RouterLink, PaginadorComponent, TooltipDirective],
   templateUrl: './terceros-listado.component.html',
   styleUrl: './terceros-listado.component.scss',
 })

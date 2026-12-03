@@ -1,0 +1,172 @@
+import { UsuarioActual } from '@core/modelos/usuario-actual';
+import { CatalogoItem } from '@features/maestros/catalogos/modelos/catalogo';
+import { ClaseContrato } from '@features/maestros/clases-contrato/modelos/clase-contrato';
+
+import { Contrato, ContratoFila } from './modelos/contrato';
+import { CampoContrato } from './modelos/observacion';
+
+/** Datos de prueba compartidos por las pruebas de contratos. */
+
+/** Sesiones para las páginas que cambian según el rol (`UsuarioActualService.establecer`). */
+export const USUARIO_ADMIN: UsuarioActual = {
+  id: 1,
+  nombre: 'Administración VRI',
+  correo: 'admin@unicauca.edu.co',
+  rol: 'ADMIN',
+  fotoUrl: null,
+  abogadoId: null,
+};
+export const USUARIO_ABOGADO: UsuarioActual = {
+  id: 2,
+  nombre: 'Ana Pérez',
+  correo: 'ana@unicauca.edu.co',
+  rol: 'ABOGADO',
+  fotoUrl: null,
+  abogadoId: 4,
+};
+
+export function contrato(cambios: Partial<Contrato> = {}): Contrato {
+  return {
+    id: 7,
+    numero: '6.1-17.13/024',
+    serieCodigo: '6.1-17.13',
+    anio: 2026,
+    consecutivo: 24,
+    estado: 'EN_TRAMITE',
+    tipoContratoId: 1,
+    tipoContratoNombre: 'Prestación de servicios',
+    responsableId: 4,
+    responsableNombre: 'Ana Pérez',
+    claseContratoId: null,
+    claseContratoEtiqueta: null,
+    otraClase: null,
+    objeto: 'Apoyo a la gestión de proyectos',
+    contratistaId: null,
+    contratistaNombre: null,
+    contratistaDocumento: null,
+    ordenadorGastoId: null,
+    ordenadorNombre: null,
+    ordenadorCedula: null,
+    ordenadorCargo: null,
+    tipoSeguimientoId: null,
+    tipoSeguimientoEtiqueta: null,
+    valorSinIva: null,
+    iva: null,
+    valorInicial: null,
+    plazoDias: null,
+    numeroPagos: null,
+    fechaSuscripcion: null,
+    fechaInicio: null,
+    fechaTerminacion: null,
+    fechaActaFinal: null,
+    motivoAnulacion: null,
+    fechaAnulacion: null,
+    presupuesto: {
+      rubroId: null,
+      rubroCodigo: null,
+      dependenciaAfectacion: null,
+      proyectoId: null,
+      proyectoNombre: null,
+      paa: null,
+      fuenteFinanciacionId: null,
+      fuenteFinanciacionEtiqueta: null,
+      recursosDeConvenio: null,
+      entidadFinanciadoraId: null,
+      entidadFinanciadoraNombre: null,
+      entidadFinanciadoraNit: null,
+      entidadFinanciadoraDv: null,
+      dependenciaSolicitanteId: null,
+      dependenciaSolicitanteNombre: null,
+      naturalezaGasto: null,
+      tipoAnticipoId: null,
+      tipoAnticipoEtiqueta: null,
+      valorAnticipo: null,
+      porcentajeAnticipo: null,
+      fechaCertificacionPago: null,
+    },
+    resumen: null,
+    observacionesPendientes: 0,
+    advertencias: [],
+    creadoEn: null,
+    actualizadoEn: null,
+    ...cambios,
+  };
+}
+
+export function fila(id: number, numero: string, cambios: Partial<ContratoFila> = {}): ContratoFila {
+  return {
+    id,
+    numero,
+    anio: 2026,
+    estado: 'EN_TRAMITE',
+    tipoContratoNombre: 'Prestación de servicios',
+    objeto: 'Apoyo a la gestión',
+    contratistaId: null,
+    contratistaNombre: null,
+    contratistaDocumento: null,
+    responsableId: 4,
+    responsableNombre: 'Ana Pérez',
+    valorInicial: null,
+    plazoDias: null,
+    fechaSuscripcion: null,
+    fechaInicio: null,
+    fechaTerminacion: null,
+    valorFinal: null,
+    saldo: null,
+    avanceFisicoReal: null,
+    avancePresupuestalReal: null,
+    observacionesPendientes: 0,
+    ...cambios,
+  };
+}
+
+export function item(id: number, catalogo: string, codigo: string, codigoSireci: string | null, nombre: string): CatalogoItem {
+  return {
+    id,
+    catalogo,
+    codigo,
+    codigoSireci,
+    nombre,
+    etiqueta: codigoSireci ? `${codigoSireci} ${nombre}` : nombre,
+    orden: id,
+    activo: true,
+    creadoEn: null,
+    actualizadoEn: null,
+  };
+}
+
+export const TIPOS_SEGUIMIENTO = [
+  item(31, 'TIPO_SEGUIMIENTO', 'INTERVENTOR', '1', 'INTERVENTOR'),
+  item(32, 'TIPO_SEGUIMIENTO', 'SUPERVISOR', '2', 'SUPERVISOR'),
+  item(33, 'TIPO_SEGUIMIENTO', 'INTERVENTOR_SUPERVISOR', '3', 'INTERVENTOR Y SUPERVISOR'),
+];
+
+export const TIPOS_ANTICIPO = [
+  item(41, 'TIPO_ANTICIPO', 'ANTICIPO', '1', 'ANTICIPO'),
+  item(42, 'TIPO_ANTICIPO', 'PAGO_ANTICIPADO', '2', 'PAGO ANTICIPADO'),
+  item(43, 'TIPO_ANTICIPO', 'NO_PACTADO', '3', 'NO PACTADOS'),
+];
+
+export const FUENTES = [item(51, 'FUENTE_FINANCIACION', 'FUNCIONAMIENTO', null, 'Funcionamiento')];
+
+export function clase(id: number, codigo: number, nombre: string, esOtros = false): ClaseContrato {
+  return {
+    id,
+    codigoSireci: codigo,
+    nombre,
+    ambito: 'CONTRATO',
+    etiqueta: `${codigo} ${nombre}`,
+    esOtros,
+    activo: true,
+    creadoEn: null,
+    actualizadoEn: null,
+  };
+}
+
+export const CLASES = [clase(23, 23, 'PRESTACIÓN DE SERVICIOS'), clase(30, 30, 'OTROS', true)];
+
+export const CAMPOS: CampoContrato[] = [
+  { codigo: 'OBJETO', etiqueta: 'Objeto del contrato' },
+  { codigo: 'VALOR_SIN_IVA', etiqueta: 'Valor sin IVA' },
+  { codigo: 'FECHA_SUSCRIPCION', etiqueta: 'Fecha de suscripción' },
+];

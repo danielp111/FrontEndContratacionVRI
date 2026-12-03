@@ -1,0 +1,140 @@
+<h1 class="vri-titulo-pagina"><span>Nuevo</span> contrato</h1>
+<p>
+  Con estos tres datos el sistema asigna el siguiente número de la serie del tipo de contrato y lo deja en trámite, a
+  su nombre. El resto de la información se completa después, en el expediente del contrato.
+</p>
+
+@if (abogadoId === null) {
+  <div class="vri-alerta vri-alerta--error" role="alert">
+    <span class="material-symbols-outlined vri-alerta__icono" aria-hidden="true">error</span>
+    <div class="vri-alerta__cuerpo">
+      <p class="vri-alerta__titulo">Su usuario no tiene datos de abogado</p>
+      <p class="vri-alerta__texto">Para crear contratos, solicite al administrador que registre sus datos de abogado.</p>
+    </div>
+  </div>
+  <a class="btn btn-terciario" routerLink="..">Volver a mis contratos</a>
+} @else if (cargando()) {
+  <div class="estado-carga" role="status">
+    <span class="spinner-border spinner-border-sm" aria-hidden="true"></span> Cargando tipos de contrato…
+  </div>
+} @else if (errorCarga(); as error) {
+  <div class="vri-alerta vri-alerta--error" role="alert">
+    <span class="material-symbols-outlined vri-alerta__icono" aria-hidden="true">error</span>
+    <div class="vri-alerta__cuerpo">
+      <p class="vri-alerta__titulo">No se pudieron cargar los datos del formulario</p>
+      <p class="vri-alerta__texto">{{ error.mensaje }}</p>
+    </div>
+  </div>
+  <button type="button" class="btn btn-secundario" (click)="cargar()">Intentar de nuevo</button>
+} @else {
+  <form class="formulario" novalidate [formGroup]="formulario" (ngSubmit)="guardar()">
+    @if (errorGeneral(); as error) {
+      <div class="vri-alerta vri-alerta--error error-general" role="alert" tabindex="-1">
+        <span class="material-symbols-outlined vri-alerta__icono" aria-hidden="true">error</span>
+        <div class="vri-alerta__cuerpo">
+          <p class="vri-alerta__titulo">No se pudo asignar el número</p>
+          <p class="vri-alerta__texto">{{ error }}</p>
+        </div>
+      </div>
+    }
+
+    <div class="row g-3">
+      <div class="col-md-8">
+        <label class="form-label" for="nuevo-tipo">Tipo de contrato <span class="obligatorio">*</span></label>
+        <select
+          id="nuevo-tipo"
+          class="form-select"
+          formControlName="tipoContratoId"
+          [class.is-invalid]="mensajeError('tipoContratoId')"
+          [attr.aria-invalid]="mensajeError('tipoContratoId') ? true : null"
+          aria-describedby="nuevo-tipo-ayuda nuevo-tipo-error"
+        >
+          <option [ngValue]="null" disabled>Elija un tipo</option>
+          @for (tipo of tipos(); track tipo.id) {
+            <option [ngValue]="tipo.id">{{ tipo.nombre }} ({{ tipo.serieCodigo }})</option>
+          }
+        </select>
+        <div id="nuevo-tipo-ayuda" class="form-text">
+          Define la serie documental y, con ella, el número. No se puede cambiar después.
+        </div>
+        <div id="nuevo-tipo-error" class="invalid-feedback" [class.d-block]="mensajeError('tipoContratoId')">
+          {{ mensajeError('tipoContratoId') }}
+        </div>
+      </div>
+      <div class="col-md-4">
+        <label class="form-label" for="nuevo-anio">Vigencia <span class="obligatorio">*</span></label>
+        <select
+          id="nuevo-anio"
+          class="form-select"
+          formControlName="anio"
+          [class.is-invalid]="mensajeError('anio')"
+          [attr.aria-invalid]="mensajeError('anio') ? true : null"
+          aria-describedby="nuevo-anio-ayuda nuevo-anio-error"
+        >
+          @for (anio of anios; track anio) {
+            <option [ngValue]="anio">{{ anio }}</option>
+          }
+        </select>
+        <div id="nuevo-anio-ayuda" class="form-text">El año anterior solo para trámites que vienen de ese año.</div>
+        <div id="nuevo-anio-error" class="invalid-feedback" [class.d-block]="mensajeError('anio')">
+          {{ mensajeError('anio') }}
+        </div>
+      </div>
+
+      @if (siguienteNumero(); as numero) {
+        <div class="col-12">
+          <div class="vista-previa" aria-live="polite">
+            Número que se asignará: <span class="numero-contrato">{{ numero }}</span>
+            <span class="vista-previa__nota">(si nadie más crea un contrato de la misma serie antes)</span>
+          </div>
+        </div>
+      }
+
+      <div class="col-md-8">
+        <label class="form-label" for="nuevo-responsable">Abogado responsable</label>
+        <input
+          id="nuevo-responsable"
+          class="form-control vri-campo-calculado"
+          type="text"
+          readonly
+          [value]="nombreResponsable"
+          aria-describedby="nuevo-responsable-ayuda"
+        />
+        <div id="nuevo-responsable-ayuda" class="form-text">
+          El contrato queda a su nombre. Solo el administrador lo puede reasignar a otro abogado.
+        </div>
+      </div>
+
+      <div class="col-12">
+        <label class="form-label" for="nuevo-objeto">Objeto del contrato <span class="obligatorio">*</span></label>
+        <textarea
+          id="nuevo-objeto"
+          class="form-control"
+          rows="4"
+          formControlName="objeto"
+          [attr.maxlength]="maximoObjeto"
+          [class.is-invalid]="mensajeError('objeto')"
+          [attr.aria-invalid]="mensajeError('objeto') ? true : null"
+          aria-describedby="nuevo-objeto-ayuda nuevo-objeto-error"
+        ></textarea>
+        <div id="nuevo-objeto-ayuda" class="form-text">
+          {{ formulario.controls.objeto.value.length }} de {{ maximoObjeto }} caracteres.
+        </div>
+        <div id="nuevo-objeto-error" class="invalid-feedback" [class.d-block]="mensajeError('objeto')">
+          {{ mensajeError('objeto') }}
+        </div>
+      </div>
+    </div>
+
+    <div class="d-flex flex-wrap gap-2 mt-4">
+      <button type="submit" class="btn btn-primary" [disabled]="guardando()">
+        @if (guardando()) {
+          <span class="spinner-border spinner-border-sm me-2" aria-hidden="true"></span>Asignando número…
+        } @else {
+          Asignar número y crear
+        }
+      </button>
+      <a class="btn btn-terciario" routerLink="..">Cancelar</a>
+    </div>
+  </form>
+}

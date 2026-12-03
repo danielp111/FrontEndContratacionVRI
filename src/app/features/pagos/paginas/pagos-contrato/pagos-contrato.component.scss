@@ -1,0 +1,130 @@
+:host {
+  display: block;
+  max-width: 1040px;
+}
+
+.estado-carga {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 24px 0;
+  color: var(--vri-texto-secundario);
+}
+
+.cabecera {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 8px 16px;
+  margin-bottom: 16px;
+
+  .vri-titulo-pagina {
+    margin-bottom: 4px;
+  }
+
+  &__datos {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 4px 8px;
+    margin: 0;
+    color: var(--vri-texto-secundario);
+  }
+
+  .material-symbols-outlined {
+    font-size: 18px;
+    vertical-align: -4px;
+    margin-right: 4px;
+  }
+}
+
+section {
+  margin-bottom: 32px;
+}
+
+.seccion__titulo {
+  margin-bottom: 16px;
+  padding-bottom: 8px;
+  border-bottom: 1px solid var(--vri-neutro-80);
+  font-family: var(--vri-fuente-titulos);
+  font-size: 18px;
+  font-weight: 600;
+  line-height: 22.5px;
+  color: var(--vri-terciario);
+}
+
+// Cifras del resumen: tarjetas de solo lectura (las calcula el backend).
+.cifras {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(160px, 1fr));
+  gap: 12px;
+  margin: 0;
+}
+
+.cifra {
+  padding: 12px 16px;
+  border: 1px dashed var(--vri-neutro-80);
+  border-radius: var(--vri-radio-xs);
+  background: var(--vri-primario-98);
+
+  dt {
+    font-size: 12px;
+    line-height: 18px;
+    font-weight: 600;
+    color: var(--vri-texto-secundario);
+  }
+
+  dd {
+    margin: 0;
+    font-family: var(--vri-fuente-titulos);
+    font-size: 18px;
+    font-weight: 600;
+    color: var(--vri-primario);
+    font-variant-numeric: tabular-nums;
+    overflow-wrap: anywhere;
+  }
+
+  &--destacada {
+    border-style: solid;
+    border-color: var(--vri-primario-light);
+  }
+}
+
+.col-numero {
+  width: 72px;
+}
+
+.col-fecha {
+  width: 120px;
+}
+
+.col-acciones {
+  width: 180px;
+}
+
+.acciones {
+  white-space: nowrap;
+}
+
+tr.editando td {
+  background: var(--vri-primario-95);
+}
+
+.sin-resultados {
+  padding: 24px 8px;
+  text-align: center;
+  color: var(--vri-texto-secundario);
+}
+
+.registro {
+  padding: 16px;
+  border: 1px solid var(--vri-neutro-80);
+  border-radius: var(--vri-radio-md);
+}
+
+.mensaje-error {
+  color: var(--vri-error-acento);
+  font-size: 12px;
+  line-height: 18px;
+}
