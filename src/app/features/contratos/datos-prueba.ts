@@ -2,7 +2,7 @@ import { UsuarioActual } from '@core/modelos/usuario-actual';
 import { CatalogoItem } from '@features/maestros/catalogos/modelos/catalogo';
 import { ClaseContrato } from '@features/maestros/clases-contrato/modelos/clase-contrato';
 
-import { Contrato, ContratoFila } from './modelos/contrato';
+import { Contrato, ContratoFila, DocumentoPresupuestal, Modificacion } from './modelos/contrato';
 import { CampoContrato } from './modelos/observacion';
 
 /** Datos de prueba compartidos por las pruebas de contratos. */
@@ -146,6 +146,35 @@ export const TIPOS_ANTICIPO = [
   item(42, 'TIPO_ANTICIPO', 'PAGO_ANTICIPADO', '2', 'PAGO ANTICIPADO'),
   item(43, 'TIPO_ANTICIPO', 'NO_PACTADO', '3', 'NO PACTADOS'),
 ];
+
+export const TIPOS_ADICION = [
+  item(61, 'TIPO_ADICION', 'VALOR', '1', 'ADICIÓN EN VALOR (DIFERENTE A PRÓRROGAS)'),
+  item(62, 'TIPO_ADICION', 'TIEMPO', '2', 'ADICIÓN EN TIEMPO (PRÓRROGAS)'),
+  item(63, 'TIPO_ADICION', 'VALOR_TIEMPO', '3', 'ADICIÓN EN VALOR y EN TIEMPO'),
+  item(64, 'TIPO_ADICION', 'SIN_ADICION', '4', 'NO SE HA ADICIONADO NI EN VALOR y EN TIEMPO'),
+];
+
+/** Adición (otrosí) de prueba: por defecto, en valor. */
+export function modificacion(id: number, cambios: Partial<Modificacion> = {}): Modificacion {
+  return {
+    id,
+    tipoAdicionId: 61,
+    tipoAdicionCodigo: 'VALOR',
+    tipoAdicionEtiqueta: '1 ADICIÓN EN VALOR (DIFERENTE A PRÓRROGAS)',
+    valor: 1000000,
+    dias: null,
+    fecha: '2026-04-15',
+    documento: 'Otrosí 1',
+    observacion: null,
+    advertencias: [],
+    ...cambios,
+  };
+}
+
+/** CDP o RP del contrato. */
+export function documento(id: number, cambios: Partial<DocumentoPresupuestal> = {}): DocumentoPresupuestal {
+  return { id, numero: `CDP-${id}`, valor: 5000000, fecha: '2026-02-20', advertencias: [], ...cambios };
+}
 
 export const FUENTES = [item(51, 'FUENTE_FINANCIACION', 'FUNCIONAMIENTO', null, 'Funcionamiento')];
 

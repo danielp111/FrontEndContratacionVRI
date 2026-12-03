@@ -14,13 +14,16 @@ import {
   CAMPOS,
   CLASES,
   FUENTES,
+  TIPOS_ADICION,
   TIPOS_ANTICIPO,
   TIPOS_SEGUIMIENTO,
   USUARIO_ABOGADO,
   USUARIO_ADMIN,
   contrato,
+  documento,
+  modificacion,
 } from '../../datos-prueba';
-import { Contrato } from '../../modelos/contrato';
+import { Contrato, DocumentoPresupuestal, Modificacion, ResumenContrato } from '../../modelos/contrato';
 import { ContratoExpedienteComponent } from './contrato-expediente.component';
 
 describe('ContratoExpedienteComponent', () => {
@@ -51,10 +54,17 @@ describe('ContratoExpedienteComponent', () => {
     await estable();
   };
 
-  async function abrir(datos: Contrato = contrato()): Promise<void> {
+  async function abrir(
+    datos: Contrato = contrato(),
+    modificaciones: Modificacion[] = [],
+    documentos: { cdp?: DocumentoPresupuestal[]; rp?: DocumentoPresupuestal[] } = {},
+  ): Promise<void> {
     await harness.navigateByUrl('/contratos/7');
     http.expectOne(url).flush(datos);
     http.expectOne(`${url}/seguimientos`).flush([]);
+    http.expectOne(`${url}/modificaciones`).flush(modificaciones);
+    http.expectOne(`${url}/cdp`).flush(documentos.cdp ?? []);
+    http.expectOne(`${url}/rp`).flush(documentos.rp ?? []);
     http.expectOne(`${url}/observaciones/conteo`).flush({
       total: 1,
       pendientes: 1,
@@ -68,6 +78,7 @@ describe('ContratoExpedienteComponent', () => {
     http.expectOne(`${api}/catalogos/TIPO_ANTICIPO/items`).flush(TIPOS_ANTICIPO);
     http.expectOne(`${api}/dependencias`).flush([{ id: 1, nombre: 'Vicerrectoría de Investigaciones', activo: true }]);
     http.expectOne(`${api}/ordenadores-gasto`).flush([PINO]);
+    http.expectOne(`${api}/catalogos/TIPO_ADICION/items`).flush(TIPOS_ADICION);
     await estable();
   }
 
@@ -96,7 +107,7 @@ describe('ContratoExpedienteComponent', () => {
   it('muestra el número, el índice, lo que falta para suscribir y las observaciones pendientes', async () => {
     await abrir();
     expect(raiz().querySelector('h1')!.textContent).toContain('6.1-17.13/024');
-    expect(raiz().querySelectorAll('.indice__enlace').length).toBe(7);
+    expect(raiz().querySelectorAll('.indice__enlace').length).toBe(8);
     expect(raiz().textContent).toContain('Para registrar la suscripción faltan');
     expect(raiz().textContent).toContain('contratista');
     // El botón del objeto muestra su observación pendiente.
@@ -306,6 +317,339 @@ describe('ContratoExpedienteComponent', () => {
       expect(panel.textContent).toContain('las registra y las resuelve el administrador');
       expect(panel.querySelector('form.nueva')).toBeNull();
       expect([...panel.querySelectorAll('button')].some((b) => b.textContent!.includes('Resolver'))).toBe(false);
+    });
+  });
+
+  describe('adiciones (otrosíes)', () => {
+    const resumen = (cambios: Partial<ResumenContrato> = {}): ResumenContrato => ({
+      valorInicial: 10000000,
+      adicionesValor: 0,
+      valorFinal: 10000000,
+      plazoDias: 90,
+      adicionesDias: 0,
+      plazoTotal: 90,
+      tipoAdicion: 'SIN_ADICION',
+      valorAnticipo: 0,
+      pagosAcumulados: 0,
+      pagosRegistrados: 0,
+      numeroPagosPactados: 3,
+      saldo: 10000000,
+      valorDiario: 111111.11,
+      diasEjecutados: 0,
+      avanceFisicoProgramado: 0,
+      avanceFisicoReal: 0,
+      avancePresupuestalProgramado: 0,
+      avancePresupuestalReal: 0,
+      fechaTerminacionEstimada: '2026-06-08',
+      semestreFinalizacion: '2026-1',
+      ...cambios,
+    });
+    const suscrito = (cambios: Partial<Contrato> = {}) =>
+      contrato({
+        estado: 'EN_EJECUCION',
+        fechaSuscripcion: '2026-03-05',
+        fechaInicio: '2026-03-10',
+        valorSinIva: 10000000,
+        iva: 0,
+        valorInicial: 10000000,
+        plazoDias: 90,
+        resumen: resumen(),
+        ...cambios,
+      });
+    const seccion = () => raiz().querySelector('app-seccion-adiciones')!;
+    const boton = (texto: string) =>
+      [...seccion().querySelectorAll<HTMLButtonElement>('button')].find((b) => b.textContent!.includes(texto));
+    const clic = async (b: HTMLElement | undefined) => {
+      b!.click();
+      await estable();
+    };
+
+    it('sin suscripción guardada no ofrece registrar adiciones', async () => {
+      await abrir();
+      expect(seccion().textContent).toContain('El contrato no tiene adiciones.');
+      expect(seccion().textContent).toContain('Las adiciones se registran cuando el contrato está suscrito');
+      expect(boton('Registrar adición')).toBeUndefined();
+      const enlace = raiz().querySelector('.indice__enlace[href="#seccion-adiciones"]')!;
+      expect(enlace.querySelector('.indice__icono')!.textContent!.trim()).toBe('remove');
+    });
+
+    it('registra una adición en valor y tiempo y recalcula el resumen sin tocar el formulario', async () => {
+      await abrir(suscrito());
+      await escribir('c-objeto', 'Objeto cambiado sin guardar');
+      await clic(boton('Registrar adición'));
+      // Sin tipo no se piden valor ni días; los tipos que se registran no incluyen «sin adición».
+      expect(campo('adicion-valor')).toBeNull();
+      expect([...campo<HTMLSelectElement>('adicion-tipo').options].some((o) => o.textContent!.includes('NO SE HA'))).toBe(false);
+      await elegir('adicion-tipo', 'EN VALOR y EN TIEMPO');
+      await escribir('adicion-valor', '2000000');
+      await escribir('adicion-dias', '30');
+      await escribir('adicion-fecha', '2026-04-15');
+      await escribir('adicion-documento', ' Otrosí 1 ');
+      await clic(boton('Registrar adición'));
+
+      const peticion = http.expectOne((r) => r.method === 'POST' && r.url === `${url}/modificaciones`);
+      expect(peticion.request.body).toEqual({
+        tipoAdicionId: 63,
+        valor: 2000000,
+        dias: 30,
+        fecha: '2026-04-15',
+        documento: 'Otrosí 1',
+        observacion: null,
+      });
+      peticion.flush(
+        modificacion(1, {
+          tipoAdicionId: 63,
+          tipoAdicionCodigo: 'VALOR_TIEMPO',
+          tipoAdicionEtiqueta: '3 ADICIÓN EN VALOR y EN TIEMPO',
+          valor: 2000000,
+          dias: 30,
+        }),
+      );
+      await estable();
+      http
+        .expectOne(`${url}/resumen`)
+        .flush(resumen({ adicionesValor: 2000000, valorFinal: 12000000, adicionesDias: 30, plazoTotal: 120, saldo: 12000000 }));
+      await estable();
+
+      expect(TestBed.inject(NotificacionService).actual()?.titulo).toBe('Adición registrada');
+      expect(seccion().querySelectorAll('tbody tr').length).toBe(1);
+      expect(seccion().querySelector('tbody')!.textContent).toContain('$2.000.000');
+      expect(campo('resumen-valor-final').value).toBe('$12.000.000');
+      expect(campo('resumen-plazo-total').value).toBe('120 días');
+      // Lo escrito en el contrato sigue pendiente de guardar.
+      expect(campo('c-objeto').value).toBe('Objeto cambiado sin guardar');
+      expect(raiz().textContent).toContain('Hay cambios sin guardar');
+      const enlace = raiz().querySelector('.indice__enlace[href="#seccion-adiciones"]')!;
+      expect(enlace.querySelector('.indice__icono--completa')).not.toBeNull();
+    });
+
+    it('no envía sin los datos que pide el tipo ni con fecha anterior a la suscripción', async () => {
+      await abrir(suscrito());
+      await clic(boton('Registrar adición'));
+      await elegir('adicion-tipo', 'EN TIEMPO (PRÓRROGAS)');
+      expect(campo('adicion-valor')).toBeNull();
+      await escribir('adicion-fecha', '2026-03-01');
+      await clic(boton('Registrar adición'));
+      expect(error('adicion-dias')).toBe('Escriba los días de la prórroga.');
+      expect(error('adicion-fecha')).toBe('No puede ser anterior a la suscripción del contrato (05/03/2026).');
+      http.expectNone((r) => r.method === 'POST');
+    });
+
+    it('corrige una adición y muestra el aviso del backend', async () => {
+      await abrir(suscrito(), [modificacion(1)]);
+      await clic(seccion().querySelector<HTMLButtonElement>('button[aria-label="Corregir el otrosí del 15/04/2026"]')!);
+      expect(campo('adicion-valor').value).toBe('1000000');
+      await escribir('adicion-valor', '6000000');
+      await clic(boton('Guardar corrección'));
+      const peticion = http.expectOne((r) => r.method === 'PUT' && r.url === `${url}/modificaciones/1`);
+      expect(peticion.request.body).toMatchObject({ tipoAdicionId: 61, valor: 6000000, dias: null });
+      peticion.flush(
+        modificacion(1, {
+          valor: 6000000,
+          advertencias: ['Las adiciones en valor ($6.000.000) superan el 50 % del valor inicial ($10.000.000)'],
+        }),
+      );
+      await estable();
+      http.expectOne(`${url}/resumen`).flush(resumen({ adicionesValor: 6000000, valorFinal: 16000000 }));
+      await estable();
+      expect(seccion().textContent).toContain('superan el 50 % del valor inicial');
+      expect(TestBed.inject(NotificacionService).actual()?.titulo).toBe('Adición corregida');
+    });
+
+    it('borra con confirmación y muestra el rechazo del backend en la ventana', async () => {
+      await abrir(suscrito(), [modificacion(1), modificacion(2, { fecha: '2026-05-02', valor: 500000 })]);
+      expect(seccion().querySelector('tfoot')!.textContent).toContain('$1.500.000');
+      await clic(seccion().querySelector<HTMLButtonElement>('button[aria-label="Borrar el otrosí del 02/05/2026"]')!);
+      const modal = raiz().querySelector('#modal-borrar-adicion')!;
+      expect(modal.textContent).toContain('$500.000');
+      modal.querySelector<HTMLButtonElement>('.btn-primary')!.click();
+      await estable();
+      http
+        .expectOne((r) => r.method === 'DELETE' && r.url === `${url}/modificaciones/2`)
+        .flush(
+          { codigoError: 'GC-0002', mensaje: 'El saldo del contrato 6.1-17.13/024 quedaría negativo (-100)', codigoHttp: 400 },
+          { status: 400, statusText: 'Bad Request' },
+        );
+      await estable();
+      expect(modal.textContent).toContain('quedaría negativo');
+      expect(seccion().querySelectorAll('tbody tr').length).toBe(2);
+
+      modal.querySelector<HTMLButtonElement>('.btn-primary')!.click();
+      await estable();
+      http.expectOne((r) => r.method === 'DELETE' && r.url === `${url}/modificaciones/2`).flush(null);
+      await estable();
+      http.expectOne(`${url}/resumen`).flush(resumen({ adicionesValor: 1000000, valorFinal: 11000000 }));
+      await estable();
+      expect(seccion().querySelectorAll('tbody tr').length).toBe(1);
+      expect(TestBed.inject(NotificacionService).actual()?.titulo).toBe('Adición borrada');
+    });
+
+    it('el abogado también registra y corrige adiciones', async () => {
+      TestBed.inject(UsuarioActualService).establecer(USUARIO_ABOGADO);
+      await abrir(suscrito(), [modificacion(1)]);
+      expect(boton('Registrar adición')).toBeDefined();
+      expect(boton('Corregir')).toBeDefined();
+    });
+
+    it('en un contrato anulado las adiciones son de solo lectura', async () => {
+      await abrir(contrato({ estado: 'ANULADO', motivoAnulacion: 'No se usó', fechaAnulacion: '2026-03-01' }));
+      expect(seccion().textContent).toContain('No se registraron adiciones.');
+      expect(boton('Registrar adición')).toBeUndefined();
+      expect(seccion().querySelector('tbody')).toBeNull();
+      expect(seccion().textContent).not.toContain('Las adiciones se registran cuando');
+    });
+  });
+
+  describe('CDP y RP', () => {
+    const seccion = (tipo: 'cdp' | 'rp') =>
+      raiz().querySelectorAll('app-seccion-documentos-presupuestales')[tipo === 'cdp' ? 0 : 1];
+    const boton = (tipo: 'cdp' | 'rp', texto: string) =>
+      [...seccion(tipo).querySelectorAll<HTMLButtonElement>('button')].find((b) => b.textContent!.includes(texto));
+    const clic = async (b: HTMLElement | undefined) => {
+      b!.click();
+      await estable();
+    };
+
+    it('registra un CDP en trámite, sin valor ni fecha, y muestra el aviso del backend', async () => {
+      await abrir();
+      expect(seccion('cdp').textContent).toContain('El contrato no tiene CDP registrados.');
+      await clic(boton('cdp', 'Registrar CDP'));
+      await escribir('cdp-numero', ' cdp 123 ');
+      await clic(boton('cdp', 'Registrar CDP'));
+
+      const peticion = http.expectOne((r) => r.method === 'POST' && r.url === `${url}/cdp`);
+      expect(peticion.request.body).toEqual({ numero: 'cdp 123', valor: null, fecha: null });
+      peticion.flush(
+        documento(1, {
+          numero: 'CDP 123',
+          valor: null,
+          fecha: null,
+          advertencias: ['La suma de los CDP ($0) es menor que el valor final del contrato ($10.000.000)'],
+        }),
+      );
+      await estable();
+      expect(TestBed.inject(NotificacionService).actual()?.titulo).toBe('CDP registrado');
+      expect(seccion('cdp').querySelector('tbody')!.textContent).toContain('CDP 123');
+      expect(seccion('cdp').textContent).toContain('es menor que el valor final');
+      // Es una lista aparte: el contrato no queda con cambios sin guardar.
+      expect(raiz().textContent).not.toContain('Hay cambios sin guardar');
+      expect(seccion('rp').querySelector('tbody')).toBeNull();
+    });
+
+    it('no envía un número repetido ni un valor en cero', async () => {
+      await abrir(contrato(), [], { cdp: [documento(1, { numero: 'CDP-10' })] });
+      await clic(boton('cdp', 'Registrar CDP'));
+      await escribir('cdp-numero', 'cdp-10');
+      await escribir('cdp-valor', '0');
+      await clic(boton('cdp', 'Registrar CDP'));
+      expect(error('cdp-numero')).toBe('El contrato ya tiene el CDP CDP-10.');
+      expect(error('cdp-valor')).toBe('El valor debe ser mayor que cero. Si no lo conoce, déjelo vacío.');
+      http.expectNone((r) => r.method === 'POST');
+    });
+
+    it('corrige un RP sin darlo por repetido consigo mismo', async () => {
+      await abrir(contrato(), [], { rp: [documento(3, { numero: 'RP-3', valor: 4000000 })] });
+      await clic(seccion('rp').querySelector<HTMLButtonElement>('button[aria-label="Corregir el RP RP-3"]')!);
+      expect(campo('rp-numero').value).toBe('RP-3');
+      await escribir('rp-valor', '4500000');
+      await clic(boton('rp', 'Guardar corrección'));
+      const peticion = http.expectOne((r) => r.method === 'PUT' && r.url === `${url}/rp/3`);
+      expect(peticion.request.body).toEqual({ numero: 'RP-3', valor: 4500000, fecha: '2026-02-20' });
+      peticion.flush(documento(3, { numero: 'RP-3', valor: 4500000 }));
+      await estable();
+      expect(seccion('rp').querySelector('tbody')!.textContent).toContain('$4.500.000');
+      expect(TestBed.inject(NotificacionService).actual()?.titulo).toBe('RP corregido');
+    });
+
+    it('muestra el 409 del backend junto al formulario', async () => {
+      await abrir();
+      await clic(boton('rp', 'Registrar RP'));
+      await escribir('rp-numero', 'RP-9');
+      await clic(boton('rp', 'Registrar RP'));
+      http
+        .expectOne((r) => r.method === 'POST' && r.url === `${url}/rp`)
+        .flush(
+          { codigoError: 'GC-0003', mensaje: 'El contrato 6.1-17.13/024 ya tiene el RP RP-9', codigoHttp: 409 },
+          { status: 409, statusText: 'Conflict' },
+        );
+      await estable();
+      expect(seccion('rp').querySelector('[role="alert"]')!.textContent).toContain('ya tiene el RP RP-9');
+    });
+
+    it('borra con confirmación y suma los valores', async () => {
+      await abrir(contrato(), [], { cdp: [documento(1), documento(2, { valor: 3000000 })] });
+      expect(seccion('cdp').querySelector('tfoot')!.textContent).toContain('$8.000.000');
+      await clic(seccion('cdp').querySelector<HTMLButtonElement>('button[aria-label="Borrar el CDP CDP-2"]')!);
+      const modal = raiz().querySelector('#modal-borrar-cdp')!;
+      expect(modal.textContent).toContain('CDP-2');
+      expect(modal.textContent).toContain('$3.000.000');
+      modal.querySelector<HTMLButtonElement>('.btn-primary')!.click();
+      await estable();
+      http.expectOne((r) => r.method === 'DELETE' && r.url === `${url}/cdp/2`).flush(null);
+      await estable();
+      expect(seccion('cdp').querySelectorAll('tbody tr').length).toBe(1);
+      expect(seccion('cdp').querySelector('tfoot')).toBeNull();
+      expect(TestBed.inject(NotificacionService).actual()?.titulo).toBe('CDP borrado');
+    });
+
+    it('el abogado también los registra', async () => {
+      TestBed.inject(UsuarioActualService).establecer(USUARIO_ABOGADO);
+      await abrir(contrato(), [], { rp: [documento(3, { numero: 'RP-3' })] });
+      expect(boton('cdp', 'Registrar CDP')).toBeDefined();
+      expect(boton('rp', 'Corregir')).toBeDefined();
+    });
+
+    it('el check de Presupuesto exige al menos un CDP y un RP', async () => {
+      const presupuestoCompleto = () =>
+        !!raiz().querySelector('.indice__enlace[href="#seccion-presupuesto"] .indice__icono--completa');
+      const datos = contrato();
+      datos.presupuesto = {
+        ...datos.presupuesto,
+        rubroId: 3,
+        rubroCodigo: '1052002',
+        dependenciaAfectacion: 'Museo de Historia Natural',
+        fuenteFinanciacionId: 51,
+        tipoAnticipoId: 43,
+        valorAnticipo: 0,
+        dependenciaSolicitanteId: 1,
+      };
+      await abrir(datos, [], { cdp: [documento(1)] });
+      expect(presupuestoCompleto()).toBe(false);
+      expect(seccion('rp').textContent).toContain('Obligatorio para registrar la fecha de inicio.');
+
+      await clic(boton('rp', 'Registrar RP'));
+      await escribir('rp-numero', 'RP-1');
+      await clic(boton('rp', 'Registrar RP'));
+      http.expectOne((r) => r.method === 'POST' && r.url === `${url}/rp`).flush(documento(5, { numero: 'RP-1' }));
+      await estable();
+      expect(presupuestoCompleto()).toBe(true);
+    });
+
+    it('sin CDP no guarda la suscripción y lo incluye en lo que falta', async () => {
+      await abrir();
+      expect(raiz().querySelector('.vri-alerta')!.textContent).toContain('CDP');
+      await escribir('c-suscripcion', '2026-03-10');
+      await enviar();
+      expect(error('c-suscripcion')).toBe('La suscripción exige al menos un CDP: regístrelo en la sección Presupuesto.');
+      http.expectNone((r) => r.method === 'PUT');
+    });
+
+    it('sin RP no guarda la fecha de inicio', async () => {
+      await abrir(contrato({ estado: 'SUSCRITO', fechaSuscripcion: '2026-03-10' }), [], { cdp: [documento(1)] });
+      await escribir('c-inicio', '2026-03-12');
+      await enviar();
+      expect(error('c-inicio')).toBe('El inicio exige al menos un RP: regístrelo en la sección Presupuesto.');
+      http.expectNone((r) => r.method === 'PUT');
+    });
+
+    it('en un contrato anulado son de solo lectura', async () => {
+      await abrir(contrato({ estado: 'ANULADO', motivoAnulacion: 'No se usó', fechaAnulacion: '2026-03-01' }), [], {
+        cdp: [documento(1)],
+      });
+      expect(seccion('cdp').querySelector('tbody')!.textContent).toContain('CDP-1');
+      expect(seccion('cdp').querySelector('.celda-acciones')).toBeNull();
+      expect(boton('cdp', 'Registrar CDP')).toBeUndefined();
+      expect(seccion('rp').textContent).toContain('No se registraron RP.');
     });
   });
 });

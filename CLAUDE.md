@@ -71,7 +71,7 @@ Estados: `EN_TRAMITE` → `SUSCRITO` → `EN_EJECUCION` → `TERMINADO` → `LIQ
 
 - El estado se guarda en `contrato.estado`, pero nadie lo escribe: el sistema lo recalcula al guardar a partir de las fechas (`ContratoEntity.recalcularEstado()`). Sin suscripción = EN_TRAMITE; con suscripción = SUSCRITO; con inicio = EN_EJECUCION; con terminación = TERMINADO; con acta final = LIQUIDADO.
 - ANULADO es la única acción explícita (`PATCH /api/contratos/{id}/anular` con motivo): solo desde EN_TRAMITE, irreversible, el contrato queda de solo lectura (no admite cambios ni observaciones nuevas) y su número no se reutiliza.
-- Mientras está EN_TRAMITE el contrato se guarda incompleto. Registrar la fecha de suscripción exige: clase, contratista, ordenador, tipo de seguimiento, valor sin IVA, IVA, plazo, rubro, fuente de financiación, tipo de anticipo y dependencia solicitante (el 400 dice cuáles faltan).
+- Mientras está EN_TRAMITE el contrato se guarda incompleto. Registrar la fecha de suscripción exige: clase, contratista, ordenador, tipo de seguimiento, valor sin IVA, IVA, plazo, rubro, fuente de financiación, tipo de anticipo, dependencia solicitante y al menos un CDP (el 400 dice cuáles faltan). Registrar la fecha de inicio exige al menos un RP. No se borra el único CDP de un contrato suscrito ni el único RP de uno con fecha de inicio.
 - El abogado lo lleva desde el número hasta el acta de inicio (`PUT /api/contratos/{id}`); el financiero registra el cierre (`PATCH /{id}/cierre`: terminación, acta final y certificación de pago). La fecha de terminación la pueden registrar los dos.
 - Desde la suscripción, el contrato entra al reporte trimestral SIRECI y se reporta cada trimestre mientras esté vivo, incluso en años siguientes.
 
@@ -102,7 +102,7 @@ Estados: `EN_TRAMITE` → `SUSCRITO` → `EN_EJECUCION` → `TERMINADO` → `LIQ
 - Clase "30 OTROS" exige describir la otra clase; cualquier otra clase la deja vacía. Se decide con `ClaseContratoEntity.esOtros()` (código 30 en el ámbito CONTRATO), no comparando textos.
 - Anticipo "No pactados" exige valor 0; "Anticipo" o "Pago anticipado" exige valor.
 - Adición en valor exige valor; en tiempo exige días; en valor y tiempo exige ambos.
-- Fecha de terminación exige fecha de inicio; inicio exige suscripción; acta final exige terminación.
+- Fecha de terminación exige fecha de inicio; inicio exige suscripción y al menos un RP; acta final exige terminación. La suscripción exige al menos un CDP.
 - Si el número de pagos es N, los pagos 1 a N son obligatorios.
 
 ### Límites
@@ -416,7 +416,7 @@ Todas tienen `id BIGINT` PK y `contrato_id BIGINT` FK `contrato`.
 | Tabla | Campos propios | Reglas |
 |---|---|---|
 | `contrato_cdp` | numero_cdp VARCHAR(40), valor DECIMAL(18,2), fecha DATE | Número único por contrato |
-| `contrato_rp` | numero_rp VARCHAR(40), valor DECIMAL(18,2), fecha DATE | Número único por contrato |
+| `contrato_rp` | numero_rp VARCHAR(40), valor DECIMAL(18,2), fecha DATE | Número único por contrato. La suscripción exige al menos un CDP y el inicio al menos un RP |
 | `contrato_unspsc` | codigo_unspsc VARCHAR(10) | Código único por contrato |
 | `contrato_seguimiento` | rol VARCHAR(15) (SUPERVISOR, INTERVENTOR), tercero_id BIGINT FK `tercero`, desde DATE, hasta DATE | Debe cuadrar con el tipo de seguimiento; `hasta` nulo = vigente |
 | `modificacion` | tipo_adicion_id BIGINT FK `catalogo_item` (TIPO_ADICION), valor DECIMAL(18,2), dias INT, fecha DATE, documento VARCHAR(200), observacion VARCHAR(390) | En valor exige valor; en tiempo exige días; ambos exige los dos |

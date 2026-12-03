@@ -11,9 +11,15 @@ import {
   ContratoCrearPeticion,
   ContratoFila,
   ContratoPeticion,
+  DocumentoPresupuestal,
+  DocumentoPresupuestalPeticion,
   FiltroContratos,
+  Modificacion,
+  ModificacionPeticion,
+  ResumenContrato,
   Seguimiento,
   SeguimientoPeticion,
+  TipoDocumentoPresupuestal,
 } from '../modelos/contrato';
 
 /**
@@ -62,6 +68,11 @@ export class ContratoService {
     return this.http.patch<Contrato>(`${this.url}/${id}/cierre`, peticion);
   }
 
+  /** Campos calculados con lo guardado (tras registrar una adición o un pago). */
+  consultarResumen(id: number): Observable<ResumenContrato> {
+    return this.http.get<ResumenContrato>(`${this.url}/${id}/resumen`);
+  }
+
   /** Solo en trámite. Irreversible: el número no se reutiliza. */
   anular(id: number, motivo: string): Observable<Contrato> {
     return this.http.patch<Contrato>(`${this.url}/${id}/anular`, { motivo });
@@ -80,5 +91,56 @@ export class ContratoService {
 
   actualizarSeguimiento(contratoId: number, id: number, peticion: SeguimientoPeticion): Observable<Seguimiento> {
     return this.http.put<Seguimiento>(`${this.url}/${contratoId}/seguimientos/${id}`, peticion);
+  }
+
+  // Adiciones (otrosíes) ---------------------------------------------------------
+
+  /** Por fecha y en el orden en que se registraron. */
+  listarModificaciones(contratoId: number): Observable<Modificacion[]> {
+    return this.http.get<Modificacion[]>(`${this.url}/${contratoId}/modificaciones`);
+  }
+
+  /** Solo en contratos suscritos; la fecha no puede ser anterior a la suscripción. */
+  crearModificacion(contratoId: number, peticion: ModificacionPeticion): Observable<Modificacion> {
+    return this.http.post<Modificacion>(`${this.url}/${contratoId}/modificaciones`, peticion);
+  }
+
+  /** El backend la rechaza si el saldo del contrato quedaría negativo. */
+  actualizarModificacion(contratoId: number, id: number, peticion: ModificacionPeticion): Observable<Modificacion> {
+    return this.http.put<Modificacion>(`${this.url}/${contratoId}/modificaciones/${id}`, peticion);
+  }
+
+  /** El backend la rechaza si el saldo del contrato quedaría negativo. */
+  eliminarModificacion(contratoId: number, id: number): Observable<void> {
+    return this.http.delete<void>(`${this.url}/${contratoId}/modificaciones/${id}`);
+  }
+
+  // CDP y RP ---------------------------------------------------------------------
+
+  /** En el orden en que se registraron. */
+  listarDocumentos(contratoId: number, tipo: TipoDocumentoPresupuestal): Observable<DocumentoPresupuestal[]> {
+    return this.http.get<DocumentoPresupuestal[]>(`${this.url}/${contratoId}/${tipo}`);
+  }
+
+  /** En cualquier estado salvo anulado. Un número repetido en el contrato da 409. */
+  crearDocumento(
+    contratoId: number,
+    tipo: TipoDocumentoPresupuestal,
+    peticion: DocumentoPresupuestalPeticion,
+  ): Observable<DocumentoPresupuestal> {
+    return this.http.post<DocumentoPresupuestal>(`${this.url}/${contratoId}/${tipo}`, peticion);
+  }
+
+  actualizarDocumento(
+    contratoId: number,
+    tipo: TipoDocumentoPresupuestal,
+    id: number,
+    peticion: DocumentoPresupuestalPeticion,
+  ): Observable<DocumentoPresupuestal> {
+    return this.http.put<DocumentoPresupuestal>(`${this.url}/${contratoId}/${tipo}/${id}`, peticion);
+  }
+
+  eliminarDocumento(contratoId: number, tipo: TipoDocumentoPresupuestal, id: number): Observable<void> {
+    return this.http.delete<void>(`${this.url}/${contratoId}/${tipo}/${id}`);
   }
 }

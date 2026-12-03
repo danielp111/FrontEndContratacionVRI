@@ -39,13 +39,17 @@ import { BotonObservacionesComponent } from '../../componentes/observaciones/bot
 import { ObservacionesContratoEstado } from '../../componentes/observaciones/observaciones-contrato.estado';
 import { PanelObservacionesComponent } from '../../componentes/observaciones/panel-observaciones.component';
 import { ResumenContratoComponent } from '../../componentes/resumen-contrato/resumen-contrato.component';
+import { SeccionAdicionesComponent } from '../../componentes/seccion-adiciones/seccion-adiciones.component';
+import { SeccionDocumentosPresupuestalesComponent } from '../../componentes/seccion-documentos-presupuestales/seccion-documentos-presupuestales.component';
 import { SeccionSeguimientoComponent } from '../../componentes/seccion-seguimiento/seccion-seguimiento.component';
 import {
   ANTICIPO_NO_PACTADO,
   Contrato,
+  DocumentoPresupuestal,
   ETIQUETAS_ESTADO,
   ETIQUETAS_NATURALEZA_GASTO,
   LIMITES_CONTRATO,
+  Modificacion,
   NaturalezaGasto,
   RolSeguimiento,
   Seguimiento,
@@ -86,6 +90,8 @@ interface Seccion {
   controles: readonly CampoFormulario[];
   /** Solo muestra valores calculados: no tiene nada que llenar, el índice no la marca como pendiente. */
   soloConsulta?: true;
+  /** Lista que puede quedar vacía (adiciones): el índice no la marca como pendiente. */
+  opcional?: true;
 }
 
 export const SECCIONES: readonly Seccion[] = [
@@ -124,6 +130,8 @@ export const SECCIONES: readonly Seccion[] = [
       'NATURALEZA_GASTO',
       'TIPO_ANTICIPO',
       'VALOR_ANTICIPO',
+      'CDP',
+      'RP',
     ],
     requisitos: ['rubro', 'fuenteFinanciacionId', 'tipoAnticipoId', 'dependenciaSolicitanteId'],
     controles: [
@@ -154,6 +162,7 @@ export const SECCIONES: readonly Seccion[] = [
     requisitos: ['fechaSuscripcion', 'fechaInicio', 'fechaTerminacion', 'fechaActaFinal'],
     controles: ['fechaSuscripcion', 'fechaInicio', 'fechaTerminacion', 'fechaActaFinal', 'fechaCertificacionPago'],
   },
+  { id: 'adiciones', titulo: 'Adiciones (otrosíes)', campos: ['MODIFICACIONES'], requisitos: [], controles: [], opcional: true },
   { id: 'resumen', titulo: 'Resumen calculado', campos: [], requisitos: [], controles: [], soloConsulta: true },
 ];
 
@@ -181,6 +190,7 @@ interface Listas {
   tiposAnticipo: CatalogoItem[];
   dependencias: Dependencia[];
   ordenadores: OrdenadorGasto[];
+  tiposAdicion: CatalogoItem[];
 }
 
 const LISTAS_VACIAS: Listas = {
@@ -191,12 +201,14 @@ const LISTAS_VACIAS: Listas = {
   tiposAnticipo: [],
   dependencias: [],
   ordenadores: [],
+  tiposAdicion: [],
 };
 
 /**
  * Expediente del contrato (opción A), compartido por el administrador y el abogado: una página por
  * secciones con índice fijo, un solo «Guardar contrato» en una barra fija abajo y observaciones en
- * cada campo. Los supervisores e interventores se guardan aparte, al momento.
+ * cada campo. Los CDP y RP, los supervisores e interventores y las adiciones (otrosíes) se guardan
+ * aparte, al momento.
  *
  * Lo que cambia por rol (el backend lo vuelve a validar y responde 403):
  * - ADMIN: además registra el cierre (acta final y certificación de pago), anula el número con
@@ -213,6 +225,8 @@ const LISTAS_VACIAS: Listas = {
     BotonObservacionesComponent,
     PanelObservacionesComponent,
     SeccionSeguimientoComponent,
+    SeccionAdicionesComponent,
+    SeccionDocumentosPresupuestalesComponent,
     ResumenContratoComponent,
   ],
   providers: [ObservacionesContratoEstado],
@@ -259,6 +273,9 @@ export class ContratoExpedienteComponent implements OnInit, ConCambiosSinGuardar
   protected readonly contrato = signal<Contrato | null>(null);
   protected readonly listas = signal<Listas>(LISTAS_VACIAS);
   protected readonly seguimientos = signal<Seguimiento[]>([]);
+  protected readonly modificaciones = signal<Modificacion[]>([]);
+  protected readonly cdps = signal<DocumentoPresupuestal[]>([]);
+  protected readonly rps = signal<DocumentoPresupuestal[]>([]);
   /** Valores del formulario como señal (se actualiza tras cada ajuste de campos dependientes). */
   protected readonly valores = signal<ValoresContrato>(this.formulario.getRawValue());
   protected readonly guardando = signal(false);
@@ -351,12 +368,16 @@ export class ContratoExpedienteComponent implements OnInit, ConCambiosSinGuardar
     esOtros: (id) => this.listas().clases.find((c) => c.id === Number(id))?.esOtros ?? false,
     codigoAnticipo: (id) => this.codigoItem(this.listas().tiposAnticipo, id),
     rolesFaltantes: () => this.rolesFaltantes(),
+    faltaCdp: () => this.cdps().length === 0,
+    faltaRp: () => this.rps().length === 0,
   };
 
   protected readonly reglas = computed<ErroresReglas>(() =>
     evaluarReglas(this.valores(), { ...this.contexto, anio: this.contrato()?.anio ?? 0 }),
   );
-  protected readonly faltantes = computed(() => faltantesSuscripcion(this.valores(), this.rolesFaltantes()));
+  protected readonly faltantes = computed(() =>
+    faltantesSuscripcion(this.valores(), this.rolesFaltantes(), this.cdps().length === 0),
+  );
 
   /** Pendientes de observaciones y estado de cada sección para el índice. */
   protected readonly estadoSecciones = computed(() => {
@@ -370,10 +391,13 @@ export class ContratoExpedienteComponent implements OnInit, ConCambiosSinGuardar
           intentado &&
           (s.controles.some((c) => this.formulario.controls[c].invalid || reglas[c]) ||
             (s.id === 'seguimiento' && !!reglas.seguimiento));
-        const completa =
-          s.requisitos.length > 0 &&
+        const completa = s.opcional
+          ? this.modificaciones().length > 0
+          : s.requisitos.length > 0 &&
           s.requisitos.every((c) => v[c] !== null && v[c] !== '') &&
-          (s.id !== 'seguimiento' || this.rolesFaltantes().length === 0);
+          (s.id !== 'seguimiento' || this.rolesFaltantes().length === 0) &&
+          // El CDP (exigido por la suscripción) y el RP (exigido por el inicio) son obligatorios.
+          (s.id !== 'presupuesto' || (this.cdps().length > 0 && this.rps().length > 0));
         return [s.id, { conError, completa, pendientes: this.estadoObservaciones.pendientes(s.campos) }];
       }),
     );
@@ -405,6 +429,9 @@ export class ContratoExpedienteComponent implements OnInit, ConCambiosSinGuardar
     forkJoin({
       contrato: this.servicio.consultar(id),
       seguimientos: this.servicio.listarSeguimientos(id),
+      modificaciones: this.servicio.listarModificaciones(id),
+      cdps: this.servicio.listarDocumentos(id, 'cdp'),
+      rps: this.servicio.listarDocumentos(id, 'rp'),
       conteo: this.observaciones.conteo(id),
       campos: this.observaciones.campos(),
       abogados: this.abogadosServicio.listar(),
@@ -414,6 +441,7 @@ export class ContratoExpedienteComponent implements OnInit, ConCambiosSinGuardar
       tiposAnticipo: this.catalogos.listarItems('TIPO_ANTICIPO'),
       dependencias: this.dependenciasServicio.listar(),
       ordenadores: this.ordenadoresServicio.listar(),
+      tiposAdicion: this.catalogos.listarItems('TIPO_ADICION'),
     }).subscribe({
       next: (r) => {
         this.listas.set({
@@ -424,8 +452,12 @@ export class ContratoExpedienteComponent implements OnInit, ConCambiosSinGuardar
           tiposAnticipo: r.tiposAnticipo,
           dependencias: r.dependencias,
           ordenadores: r.ordenadores,
+          tiposAdicion: r.tiposAdicion,
         });
         this.seguimientos.set(r.seguimientos);
+        this.modificaciones.set(r.modificaciones);
+        this.cdps.set(r.cdps);
+        this.rps.set(r.rps);
         this.estadoObservaciones.iniciar(id, r.conteo, r.campos, r.contrato.estado !== 'ANULADO', this.esAdmin());
         this.aplicarContrato(r.contrato);
         this.cargando.set(false);
@@ -697,6 +729,25 @@ export class ContratoExpedienteComponent implements OnInit, ConCambiosSinGuardar
         )?.focus(),
       { injector: this.injector },
     );
+  }
+
+  /**
+   * Una adición cambió el valor final, el plazo total y el saldo: se recalcula el resumen sin tocar
+   * el formulario (puede tener cambios sin guardar).
+   */
+  protected recalcularResumen(): void {
+    const id = this.contrato()?.id;
+    if (id === undefined) {
+      return;
+    }
+    this.servicio.consultarResumen(id).subscribe({
+      next: (resumen) => this.contrato.update((c) => (c ? { ...c, resumen } : c)),
+      error: () =>
+        this.notificaciones.advertencia(
+          'No se pudo actualizar el resumen',
+          'La adición quedó guardada. Recargue la página para ver el valor final y el saldo recalculados.',
+        ),
+    });
   }
 
   // ------------------------------------------------------------------ índice

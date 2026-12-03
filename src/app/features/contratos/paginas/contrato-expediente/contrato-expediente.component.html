@@ -113,6 +113,9 @@
                 @if (s.soloConsulta) {
                   <span class="material-symbols-outlined indice__icono" aria-hidden="true">calculate</span>
                   <span class="visually-hidden">Solo consulta: </span>
+                } @else if (s.opcional && !estado.completa) {
+                  <span class="material-symbols-outlined indice__icono" aria-hidden="true">remove</span>
+                  <span class="visually-hidden">Opcional, sin registros: </span>
                 } @else if (estado.conError) {
                   <span class="material-symbols-outlined indice__icono indice__icono--error" aria-hidden="true">error</span>
                   <span class="visually-hidden">Con errores: </span>
@@ -681,6 +684,12 @@
                 <div id="c-porcentaje-anticipo-ayuda" class="form-text">Anticipo × 100 ÷ valor inicial.</div>
               </div>
             </div>
+
+            <h3 class="seccion__subtitulo">Certificados de disponibilidad presupuestal (CDP)</h3>
+            <app-seccion-documentos-presupuestales tipo="cdp" [contratoId]="c.id" [editable]="!anulado()" [(documentos)]="cdps" />
+
+            <h3 class="seccion__subtitulo">Registros presupuestales (RP)</h3>
+            <app-seccion-documentos-presupuestales tipo="rp" [contratoId]="c.id" [editable]="!anulado()" [(documentos)]="rps" />
           </section>
 
           <!-- 5. Supervisión -->
@@ -865,10 +874,23 @@
             </div>
           </section>
 
-          <!-- 7. Resumen calculado -->
+          <!-- 7. Adiciones (otrosíes): se guardan al momento, aparte del contrato -->
+          <section class="seccion" id="seccion-adiciones" tabindex="-1" aria-labelledby="titulo-adiciones">
+            <h2 class="seccion__titulo" id="titulo-adiciones">Adiciones (otrosíes)</h2>
+            <app-seccion-adiciones
+              [contratoId]="c.id"
+              [tiposAdicion]="listas().tiposAdicion"
+              [editable]="!anulado()"
+              [fechaSuscripcion]="c.fechaSuscripcion"
+              [(modificaciones)]="modificaciones"
+              (cambio)="recalcularResumen()"
+            />
+          </section>
+
+          <!-- 8. Resumen calculado -->
           <section class="seccion" id="seccion-resumen" tabindex="-1" aria-labelledby="titulo-resumen">
             <h2 class="seccion__titulo" id="titulo-resumen">Resumen calculado</h2>
-            <p class="form-text mt-0">Lo calcula el sistema con los datos guardados; se actualiza al guardar.</p>
+            <p class="form-text mt-0">Lo calcula el sistema con los datos guardados; se actualiza al guardar el contrato o una adición.</p>
             <app-resumen-contrato [resumen]="c.resumen" />
           </section>
 

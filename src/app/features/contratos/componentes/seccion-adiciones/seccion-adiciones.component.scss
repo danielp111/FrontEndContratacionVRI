@@ -1,0 +1,120 @@
+:host {
+  display: block;
+}
+
+.adiciones {
+  &__encabezado {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 8px;
+    margin-bottom: 12px;
+  }
+
+  &__subtitulo {
+    margin-bottom: 12px;
+    font-family: var(--vri-fuente-titulos);
+    font-size: 14px;
+    font-weight: 600;
+    color: var(--vri-primario);
+  }
+
+  &__formulario {
+    margin-top: 12px;
+    padding: 16px;
+    border: 1px solid var(--vri-neutro-80);
+    border-radius: var(--vri-radio-xs);
+    background: var(--vri-primario-98);
+  }
+}
+
+.tabla-adiciones {
+  min-width: 300px;
+}
+
+.col-fecha {
+  width: 110px;
+}
+
+.col-valor {
+  width: 112px;
+}
+
+.col-dias {
+  width: 56px;
+}
+
+// En el celular los botones van uno debajo del otro.
+.col-acciones {
+  width: 96px;
+}
+
+.celda-acciones .btn {
+  display: block;
+  margin-left: auto;
+}
+
+@media (min-width: 576px) {
+  .col-valor {
+    width: 150px;
+  }
+
+  .col-acciones {
+    width: 170px;
+  }
+
+  .celda-acciones {
+    white-space: nowrap;
+
+    .btn {
+      display: inline-block;
+    }
+  }
+}
+
+.fila-editando > td {
+  background: var(--vri-primario-95);
+}
+
+.nombre {
+  display: block;
+}
+
+.detalle {
+  display: block;
+  font-size: 12px;
+  line-height: 18px;
+  color: var(--vri-texto-secundario);
+
+  &--observacion {
+    font-style: italic;
+  }
+}
+
+.aviso {
+  margin: 0 0 12px;
+}
+
+.sin-registros {
+  color: var(--vri-texto-secundario);
+}
+
+.mensaje-error {
+  display: flex;
+  align-items: flex-start;
+  gap: 4px;
+  margin: 8px 0;
+  font-size: 12px;
+  line-height: 18px;
+  color: var(--vri-error-acento);
+
+  .material-symbols-outlined {
+    font-size: 16px;
+  }
+}
+
+.btn .material-symbols-outlined {
+  font-size: 18px;
+  vertical-align: -4px;
+  margin-right: 4px;
+}

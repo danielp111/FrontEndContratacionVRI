@@ -22,3 +22,15 @@ export function textoONulo(valor: string | null | undefined): string | null {
   const texto = (valor ?? '').trim();
   return texto === '' ? null : texto;
 }
+
+/** Números con máximo 2 decimales, como `@Digits(fraction = 2)` del backend. Devuelve `decimales`. */
+export function dosDecimales(control: AbstractControl<number | null>): ValidationErrors | null {
+  const v = control.value;
+  return v === null || Math.abs(Math.round(v * 100) - v * 100) < 1e-6 ? null : { decimales: true };
+}
+
+/** Números enteros (días, cantidades). Devuelve `entero`. */
+export function entero(control: AbstractControl<number | null>): ValidationErrors | null {
+  const v = control.value;
+  return v === null || Number.isInteger(v) ? null : { entero: true };
+}

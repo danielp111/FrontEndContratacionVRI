@@ -1,0 +1,212 @@
+@let t = tipo();
+<div class="documentos">
+  <div class="documentos__encabezado">
+    <p class="form-text m-0">
+      {{ t === 'cdp' ? 'Obligatorio para registrar la suscripción.' : 'Obligatorio para registrar la fecha de inicio.' }}
+      Se guardan al momento, aparte del botón «Guardar contrato». El valor y la fecha son opcionales.
+    </p>
+    <app-boton-observaciones [campo]="sigla()" />
+  </div>
+
+  @if (advertencias().length) {
+    <div class="vri-alerta vri-alerta--advertencia aviso" role="status">
+      <span class="material-symbols-outlined vri-alerta__icono" aria-hidden="true">warning</span>
+      <div class="vri-alerta__cuerpo">
+        <p class="vri-alerta__titulo">Revise (no impidió guardar)</p>
+        @for (aviso of advertencias(); track aviso) {
+          <p class="vri-alerta__texto">{{ aviso }}.</p>
+        }
+      </div>
+    </div>
+  }
+
+  @if (documentos().length) {
+    <div class="table-responsive">
+      <table class="table vri-tabla tabla-documentos">
+        <caption class="visually-hidden">{{ sigla() }} del contrato</caption>
+        <thead>
+          <tr>
+            <th scope="col">Número</th>
+            <th scope="col" class="col-fecha d-none d-sm-table-cell">Fecha</th>
+            <th scope="col" class="col-valor text-end">Valor</th>
+            @if (editable()) {
+              <th scope="col" class="col-acciones text-end"><span class="visually-hidden">Acciones</span></th>
+            }
+          </tr>
+        </thead>
+        <tbody>
+          @for (d of documentos(); track d.id) {
+            <tr [class.fila-editando]="editando() === d.id">
+              <td>
+                <span class="numero">{{ d.numero }}</span>
+                @if (d.fecha) {
+                  <span class="detalle d-sm-none">{{ formatearFecha(d.fecha) }}</span>
+                }
+              </td>
+              <td class="d-none d-sm-table-cell">{{ d.fecha ? formatearFecha(d.fecha) : '—' }}</td>
+              <td class="valor-moneda text-end">{{ d.valor !== null ? formatearPesos(d.valor) : '—' }}</td>
+              @if (editable()) {
+                <td class="text-end celda-acciones">
+                  <button
+                    type="button"
+                    class="btn btn-terciario btn-sm"
+                    [attr.aria-label]="'Corregir el ' + sigla() + ' ' + d.numero"
+                    (click)="editar(d)"
+                  >
+                    Corregir
+                  </button>
+                  <button
+                    type="button"
+                    class="btn btn-terciario btn-sm"
+                    [attr.aria-label]="'Borrar el ' + sigla() + ' ' + d.numero"
+                    (click)="abrirBorrar(d)"
+                  >
+                    Borrar
+                  </button>
+                </td>
+              }
+            </tr>
+          }
+        </tbody>
+        @if (conValor() > 1) {
+          <tfoot>
+            <tr>
+              <th scope="row">Total</th>
+              <td class="d-none d-sm-table-cell"></td>
+              <td class="valor-moneda text-end">{{ formatearPesos(total()) }}</td>
+              @if (editable()) {
+                <td></td>
+              }
+            </tr>
+          </tfoot>
+        }
+      </table>
+    </div>
+  } @else {
+    <p class="sin-registros">
+      {{ editable() ? 'El contrato no tiene ' + sigla() + ' registrados.' : 'No se registraron ' + sigla() + '.' }}
+    </p>
+  }
+
+  @if (editando() !== null) {
+    <div class="documentos__formulario" [formGroup]="formulario" (keydown.enter)="evitarEnvio($event)">
+      <h4 class="documentos__subtitulo">{{ (editando() === 0 ? 'Registrar ' : 'Corregir ') + sigla() }}</h4>
+      <div class="row g-3">
+        <div class="col-md-4">
+          <label class="form-label" [for]="t + '-numero'">Número del {{ sigla() }} <span class="obligatorio">*</span></label>
+          <input
+            [id]="t + '-numero'"
+            class="form-control"
+            type="text"
+            autocomplete="off"
+            formControlName="numero"
+            [attr.maxlength]="limites.numero"
+            [class.is-invalid]="mensajeError('numero')"
+            [attr.aria-invalid]="mensajeError('numero') ? true : null"
+            [attr.aria-describedby]="t + '-numero-error'"
+          />
+          <div [id]="t + '-numero-error'" class="invalid-feedback" [class.d-block]="mensajeError('numero')">
+            {{ mensajeError('numero') }}
+          </div>
+        </div>
+        <div class="col-sm-6 col-md-4">
+          <label class="form-label" [for]="t + '-fecha'">Fecha</label>
+          <input
+            [id]="t + '-fecha'"
+            class="form-control"
+            type="date"
+            formControlName="fecha"
+            [class.is-invalid]="mensajeError('fecha')"
+            [attr.aria-invalid]="mensajeError('fecha') ? true : null"
+            [attr.aria-describedby]="t + '-fecha-error'"
+          />
+          <div [id]="t + '-fecha-error'" class="invalid-feedback" [class.d-block]="mensajeError('fecha')">
+            {{ mensajeError('fecha') }}
+          </div>
+        </div>
+        <div class="col-sm-6 col-md-4">
+          <label class="form-label" [for]="t + '-valor'">Valor</label>
+          <input
+            [id]="t + '-valor'"
+            class="form-control text-end"
+            type="number"
+            min="0.01"
+            step="0.01"
+            inputmode="decimal"
+            formControlName="valor"
+            [class.is-invalid]="mensajeError('valor')"
+            [attr.aria-invalid]="mensajeError('valor') ? true : null"
+            [attr.aria-describedby]="t + '-valor-ayuda ' + t + '-valor-error'"
+          />
+          <div [id]="t + '-valor-ayuda'" class="form-text">En pesos, sin puntos de miles.</div>
+          <div [id]="t + '-valor-error'" class="invalid-feedback" [class.d-block]="mensajeError('valor')">
+            {{ mensajeError('valor') }}
+          </div>
+        </div>
+      </div>
+      @if (errorServidor(); as mensaje) {
+        <p class="mensaje-error" role="alert">
+          <span class="material-symbols-outlined" aria-hidden="true">error</span>{{ mensaje }}
+        </p>
+      }
+      <div class="d-flex flex-wrap gap-2 mt-3">
+        <button type="button" class="btn btn-secundario" [disabled]="guardando()" (click)="guardar()">
+          @if (guardando()) {
+            <span class="spinner-border spinner-border-sm me-2" aria-hidden="true"></span>
+          }
+          {{ editando() === 0 ? 'Registrar ' + sigla() : 'Guardar corrección' }}
+        </button>
+        <button type="button" class="btn btn-terciario" (click)="cancelar()">Cancelar</button>
+      </div>
+    </div>
+  } @else if (editable()) {
+    <button type="button" class="btn btn-secundario" (click)="agregar()">
+      <span class="material-symbols-outlined" aria-hidden="true">add</span>
+      Registrar {{ sigla() }}
+    </button>
+  }
+</div>
+
+<!-- Confirmación del borrado: no se puede deshacer -->
+<div
+  #modalBorrar
+  class="modal fade"
+  [id]="'modal-borrar-' + t"
+  tabindex="-1"
+  [attr.aria-labelledby]="'modal-borrar-' + t + '-titulo'"
+  aria-hidden="true"
+>
+  <div class="modal-dialog modal-dialog-centered">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h2 class="modal-title" [id]="'modal-borrar-' + t + '-titulo'">Borrar el {{ sigla() }}</h2>
+        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Cerrar sin borrar"></button>
+      </div>
+      <div class="modal-body">
+        @if (porBorrar(); as d) {
+          <p class="mb-0">
+            Se borrará el {{ sigla() }} <strong>{{ d.numero }}</strong>
+            @if (d.valor !== null) {
+              por {{ formatearPesos(d.valor) }}
+            }
+            del contrato.
+          </p>
+        }
+        @if (errorBorrar(); as mensaje) {
+          <p class="mensaje-error" role="alert">
+            <span class="material-symbols-outlined" aria-hidden="true">error</span>{{ mensaje }}
+          </p>
+        }
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-terciario" data-bs-dismiss="modal">Cancelar</button>
+        <button type="button" class="btn btn-primary" [disabled]="borrando()" (click)="borrar()">
+          @if (borrando()) {
+            <span class="spinner-border spinner-border-sm me-2" aria-hidden="true"></span>
+          }
+          Borrar el {{ sigla() }}
+        </button>
+      </div>
+    </div>
+  </div>
+</div>
