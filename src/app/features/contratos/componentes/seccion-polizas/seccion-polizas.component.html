@@ -1,0 +1,183 @@
+<div class="polizas">
+  <div class="polizas__encabezado">
+    <p class="form-text m-0">
+      Garantías que constituye el contratista. Opcionales: regístrelas si el contrato las exige. Se guardan al momento, aparte
+      del botón «Guardar contrato».
+    </p>
+    <app-boton-observaciones campo="POLIZAS" />
+  </div>
+
+  @if (polizas().length) {
+    <div class="table-responsive">
+      <table class="table vri-tabla tabla-polizas">
+        <caption class="visually-hidden">Pólizas del contrato</caption>
+        <thead>
+          <tr>
+            <th scope="col">Número y aseguradora</th>
+            <th scope="col" class="col-vigencia">Vigente hasta</th>
+            @if (editable()) {
+              <th scope="col" class="col-acciones text-end"><span class="visually-hidden">Acciones</span></th>
+            }
+          </tr>
+        </thead>
+        <tbody>
+          @for (p of polizas(); track p.id) {
+            <tr [class.fila-editando]="editando() === p.id">
+              <td>
+                <span class="numero">{{ p.numero }}</span>
+                <span class="detalle">{{ p.aseguradoraNombre }}</span>
+              </td>
+              <td>
+                {{ p.vigenciaHasta ? formatearFecha(p.vigenciaHasta) : '—' }}
+                @if (vencida(p)) {
+                  <span class="vencida">Vencida</span>
+                }
+              </td>
+              @if (editable()) {
+                <td class="text-end celda-acciones">
+                  <button
+                    type="button"
+                    class="btn btn-terciario btn-sm"
+                    [attr.aria-label]="'Corregir la póliza ' + p.numero"
+                    (click)="editar(p)"
+                  >
+                    Corregir
+                  </button>
+                  <button
+                    type="button"
+                    class="btn btn-terciario btn-sm"
+                    [attr.aria-label]="'Borrar la póliza ' + p.numero"
+                    (click)="abrirBorrar(p)"
+                  >
+                    Borrar
+                  </button>
+                </td>
+              }
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+  } @else {
+    <p class="sin-registros">{{ editable() ? 'El contrato no tiene pólizas registradas.' : 'No se registraron pólizas.' }}</p>
+  }
+
+  @if (editando() !== null) {
+    <div class="polizas__formulario" [formGroup]="formulario" (keydown.enter)="evitarEnvio($event)">
+      <h3 class="polizas__subtitulo">{{ editando() === 0 ? 'Registrar póliza' : 'Corregir póliza' }}</h3>
+      <div class="row g-3">
+        <div class="col-md-4">
+          <label class="form-label" for="poliza-numero">Número de la póliza <span class="obligatorio">*</span></label>
+          <input
+            id="poliza-numero"
+            class="form-control"
+            type="text"
+            autocomplete="off"
+            formControlName="numero"
+            [attr.maxlength]="limites.numero"
+            [class.is-invalid]="mensajeError('numero')"
+            [attr.aria-invalid]="mensajeError('numero') ? true : null"
+            aria-describedby="poliza-numero-error"
+          />
+          <div id="poliza-numero-error" class="invalid-feedback" [class.d-block]="mensajeError('numero')">
+            {{ mensajeError('numero') }}
+          </div>
+        </div>
+        <div class="col-md-5">
+          <label class="form-label" for="poliza-aseguradora">Aseguradora <span class="obligatorio">*</span></label>
+          <select
+            id="poliza-aseguradora"
+            class="form-select"
+            formControlName="aseguradoraId"
+            [class.is-invalid]="mensajeError('aseguradoraId')"
+            [attr.aria-invalid]="mensajeError('aseguradoraId') ? true : null"
+            aria-describedby="poliza-aseguradora-error"
+          >
+            <option [ngValue]="null" disabled>Elija la aseguradora</option>
+            @for (a of opciones(); track a.id) {
+              <option [ngValue]="a.id">{{ a.etiqueta }}</option>
+            }
+          </select>
+          <div id="poliza-aseguradora-error" class="invalid-feedback" [class.d-block]="mensajeError('aseguradoraId')">
+            {{ mensajeError('aseguradoraId') }}
+          </div>
+        </div>
+        <div class="col-md-3">
+          <label class="form-label" for="poliza-vigencia">Vigente hasta</label>
+          <input
+            id="poliza-vigencia"
+            class="form-control"
+            type="date"
+            formControlName="vigenciaHasta"
+            [class.is-invalid]="mensajeError('vigenciaHasta')"
+            [attr.aria-invalid]="mensajeError('vigenciaHasta') ? true : null"
+            aria-describedby="poliza-vigencia-ayuda poliza-vigencia-error"
+          />
+          <div id="poliza-vigencia-ayuda" class="form-text">Opcional.</div>
+          <div id="poliza-vigencia-error" class="invalid-feedback" [class.d-block]="mensajeError('vigenciaHasta')">
+            {{ mensajeError('vigenciaHasta') }}
+          </div>
+        </div>
+      </div>
+      @if (errorServidor(); as mensaje) {
+        <p class="mensaje-error" role="alert">
+          <span class="material-symbols-outlined" aria-hidden="true">error</span>{{ mensaje }}
+        </p>
+      }
+      <div class="d-flex flex-wrap gap-2 mt-3">
+        <button type="button" class="btn btn-secundario" [disabled]="guardando()" (click)="guardar()">
+          @if (guardando()) {
+            <span class="spinner-border spinner-border-sm me-2" aria-hidden="true"></span>
+          }
+          {{ editando() === 0 ? 'Registrar póliza' : 'Guardar corrección' }}
+        </button>
+        <button type="button" class="btn btn-terciario" (click)="cancelar()">Cancelar</button>
+      </div>
+    </div>
+  } @else if (editable()) {
+    <button type="button" class="btn btn-secundario" (click)="agregar()">
+      <span class="material-symbols-outlined" aria-hidden="true">add</span>
+      Registrar póliza
+    </button>
+  }
+</div>
+
+<!-- Confirmación del borrado: no se puede deshacer -->
+<div
+  #modalBorrar
+  class="modal fade"
+  id="modal-borrar-poliza"
+  tabindex="-1"
+  aria-labelledby="modal-borrar-poliza-titulo"
+  aria-hidden="true"
+>
+  <div class="modal-dialog modal-dialog-centered">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h2 class="modal-title" id="modal-borrar-poliza-titulo">Borrar la póliza</h2>
+        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Cerrar sin borrar"></button>
+      </div>
+      <div class="modal-body">
+        @if (porBorrar(); as p) {
+          <p class="mb-0">
+            Se borrará la póliza <strong>{{ p.numero }}</strong> de {{ p.aseguradoraNombre }} del contrato.
+          </p>
+        }
+        @if (errorBorrar(); as mensaje) {
+          <p class="mensaje-error" role="alert">
+            <span class="material-symbols-outlined" aria-hidden="true">error</span>{{ mensaje }}
+          </p>
+        }
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-terciario" data-bs-dismiss="modal">Cancelar</button>
+        <button type="button" class="btn btn-primary" [disabled]="borrando()" (click)="borrar()">
+          @if (borrando()) {
+            <span class="spinner-border spinner-border-sm me-2" aria-hidden="true"></span>
+          }
+          Borrar la póliza
+        </button>
+      </div>
+    </div>
+  </div>
+</div>

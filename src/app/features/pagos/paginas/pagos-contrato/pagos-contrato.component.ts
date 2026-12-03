@@ -11,7 +11,7 @@ import {
   signal,
   viewChild,
 } from '@angular/core';
-import { AbstractControl, FormControl, FormGroup, ReactiveFormsModule, ValidationErrors, Validators } from '@angular/forms';
+import { FormControl, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
 import { RouterLink } from '@angular/router';
 import { Modal } from 'bootstrap';
 import { forkJoin } from 'rxjs';
@@ -23,6 +23,7 @@ import { Contrato, ETIQUETAS_ESTADO, claseEstado } from '@features/contratos/mod
 import { ContratoService } from '@features/contratos/servicios/contrato.service';
 import { formatearFecha, formatearPesos, formatearPorcentaje } from '@shared/utilidades/formato';
 import { OcupaFilaDirective } from '@shared/directivas/ocupa-fila.directive';
+import { dosDecimales } from '@shared/utilidades/validadores';
 
 import { FilaPago, Pago, VALOR_PAGO_MAXIMO, filasConAcumulado } from '../../modelos/pago';
 import { PagoService } from '../../servicios/pago.service';
@@ -31,11 +32,6 @@ import { PagoService } from '../../servicios/pago.service';
 function hoyIso(): string {
   const d = new Date();
   return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
-}
-
-function dosDecimales(control: AbstractControl<number | null>): ValidationErrors | null {
-  const v = control.value;
-  return v === null || Math.abs(Math.round(v * 100) - v * 100) < 1e-6 ? null : { decimales: true };
 }
 
 /**

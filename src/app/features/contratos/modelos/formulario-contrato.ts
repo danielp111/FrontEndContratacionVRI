@@ -1,8 +1,8 @@
-import { AbstractControl, FormControl, FormGroup, ValidationErrors, ValidatorFn, Validators } from '@angular/forms';
+import { FormControl, FormGroup, ValidatorFn, Validators } from '@angular/forms';
 
 import { OpcionBusqueda } from '@shared/componentes/selector-busqueda/selector-busqueda.component';
 import { formatearFecha, formatearPesos } from '@shared/utilidades/formato';
-import { textoONulo, textoRecortado } from '@shared/utilidades/validadores';
+import { dosDecimales, entero, textoONulo, textoRecortado } from '@shared/utilidades/validadores';
 
 import {
   ANTICIPO_NO_PACTADO,
@@ -71,16 +71,6 @@ export function crearFormularioContrato() {
 export type FormularioContrato = ReturnType<typeof crearFormularioContrato>;
 export type ValoresContrato = ReturnType<FormularioContrato['getRawValue']>;
 export type CampoFormulario = keyof FormularioContrato['controls'];
-
-function dosDecimales(control: AbstractControl<number | null>): ValidationErrors | null {
-  const v = control.value;
-  return v === null || Math.abs(Math.round(v * 100) - v * 100) < 1e-6 ? null : { decimales: true };
-}
-
-function entero(control: AbstractControl<number | null>): ValidationErrors | null {
-  const v = control.value;
-  return v === null || Number.isInteger(v) ? null : { entero: true };
-}
 
 // --------------------------------------------------------------------------- contrato ↔ formulario
 
@@ -182,6 +172,12 @@ export interface ContextoReglas {
   codigoAnticipo(tipoAnticipoId: number | null): string | null;
   /** Roles que exige el tipo de seguimiento y aún no tienen ningún periodo registrado. */
   rolesFaltantes(): RolSeguimiento[];
+  /** ¿Falta registrar el CDP? La suscripción exige al menos uno. */
+  faltaCdp(): boolean;
+  /** ¿Falta registrar el RP? El inicio exige al menos uno. */
+  faltaRp(): boolean;
+  /** ¿Falta registrar el código UNSPSC? La suscripción exige al menos uno. */
+  faltaUnspsc(): boolean;
 }
 
 /** Requisitos para registrar la suscripción (`validarSuscripcionCompleta` del backend). */
@@ -201,10 +197,16 @@ export const REQUISITOS_SUSCRIPCION: readonly { campo: CampoFormulario; etiqueta
 
 const vacio = (valor: unknown) => valor === null || valor === undefined || valor === '';
 
-/** Lo que falta para registrar la suscripción, con los nombres que usa el backend. */
-export function faltantesSuscripcion(v: ValoresContrato, rolesFaltantes: RolSeguimiento[]): string[] {
+/** Lo que falta para registrar la suscripción, con los nombres y en el orden que usa el backend. */
+export function faltantesSuscripcion(
+  v: ValoresContrato,
+  rolesFaltantes: RolSeguimiento[],
+  faltan: { cdp: boolean; unspsc: boolean },
+): string[] {
   return [
     ...REQUISITOS_SUSCRIPCION.filter((r) => vacio(v[r.campo])).map((r) => r.etiqueta),
+    ...(faltan.cdp ? ['CDP'] : []),
+    ...(faltan.unspsc ? ['código UNSPSC'] : []),
     ...rolesFaltantes.map((rol) => rol.toLowerCase()),
   ];
 }
@@ -256,8 +258,26 @@ export function evaluarReglas(v: ValoresContrato, ctx: ContextoReglas): ErroresR
         .map((r) => (r === 'SUPERVISOR' ? 'al supervisor' : 'al interventor'))
         .join(' y ')}.`;
     }
+    const documentos = mensajeDocumentosSuscripcion(ctx.faltaCdp(), ctx.faltaUnspsc());
+    if (documentos && !errores.fechaSuscripcion) {
+      errores.fechaSuscripcion = documentos;
+    }
+  }
+  if (v.fechaInicio && ctx.faltaRp() && !errores.fechaInicio) {
+    errores.fechaInicio = 'El inicio exige al menos un RP: regístrelo en la sección Presupuesto.';
   }
   return errores;
+}
+
+/** Qué falta registrar en las listas del expediente para suscribir, y dónde. */
+function mensajeDocumentosSuscripcion(faltaCdp: boolean, faltaUnspsc: boolean): string | null {
+  if (faltaCdp && faltaUnspsc) {
+    return 'La suscripción exige al menos un CDP (sección Presupuesto) y un código UNSPSC (sección Datos generales).';
+  }
+  if (faltaCdp) {
+    return 'La suscripción exige al menos un CDP: regístrelo en la sección Presupuesto.';
+  }
+  return faltaUnspsc ? 'La suscripción exige al menos un código UNSPSC: agréguelo en la sección Datos generales.' : null;
 }
 
 function encadenar(

@@ -260,6 +260,100 @@ export interface SeguimientoPeticion {
   hasta: string | null;
 }
 
+/** Adición (otrosí) del contrato (`ModificacionDTORespuesta`). */
+export interface Modificacion {
+  id: number;
+  tipoAdicionId: number;
+  /** VALOR, TIEMPO o VALOR_TIEMPO. */
+  tipoAdicionCodigo: string;
+  /** "1 ADICIÓN EN VALOR…" (código SIRECI y nombre). */
+  tipoAdicionEtiqueta: string;
+  valor: number | null;
+  dias: number | null;
+  /** AAAA-MM-DD. */
+  fecha: string;
+  documento: string | null;
+  observacion: string | null;
+  /** Avisos que no impiden guardar (adiciones en valor por encima del 50 % del valor inicial). */
+  advertencias: string[];
+}
+
+/** `ModificacionDTOPeticion`: en valor exige valor; en tiempo exige días; en ambos, los dos. */
+export interface ModificacionPeticion {
+  tipoAdicionId: number;
+  valor: number | null;
+  dias: number | null;
+  fecha: string;
+  documento: string | null;
+  observacion: string | null;
+}
+
+/**
+ * Qué pide cada tipo de adición (`TIPO_ADICION`), como el backend. SIN_ADICION no se registra: un
+ * contrato sin adiciones simplemente no tiene ninguna.
+ */
+export const DATOS_TIPO_ADICION: Readonly<Record<string, { valor: boolean; dias: boolean }>> = {
+  VALOR: { valor: true, dias: false },
+  TIEMPO: { valor: false, dias: true },
+  VALOR_TIEMPO: { valor: true, dias: true },
+};
+
+export const LIMITES_MODIFICACION = { documento: 200, observacion: 390 } as const;
+
+/** CDP o RP: comparten forma y reglas; la ruta (`/cdp`, `/rp`) dice cuál. */
+export type TipoDocumentoPresupuestal = 'cdp' | 'rp';
+
+/** CDP o RP del contrato. Valor y fecha son opcionales (los migrados del Excel solo traen el número). */
+export interface DocumentoPresupuestal {
+  id: number;
+  /** Único por contrato; el backend lo guarda en mayúsculas. */
+  numero: string;
+  valor: number | null;
+  fecha: string | null;
+  /** Avisos que no impiden guardar (los CDP no cubren el valor final). */
+  advertencias: string[];
+}
+
+export interface DocumentoPresupuestalPeticion {
+  numero: string;
+  valor: number | null;
+  fecha: string | null;
+}
+
+export const LIMITES_DOCUMENTO_PRESUPUESTAL = { numero: 40 } as const;
+
+/** Código UNSPSC del contrato (clasificación de bienes y servicios de SECOP II): 8 dígitos. */
+export interface CodigoUnspsc {
+  id: number;
+  codigo: string;
+}
+
+/** 8 dígitos; se aceptan espacios entre grupos ("80 11 16 00"), que se quitan. */
+export function limpiarUnspsc(codigo: string): string {
+  return codigo.replace(/\s/g, '');
+}
+
+export const PATRON_UNSPSC = /^\d{8}$/;
+
+/** Póliza (garantía) del contrato. La aseguradora es del catálogo ASEGURADORA. */
+export interface Poliza {
+  id: number;
+  /** Único por contrato; el backend lo guarda en mayúsculas. */
+  numero: string;
+  aseguradoraId: number;
+  aseguradoraNombre: string;
+  /** Opcional (AAAA-MM-DD). */
+  vigenciaHasta: string | null;
+}
+
+export interface PolizaPeticion {
+  numero: string;
+  aseguradoraId: number;
+  vigenciaHasta: string | null;
+}
+
+export const LIMITES_POLIZA = { numero: 40 } as const;
+
 /** Códigos de los catálogos que usa el contrato (`catalogo_item.codigo`). */
 export const ANTICIPO_NO_PACTADO = 'NO_PACTADO';
 

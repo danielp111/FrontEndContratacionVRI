@@ -16,6 +16,9 @@ describe('formulario del contrato', () => {
     esOtros: (id) => id === 30,
     codigoAnticipo: (id) => ({ 41: 'ANTICIPO', 43: 'NO_PACTADO' })[id ?? 0] ?? null,
     rolesFaltantes: () => [],
+    faltaCdp: () => false,
+    faltaRp: () => false,
+    faltaUnspsc: () => false,
     ...cambios,
   });
   const base = () => valoresDesdeContrato(contrato());
@@ -47,7 +50,34 @@ describe('formulario del contrato', () => {
     expect(r.contratista).toBe('Es obligatorio para registrar la suscripción.');
     expect(r.rubro).toBe('Es obligatorio para registrar la suscripción.');
     expect(r.seguimiento).toContain('al supervisor');
-    expect(faltantesSuscripcion(base(), ['SUPERVISOR'])).toContain('supervisor');
+    expect(faltantesSuscripcion(base(), ['SUPERVISOR'], { cdp: false, unspsc: false })).toContain('supervisor');
+  });
+
+  it('la suscripción exige un CDP y el inicio un RP', () => {
+    const v = { ...base(), fechaSuscripcion: '2026-02-01', fechaInicio: '2026-02-05' };
+    const sinDocumentos = evaluarReglas(v, contexto({ faltaCdp: () => true, faltaRp: () => true }));
+    expect(sinDocumentos.fechaSuscripcion).toBe('La suscripción exige al menos un CDP: regístrelo en la sección Presupuesto.');
+    expect(sinDocumentos.fechaInicio).toBe('El inicio exige al menos un RP: regístrelo en la sección Presupuesto.');
+    const conDocumentos = evaluarReglas(v, contexto());
+    expect(conDocumentos.fechaSuscripcion).toBeUndefined();
+    expect(conDocumentos.fechaInicio).toBeUndefined();
+    // Sin fechas no se exigen; en la lista de faltantes va antes del supervisor, como en el backend.
+    expect(evaluarReglas(base(), contexto({ faltaCdp: () => true, faltaRp: () => true })).fechaSuscripcion).toBeUndefined();
+    expect(faltantesSuscripcion(base(), ['SUPERVISOR'], { cdp: true, unspsc: true }).slice(-3)).toEqual([
+      'CDP',
+      'código UNSPSC',
+      'supervisor',
+    ]);
+  });
+
+  it('la suscripción exige un código UNSPSC y dice dónde registrar lo que falta', () => {
+    const v = { ...base(), fechaSuscripcion: '2026-02-01' };
+    expect(evaluarReglas(v, contexto({ faltaUnspsc: () => true })).fechaSuscripcion).toBe(
+      'La suscripción exige al menos un código UNSPSC: agréguelo en la sección Datos generales.',
+    );
+    expect(evaluarReglas(v, contexto({ faltaCdp: () => true, faltaUnspsc: () => true })).fechaSuscripcion).toBe(
+      'La suscripción exige al menos un CDP (sección Presupuesto) y un código UNSPSC (sección Datos generales).',
+    );
   });
 
   it('arma la petición con los ids de las opciones y sin la entidad si no hay recursos de convenio', () => {
