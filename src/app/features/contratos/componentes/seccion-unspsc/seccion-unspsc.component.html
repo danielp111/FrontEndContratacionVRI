@@ -1,0 +1,63 @@
+<div class="unspsc__etiqueta">
+  @if (editable()) {
+    <label class="form-label" for="c-unspsc">Códigos UNSPSC</label>
+  } @else {
+    <span class="form-label">Códigos UNSPSC</span>
+  }
+  <app-boton-observaciones campo="UNSPSC" />
+</div>
+
+@if (codigos().length) {
+  <ul class="unspsc__lista" aria-label="Códigos UNSPSC del contrato">
+    @for (u of codigos(); track u.id) {
+      <li class="unspsc__codigo">
+        <span>{{ u.codigo }}</span>
+        @if (editable()) {
+          <button
+            type="button"
+            class="unspsc__quitar"
+            [attr.aria-label]="'Quitar el código ' + u.codigo"
+            [disabled]="quitando() === u.id"
+            (click)="quitar(u)"
+          >
+            <span class="material-symbols-outlined" aria-hidden="true">close</span>
+          </button>
+        }
+      </li>
+    }
+  </ul>
+} @else {
+  <p class="sin-registros">{{ editable() ? 'El contrato aún no tiene códigos UNSPSC.' : 'No se registraron códigos UNSPSC.' }}</p>
+}
+
+@if (editable()) {
+  <div class="unspsc__agregar">
+    <input
+      id="c-unspsc"
+      class="form-control"
+      type="text"
+      inputmode="numeric"
+      autocomplete="off"
+      maxlength="20"
+      placeholder="Ej. 80111600"
+      [formControl]="codigo"
+      [class.is-invalid]="error()"
+      [attr.aria-invalid]="error() ? true : null"
+      aria-describedby="c-unspsc-ayuda c-unspsc-error"
+      (keydown.enter)="agregar($event)"
+    />
+    <button type="button" class="btn btn-secundario" [disabled]="agregando()" (click)="agregar()">
+      @if (agregando()) {
+        <span class="spinner-border spinner-border-sm me-2" aria-hidden="true"></span>
+      } @else {
+        <span class="material-symbols-outlined" aria-hidden="true">add</span>
+      }
+      Agregar
+    </button>
+  </div>
+  <div id="c-unspsc-error" class="invalid-feedback" [class.d-block]="error()">{{ error() }}</div>
+  <div id="c-unspsc-ayuda" class="form-text">
+    Obligatorio para registrar la suscripción. 8 dígitos, como aparece en el PAA o en SECOP II. Se guarda al momento, aparte
+    del botón «Guardar contrato».
+  </div>
+}

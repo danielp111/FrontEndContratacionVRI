@@ -322,6 +322,19 @@ export interface DocumentoPresupuestalPeticion {
 
 export const LIMITES_DOCUMENTO_PRESUPUESTAL = { numero: 40 } as const;
 
+/** Código UNSPSC del contrato (clasificación de bienes y servicios de SECOP II): 8 dígitos. */
+export interface CodigoUnspsc {
+  id: number;
+  codigo: string;
+}
+
+/** 8 dígitos; se aceptan espacios entre grupos ("80 11 16 00"), que se quitan. */
+export function limpiarUnspsc(codigo: string): string {
+  return codigo.replace(/\s/g, '');
+}
+
+export const PATRON_UNSPSC = /^\d{8}$/;
+
 /** Códigos de los catálogos que usa el contrato (`catalogo_item.codigo`). */
 export const ANTICIPO_NO_PACTADO = 'NO_PACTADO';
 

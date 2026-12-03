@@ -7,6 +7,7 @@ import { environment } from '@env/environment';
 
 import {
   CierrePeticion,
+  CodigoUnspsc,
   Contrato,
   ContratoCrearPeticion,
   ContratoFila,
@@ -142,5 +143,21 @@ export class ContratoService {
 
   eliminarDocumento(contratoId: number, tipo: TipoDocumentoPresupuestal, id: number): Observable<void> {
     return this.http.delete<void>(`${this.url}/${contratoId}/${tipo}/${id}`);
+  }
+
+  // Códigos UNSPSC ---------------------------------------------------------------
+
+  /** Ordenados por código. */
+  listarUnspsc(contratoId: number): Observable<CodigoUnspsc[]> {
+    return this.http.get<CodigoUnspsc[]>(`${this.url}/${contratoId}/unspsc`);
+  }
+
+  /** 8 dígitos (el backend quita los espacios). Un código repetido en el contrato da 409. No se corrigen: se quitan. */
+  agregarUnspsc(contratoId: number, codigo: string): Observable<CodigoUnspsc> {
+    return this.http.post<CodigoUnspsc>(`${this.url}/${contratoId}/unspsc`, { codigo });
+  }
+
+  eliminarUnspsc(contratoId: number, id: number): Observable<void> {
+    return this.http.delete<void>(`${this.url}/${contratoId}/unspsc/${id}`);
   }
 }

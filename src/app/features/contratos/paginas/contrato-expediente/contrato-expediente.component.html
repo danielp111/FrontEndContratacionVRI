@@ -261,6 +261,9 @@
                   {{ mensajeError('objeto') }}
                 </div>
               </div>
+              <div class="col-12">
+                <app-seccion-unspsc [contratoId]="c.id" [editable]="!anulado()" [(codigos)]="codigosUnspsc" />
+              </div>
             </div>
           </section>
 

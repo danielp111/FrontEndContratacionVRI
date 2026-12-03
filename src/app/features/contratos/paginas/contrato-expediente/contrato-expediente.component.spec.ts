@@ -23,7 +23,7 @@ import {
   documento,
   modificacion,
 } from '../../datos-prueba';
-import { Contrato, DocumentoPresupuestal, Modificacion, ResumenContrato } from '../../modelos/contrato';
+import { CodigoUnspsc, Contrato, DocumentoPresupuestal, Modificacion, ResumenContrato } from '../../modelos/contrato';
 import { ContratoExpedienteComponent } from './contrato-expediente.component';
 
 describe('ContratoExpedienteComponent', () => {
@@ -57,7 +57,7 @@ describe('ContratoExpedienteComponent', () => {
   async function abrir(
     datos: Contrato = contrato(),
     modificaciones: Modificacion[] = [],
-    documentos: { cdp?: DocumentoPresupuestal[]; rp?: DocumentoPresupuestal[] } = {},
+    documentos: { cdp?: DocumentoPresupuestal[]; rp?: DocumentoPresupuestal[]; unspsc?: CodigoUnspsc[] } = {},
   ): Promise<void> {
     await harness.navigateByUrl('/contratos/7');
     http.expectOne(url).flush(datos);
@@ -65,6 +65,7 @@ describe('ContratoExpedienteComponent', () => {
     http.expectOne(`${url}/modificaciones`).flush(modificaciones);
     http.expectOne(`${url}/cdp`).flush(documentos.cdp ?? []);
     http.expectOne(`${url}/rp`).flush(documentos.rp ?? []);
+    http.expectOne(`${url}/unspsc`).flush(documentos.unspsc ?? []);
     http.expectOne(`${url}/observaciones/conteo`).flush({
       total: 1,
       pendientes: 1,
@@ -500,6 +501,127 @@ describe('ContratoExpedienteComponent', () => {
     });
   });
 
+  describe('códigos UNSPSC', () => {
+    const seccion = () => raiz().querySelector('app-seccion-unspsc')!;
+    const agregar = async () => {
+      [...seccion().querySelectorAll<HTMLButtonElement>('button')].find((b) => b.textContent!.includes('Agregar'))!.click();
+      await estable();
+    };
+    const codigos = () =>
+      [...seccion().querySelectorAll('.unspsc__codigo > span:first-child')].map((s) => s.textContent!.trim());
+
+    it('el abogado escribe un código con espacios y queda ordenado, sin tocar el formulario del contrato', async () => {
+      TestBed.inject(UsuarioActualService).establecer(USUARIO_ABOGADO);
+      await abrir(contrato(), [], { unspsc: [{ id: 1, codigo: '86101700' }] });
+      await escribir('c-unspsc', ' 80 11 16 00 ');
+      await agregar();
+      const peticion = http.expectOne((r) => r.method === 'POST' && r.url === `${url}/unspsc`);
+      expect(peticion.request.body).toEqual({ codigo: '80111600' });
+      peticion.flush({ id: 2, codigo: '80111600' });
+      await estable();
+      expect(codigos()).toEqual(['80111600', '86101700']);
+      expect(campo('c-unspsc').value).toBe('');
+      expect(TestBed.inject(NotificacionService).actual()?.titulo).toBe('Código UNSPSC agregado');
+      expect(raiz().textContent).not.toContain('Hay cambios sin guardar');
+    });
+
+    it('Enter agrega el código y no envía el contrato', async () => {
+      await abrir();
+      await escribir('c-unspsc', '80111600');
+      campo('c-unspsc').dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', cancelable: true }));
+      await estable();
+      http.expectOne((r) => r.method === 'POST' && r.url === `${url}/unspsc`).flush({ id: 3, codigo: '80111600' });
+      await estable();
+      http.expectNone((r) => r.method === 'PUT');
+      expect(codigos()).toEqual(['80111600']);
+    });
+
+    it('no envía un código sin 8 dígitos ni uno repetido, y muestra el rechazo del backend', async () => {
+      await abrir(contrato(), [], { unspsc: [{ id: 1, codigo: '86101700' }] });
+      await agregar();
+      expect(error('c-unspsc')).toBe('Escriba el código UNSPSC.');
+      await escribir('c-unspsc', '8011-16');
+      await agregar();
+      expect(error('c-unspsc')).toBe('El código UNSPSC tiene 8 dígitos, sin letras ni puntos. Por ejemplo, 80111600.');
+      await escribir('c-unspsc', '86101700');
+      await agregar();
+      expect(error('c-unspsc')).toBe('El contrato ya tiene el código 86101700.');
+      http.expectNone((r) => r.method === 'POST');
+
+      await escribir('c-unspsc', '80111600');
+      await agregar();
+      http
+        .expectOne((r) => r.method === 'POST' && r.url === `${url}/unspsc`)
+        .flush(
+          { codigoError: 'GC-0003', mensaje: 'El contrato 6.1-17.13/024 ya tiene el código UNSPSC 80111600', codigoHttp: 409 },
+          { status: 409, statusText: 'Conflict' },
+        );
+      await estable();
+      expect(error('c-unspsc')).toBe('El contrato 6.1-17.13/024 ya tiene el código UNSPSC 80111600');
+    });
+
+    it('quita un código sin confirmación', async () => {
+      await abrir(contrato(), [], { unspsc: [{ id: 1, codigo: '80111600' }, { id: 2, codigo: '86101700' }] });
+      seccion().querySelector<HTMLButtonElement>('button[aria-label="Quitar el código 80111600"]')!.click();
+      await estable();
+      http.expectOne((r) => r.method === 'DELETE' && r.url === `${url}/unspsc/1`).flush(null);
+      await estable();
+      expect(codigos()).toEqual(['86101700']);
+      expect(TestBed.inject(NotificacionService).actual()?.titulo).toBe('Código UNSPSC quitado');
+    });
+
+    it('son obligatorios para suscribir: el aviso, la fecha y el check de Datos generales', async () => {
+      const generalesCompleta = () =>
+        !!raiz().querySelector('.indice__enlace[href="#seccion-generales"] .indice__icono--completa');
+      await abrir(contrato({ claseContratoId: 23 }), [], { cdp: [documento(1)] });
+      expect(raiz().querySelector('.vri-alerta')!.textContent).toContain('código UNSPSC');
+      expect(seccion().textContent).toContain('Obligatorio para registrar la suscripción.');
+      expect(generalesCompleta()).toBe(false);
+
+      await escribir('c-suscripcion', '2026-03-10');
+      await enviar();
+      expect(error('c-suscripcion')).toBe('La suscripción exige al menos un código UNSPSC: agréguelo en la sección Datos generales.');
+      http.expectNone((r) => r.method === 'PUT');
+
+      await escribir('c-unspsc', '80111600');
+      await agregar();
+      http.expectOne((r) => r.method === 'POST' && r.url === `${url}/unspsc`).flush({ id: 4, codigo: '80111600' });
+      await estable();
+      expect(generalesCompleta()).toBe(true);
+      expect(raiz().querySelector('.vri-alerta')!.textContent).not.toContain('código UNSPSC');
+    });
+
+    it('muestra junto al campo el rechazo al quitar el único código de un contrato suscrito', async () => {
+      await abrir(contrato({ estado: 'SUSCRITO', fechaSuscripcion: '2026-03-10' }), [], {
+        unspsc: [{ id: 1, codigo: '80111600' }],
+      });
+      seccion().querySelector<HTMLButtonElement>('button[aria-label="Quitar el código 80111600"]')!.click();
+      await estable();
+      http
+        .expectOne((r) => r.method === 'DELETE' && r.url === `${url}/unspsc/1`)
+        .flush(
+          {
+            codigoError: 'GC-0002',
+            mensaje: 'No se puede quitar el código UNSPSC 80111600: es el único del contrato 6.1-17.13/024, que ya está suscrito. Agregue otro antes de quitarlo',
+            codigoHttp: 400,
+          },
+          { status: 400, statusText: 'Bad Request' },
+        );
+      await estable();
+      expect(error('c-unspsc')).toContain('Agregue otro antes de quitarlo');
+      expect(codigos()).toEqual(['80111600']);
+    });
+
+    it('en un contrato anulado son de solo lectura', async () => {
+      await abrir(contrato({ estado: 'ANULADO', motivoAnulacion: 'No se usó', fechaAnulacion: '2026-03-01' }), [], {
+        unspsc: [{ id: 1, codigo: '80111600' }],
+      });
+      expect(codigos()).toEqual(['80111600']);
+      expect(seccion().querySelector('#c-unspsc')).toBeNull();
+      expect(seccion().querySelector('.unspsc__quitar')).toBeNull();
+    });
+  });
+
   describe('CDP y RP', () => {
     const seccion = (tipo: 'cdp' | 'rp') =>
       raiz().querySelectorAll('app-seccion-documentos-presupuestales')[tipo === 'cdp' ? 0 : 1];
@@ -626,8 +748,9 @@ describe('ContratoExpedienteComponent', () => {
     });
 
     it('sin CDP no guarda la suscripción y lo incluye en lo que falta', async () => {
-      await abrir();
+      await abrir(contrato(), [], { unspsc: [{ id: 1, codigo: '80111600' }] });
       expect(raiz().querySelector('.vri-alerta')!.textContent).toContain('CDP');
+      expect(raiz().querySelector('.vri-alerta')!.textContent).not.toContain('código UNSPSC');
       await escribir('c-suscripcion', '2026-03-10');
       await enviar();
       expect(error('c-suscripcion')).toBe('La suscripción exige al menos un CDP: regístrelo en la sección Presupuesto.');

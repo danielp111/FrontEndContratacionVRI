@@ -42,8 +42,10 @@ import { ResumenContratoComponent } from '../../componentes/resumen-contrato/res
 import { SeccionAdicionesComponent } from '../../componentes/seccion-adiciones/seccion-adiciones.component';
 import { SeccionDocumentosPresupuestalesComponent } from '../../componentes/seccion-documentos-presupuestales/seccion-documentos-presupuestales.component';
 import { SeccionSeguimientoComponent } from '../../componentes/seccion-seguimiento/seccion-seguimiento.component';
+import { SeccionUnspscComponent } from '../../componentes/seccion-unspsc/seccion-unspsc.component';
 import {
   ANTICIPO_NO_PACTADO,
+  CodigoUnspsc,
   Contrato,
   DocumentoPresupuestal,
   ETIQUETAS_ESTADO,
@@ -98,7 +100,7 @@ export const SECCIONES: readonly Seccion[] = [
   {
     id: 'generales',
     titulo: 'Datos generales',
-    campos: ['TIPO_CONTRATO', 'RESPONSABLE', 'CLASE_CONTRATO', 'OTRA_CLASE', 'OBJETO'],
+    campos: ['TIPO_CONTRATO', 'RESPONSABLE', 'CLASE_CONTRATO', 'OTRA_CLASE', 'OBJETO', 'UNSPSC'],
     requisitos: ['claseContratoId'],
     controles: ['responsableId', 'claseContratoId', 'otraClase', 'objeto'],
   },
@@ -207,8 +209,8 @@ const LISTAS_VACIAS: Listas = {
 /**
  * Expediente del contrato (opción A), compartido por el administrador y el abogado: una página por
  * secciones con índice fijo, un solo «Guardar contrato» en una barra fija abajo y observaciones en
- * cada campo. Los CDP y RP, los supervisores e interventores y las adiciones (otrosíes) se guardan
- * aparte, al momento.
+ * cada campo. Los códigos UNSPSC, los CDP y RP, los supervisores e interventores y las adiciones
+ * (otrosíes) se guardan aparte, al momento.
  *
  * Lo que cambia por rol (el backend lo vuelve a validar y responde 403):
  * - ADMIN: además registra el cierre (acta final y certificación de pago), anula el número con
@@ -227,6 +229,7 @@ const LISTAS_VACIAS: Listas = {
     SeccionSeguimientoComponent,
     SeccionAdicionesComponent,
     SeccionDocumentosPresupuestalesComponent,
+    SeccionUnspscComponent,
     ResumenContratoComponent,
   ],
   providers: [ObservacionesContratoEstado],
@@ -276,6 +279,7 @@ export class ContratoExpedienteComponent implements OnInit, ConCambiosSinGuardar
   protected readonly modificaciones = signal<Modificacion[]>([]);
   protected readonly cdps = signal<DocumentoPresupuestal[]>([]);
   protected readonly rps = signal<DocumentoPresupuestal[]>([]);
+  protected readonly codigosUnspsc = signal<CodigoUnspsc[]>([]);
   /** Valores del formulario como señal (se actualiza tras cada ajuste de campos dependientes). */
   protected readonly valores = signal<ValoresContrato>(this.formulario.getRawValue());
   protected readonly guardando = signal(false);
@@ -370,13 +374,17 @@ export class ContratoExpedienteComponent implements OnInit, ConCambiosSinGuardar
     rolesFaltantes: () => this.rolesFaltantes(),
     faltaCdp: () => this.cdps().length === 0,
     faltaRp: () => this.rps().length === 0,
+    faltaUnspsc: () => this.codigosUnspsc().length === 0,
   };
 
   protected readonly reglas = computed<ErroresReglas>(() =>
     evaluarReglas(this.valores(), { ...this.contexto, anio: this.contrato()?.anio ?? 0 }),
   );
   protected readonly faltantes = computed(() =>
-    faltantesSuscripcion(this.valores(), this.rolesFaltantes(), this.cdps().length === 0),
+    faltantesSuscripcion(this.valores(), this.rolesFaltantes(), {
+      cdp: this.cdps().length === 0,
+      unspsc: this.codigosUnspsc().length === 0,
+    }),
   );
 
   /** Pendientes de observaciones y estado de cada sección para el índice. */
@@ -396,8 +404,9 @@ export class ContratoExpedienteComponent implements OnInit, ConCambiosSinGuardar
           : s.requisitos.length > 0 &&
           s.requisitos.every((c) => v[c] !== null && v[c] !== '') &&
           (s.id !== 'seguimiento' || this.rolesFaltantes().length === 0) &&
-          // El CDP (exigido por la suscripción) y el RP (exigido por el inicio) son obligatorios.
-          (s.id !== 'presupuesto' || (this.cdps().length > 0 && this.rps().length > 0));
+          // Listas obligatorias: CDP y código UNSPSC (la suscripción), RP (el inicio).
+          (s.id !== 'presupuesto' || (this.cdps().length > 0 && this.rps().length > 0)) &&
+          (s.id !== 'generales' || this.codigosUnspsc().length > 0);
         return [s.id, { conError, completa, pendientes: this.estadoObservaciones.pendientes(s.campos) }];
       }),
     );
@@ -432,6 +441,7 @@ export class ContratoExpedienteComponent implements OnInit, ConCambiosSinGuardar
       modificaciones: this.servicio.listarModificaciones(id),
       cdps: this.servicio.listarDocumentos(id, 'cdp'),
       rps: this.servicio.listarDocumentos(id, 'rp'),
+      unspsc: this.servicio.listarUnspsc(id),
       conteo: this.observaciones.conteo(id),
       campos: this.observaciones.campos(),
       abogados: this.abogadosServicio.listar(),
@@ -458,6 +468,7 @@ export class ContratoExpedienteComponent implements OnInit, ConCambiosSinGuardar
         this.modificaciones.set(r.modificaciones);
         this.cdps.set(r.cdps);
         this.rps.set(r.rps);
+        this.codigosUnspsc.set(r.unspsc);
         this.estadoObservaciones.iniciar(id, r.conteo, r.campos, r.contrato.estado !== 'ANULADO', this.esAdmin());
         this.aplicarContrato(r.contrato);
         this.cargando.set(false);
