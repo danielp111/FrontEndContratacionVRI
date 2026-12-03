@@ -17,6 +17,8 @@ import {
   FiltroContratos,
   Modificacion,
   ModificacionPeticion,
+  Poliza,
+  PolizaPeticion,
   ResumenContrato,
   Seguimiento,
   SeguimientoPeticion,
@@ -159,5 +161,26 @@ export class ContratoService {
 
   eliminarUnspsc(contratoId: number, id: number): Observable<void> {
     return this.http.delete<void>(`${this.url}/${contratoId}/unspsc/${id}`);
+  }
+
+  // Pólizas ----------------------------------------------------------------------
+
+  /** En el orden en que se registraron. */
+  listarPolizas(contratoId: number): Observable<Poliza[]> {
+    return this.http.get<Poliza[]>(`${this.url}/${contratoId}/polizas`);
+  }
+
+  /** En cualquier estado salvo anulado. Un número repetido en el contrato da 409. */
+  crearPoliza(contratoId: number, peticion: PolizaPeticion): Observable<Poliza> {
+    return this.http.post<Poliza>(`${this.url}/${contratoId}/polizas`, peticion);
+  }
+
+  /** La aseguradora solo debe estar activa si cambia. */
+  actualizarPoliza(contratoId: number, id: number, peticion: PolizaPeticion): Observable<Poliza> {
+    return this.http.put<Poliza>(`${this.url}/${contratoId}/polizas/${id}`, peticion);
+  }
+
+  eliminarPoliza(contratoId: number, id: number): Observable<void> {
+    return this.http.delete<void>(`${this.url}/${contratoId}/polizas/${id}`);
   }
 }

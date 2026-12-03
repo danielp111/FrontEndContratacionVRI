@@ -335,6 +335,25 @@ export function limpiarUnspsc(codigo: string): string {
 
 export const PATRON_UNSPSC = /^\d{8}$/;
 
+/** Póliza (garantía) del contrato. La aseguradora es del catálogo ASEGURADORA. */
+export interface Poliza {
+  id: number;
+  /** Único por contrato; el backend lo guarda en mayúsculas. */
+  numero: string;
+  aseguradoraId: number;
+  aseguradoraNombre: string;
+  /** Opcional (AAAA-MM-DD). */
+  vigenciaHasta: string | null;
+}
+
+export interface PolizaPeticion {
+  numero: string;
+  aseguradoraId: number;
+  vigenciaHasta: string | null;
+}
+
+export const LIMITES_POLIZA = { numero: 40 } as const;
+
 /** Códigos de los catálogos que usa el contrato (`catalogo_item.codigo`). */
 export const ANTICIPO_NO_PACTADO = 'NO_PACTADO';
 

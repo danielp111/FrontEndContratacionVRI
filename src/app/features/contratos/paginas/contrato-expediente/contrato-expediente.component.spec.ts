@@ -11,6 +11,7 @@ import { abogado } from '@features/abogados/paginas/datos-prueba';
 import { PINO } from '@features/maestros/ordenadores-gasto/paginas/datos-prueba';
 
 import {
+  ASEGURADORAS,
   CAMPOS,
   CLASES,
   FUENTES,
@@ -22,8 +23,9 @@ import {
   contrato,
   documento,
   modificacion,
+  poliza,
 } from '../../datos-prueba';
-import { CodigoUnspsc, Contrato, DocumentoPresupuestal, Modificacion, ResumenContrato } from '../../modelos/contrato';
+import { CodigoUnspsc, Contrato, DocumentoPresupuestal, Modificacion, Poliza, ResumenContrato } from '../../modelos/contrato';
 import { ContratoExpedienteComponent } from './contrato-expediente.component';
 
 describe('ContratoExpedienteComponent', () => {
@@ -57,7 +59,7 @@ describe('ContratoExpedienteComponent', () => {
   async function abrir(
     datos: Contrato = contrato(),
     modificaciones: Modificacion[] = [],
-    documentos: { cdp?: DocumentoPresupuestal[]; rp?: DocumentoPresupuestal[]; unspsc?: CodigoUnspsc[] } = {},
+    documentos: { cdp?: DocumentoPresupuestal[]; rp?: DocumentoPresupuestal[]; unspsc?: CodigoUnspsc[]; polizas?: Poliza[] } = {},
   ): Promise<void> {
     await harness.navigateByUrl('/contratos/7');
     http.expectOne(url).flush(datos);
@@ -66,6 +68,7 @@ describe('ContratoExpedienteComponent', () => {
     http.expectOne(`${url}/cdp`).flush(documentos.cdp ?? []);
     http.expectOne(`${url}/rp`).flush(documentos.rp ?? []);
     http.expectOne(`${url}/unspsc`).flush(documentos.unspsc ?? []);
+    http.expectOne(`${url}/polizas`).flush(documentos.polizas ?? []);
     http.expectOne(`${url}/observaciones/conteo`).flush({
       total: 1,
       pendientes: 1,
@@ -80,6 +83,7 @@ describe('ContratoExpedienteComponent', () => {
     http.expectOne(`${api}/dependencias`).flush([{ id: 1, nombre: 'Vicerrectoría de Investigaciones', activo: true }]);
     http.expectOne(`${api}/ordenadores-gasto`).flush([PINO]);
     http.expectOne(`${api}/catalogos/TIPO_ADICION/items`).flush(TIPOS_ADICION);
+    http.expectOne(`${api}/catalogos/ASEGURADORA/items`).flush(ASEGURADORAS);
     await estable();
   }
 
@@ -108,7 +112,7 @@ describe('ContratoExpedienteComponent', () => {
   it('muestra el número, el índice, lo que falta para suscribir y las observaciones pendientes', async () => {
     await abrir();
     expect(raiz().querySelector('h1')!.textContent).toContain('6.1-17.13/024');
-    expect(raiz().querySelectorAll('.indice__enlace').length).toBe(8);
+    expect(raiz().querySelectorAll('.indice__enlace').length).toBe(9);
     expect(raiz().textContent).toContain('Para registrar la suscripción faltan');
     expect(raiz().textContent).toContain('contratista');
     // El botón del objeto muestra su observación pendiente.
@@ -498,6 +502,103 @@ describe('ContratoExpedienteComponent', () => {
       expect(boton('Registrar adición')).toBeUndefined();
       expect(seccion().querySelector('tbody')).toBeNull();
       expect(seccion().textContent).not.toContain('Las adiciones se registran cuando');
+    });
+  });
+
+  describe('pólizas', () => {
+    const seccion = () => raiz().querySelector('app-seccion-polizas')!;
+    const boton = (texto: string) =>
+      [...seccion().querySelectorAll<HTMLButtonElement>('button')].find((b) => b.textContent!.includes(texto));
+    const clic = async (b: HTMLElement | undefined) => {
+      b!.click();
+      await estable();
+    };
+    const icono = () => raiz().querySelector('.indice__enlace[href="#seccion-polizas"] .indice__icono')!;
+
+    it('registra una póliza con aseguradora activa y el índice la marca', async () => {
+      await abrir();
+      expect(seccion().textContent).toContain('El contrato no tiene pólizas registradas.');
+      expect(icono().textContent!.trim()).toBe('remove');
+      await clic(boton('Registrar póliza'));
+      // La aseguradora inactiva no se ofrece para una póliza nueva.
+      expect([...campo<HTMLSelectElement>('poliza-aseguradora').options].map((o) => o.textContent!.trim())).not.toContain(
+        'ASEGURADORA ANTIGUA (inactiva)',
+      );
+      await escribir('poliza-numero', ' cu-994-1 ');
+      await elegir('poliza-aseguradora', 'SEGUROS DEL ESTADO');
+      await escribir('poliza-vigencia', '2026-12-31');
+      await clic(boton('Registrar póliza'));
+
+      const peticion = http.expectOne((r) => r.method === 'POST' && r.url === `${url}/polizas`);
+      expect(peticion.request.body).toEqual({ numero: 'cu-994-1', aseguradoraId: 72, vigenciaHasta: '2026-12-31' });
+      peticion.flush(poliza(1, { numero: 'CU-994-1', aseguradoraId: 72, aseguradoraNombre: 'SEGUROS DEL ESTADO' }));
+      await estable();
+      expect(TestBed.inject(NotificacionService).actual()?.titulo).toBe('Póliza registrada');
+      expect(seccion().querySelector('tbody')!.textContent).toContain('SEGUROS DEL ESTADO');
+      expect(icono().classList).toContain('indice__icono--completa');
+      expect(raiz().textContent).not.toContain('Hay cambios sin guardar');
+    });
+
+    it('no envía sin número ni aseguradora, ni con un número repetido', async () => {
+      await abrir(contrato(), [], { polizas: [poliza(1, { numero: 'CU-1' })] });
+      await clic(boton('Registrar póliza'));
+      await clic(boton('Registrar póliza'));
+      expect(error('poliza-numero')).toBe('Escriba el número de la póliza.');
+      expect(error('poliza-aseguradora')).toBe('Elija la aseguradora.');
+      await escribir('poliza-numero', 'cu-1');
+      expect(error('poliza-numero')).toBe('El contrato ya tiene la póliza CU-1.');
+      http.expectNone((r) => r.method === 'POST');
+    });
+
+    it('corrige una póliza que conserva su aseguradora inactiva', async () => {
+      await abrir(contrato(), [], {
+        polizas: [poliza(5, { aseguradoraId: 73, aseguradoraNombre: 'ASEGURADORA ANTIGUA', vigenciaHasta: null })],
+      });
+      await clic(seccion().querySelector<HTMLButtonElement>('button[aria-label="Corregir la póliza POL-5"]')!);
+      expect(campo<HTMLSelectElement>('poliza-aseguradora').selectedOptions[0].textContent).toContain(
+        'ASEGURADORA ANTIGUA (inactiva)',
+      );
+      await escribir('poliza-vigencia', '2027-01-31');
+      await clic(boton('Guardar corrección'));
+      const peticion = http.expectOne((r) => r.method === 'PUT' && r.url === `${url}/polizas/5`);
+      expect(peticion.request.body).toEqual({ numero: 'POL-5', aseguradoraId: 73, vigenciaHasta: '2027-01-31' });
+      peticion.flush(poliza(5, { aseguradoraId: 73, aseguradoraNombre: 'ASEGURADORA ANTIGUA', vigenciaHasta: '2027-01-31' }));
+      await estable();
+      expect(seccion().querySelector('tbody')!.textContent).toContain('31/01/2027');
+      expect(TestBed.inject(NotificacionService).actual()?.titulo).toBe('Póliza corregida');
+    });
+
+    it('avisa con texto la póliza vencida y borra con confirmación', async () => {
+      await abrir(contrato(), [], { polizas: [poliza(1, { vigenciaHasta: '2020-01-31' }), poliza(2)] });
+      const filas = seccion().querySelectorAll('tbody tr');
+      expect(filas[0].textContent).toContain('Vencida');
+      expect(filas[1].textContent).not.toContain('Vencida');
+
+      await clic(seccion().querySelector<HTMLButtonElement>('button[aria-label="Borrar la póliza POL-1"]')!);
+      const modal = raiz().querySelector('#modal-borrar-poliza')!;
+      expect(modal.textContent).toContain('POL-1');
+      modal.querySelector<HTMLButtonElement>('.btn-primary')!.click();
+      await estable();
+      http.expectOne((r) => r.method === 'DELETE' && r.url === `${url}/polizas/1`).flush(null);
+      await estable();
+      expect(seccion().querySelectorAll('tbody tr').length).toBe(1);
+      expect(TestBed.inject(NotificacionService).actual()?.titulo).toBe('Póliza borrada');
+    });
+
+    it('el abogado también las registra y corrige', async () => {
+      TestBed.inject(UsuarioActualService).establecer(USUARIO_ABOGADO);
+      await abrir(contrato(), [], { polizas: [poliza(1)] });
+      expect(boton('Registrar póliza')).toBeDefined();
+      expect(boton('Corregir')).toBeDefined();
+    });
+
+    it('en un contrato anulado son de solo lectura', async () => {
+      await abrir(contrato({ estado: 'ANULADO', motivoAnulacion: 'No se usó', fechaAnulacion: '2026-03-01' }), [], {
+        polizas: [poliza(1)],
+      });
+      expect(seccion().querySelector('tbody')!.textContent).toContain('POL-1');
+      expect(seccion().querySelector('.celda-acciones')).toBeNull();
+      expect(boton('Registrar póliza')).toBeUndefined();
     });
   });
 

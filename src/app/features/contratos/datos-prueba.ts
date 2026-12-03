@@ -2,7 +2,7 @@ import { UsuarioActual } from '@core/modelos/usuario-actual';
 import { CatalogoItem } from '@features/maestros/catalogos/modelos/catalogo';
 import { ClaseContrato } from '@features/maestros/clases-contrato/modelos/clase-contrato';
 
-import { Contrato, ContratoFila, DocumentoPresupuestal, Modificacion } from './modelos/contrato';
+import { Contrato, ContratoFila, DocumentoPresupuestal, Modificacion, Poliza } from './modelos/contrato';
 import { CampoContrato } from './modelos/observacion';
 
 /** Datos de prueba compartidos por las pruebas de contratos. */
@@ -174,6 +174,24 @@ export function modificacion(id: number, cambios: Partial<Modificacion> = {}): M
 /** CDP o RP del contrato. */
 export function documento(id: number, cambios: Partial<DocumentoPresupuestal> = {}): DocumentoPresupuestal {
   return { id, numero: `CDP-${id}`, valor: 5000000, fecha: '2026-02-20', advertencias: [], ...cambios };
+}
+
+/** La última, inactiva: solo se ofrece en la póliza que ya la tiene. */
+export const ASEGURADORAS = [
+  item(71, 'ASEGURADORA', 'MUNDIAL', null, 'SEGUROS MUNDIAL'),
+  item(72, 'ASEGURADORA', 'ESTADO', null, 'SEGUROS DEL ESTADO'),
+  { ...item(73, 'ASEGURADORA', 'ANTIGUA', null, 'ASEGURADORA ANTIGUA'), activo: false },
+];
+
+export function poliza(id: number, cambios: Partial<Poliza> = {}): Poliza {
+  return {
+    id,
+    numero: `POL-${id}`,
+    aseguradoraId: 71,
+    aseguradoraNombre: 'SEGUROS MUNDIAL',
+    vigenciaHasta: '2099-12-31',
+    ...cambios,
+  };
 }
 
 export const FUENTES = [item(51, 'FUENTE_FINANCIACION', 'FUNCIONAMIENTO', null, 'Funcionamiento')];

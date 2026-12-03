@@ -41,6 +41,7 @@ import { PanelObservacionesComponent } from '../../componentes/observaciones/pan
 import { ResumenContratoComponent } from '../../componentes/resumen-contrato/resumen-contrato.component';
 import { SeccionAdicionesComponent } from '../../componentes/seccion-adiciones/seccion-adiciones.component';
 import { SeccionDocumentosPresupuestalesComponent } from '../../componentes/seccion-documentos-presupuestales/seccion-documentos-presupuestales.component';
+import { SeccionPolizasComponent } from '../../componentes/seccion-polizas/seccion-polizas.component';
 import { SeccionSeguimientoComponent } from '../../componentes/seccion-seguimiento/seccion-seguimiento.component';
 import { SeccionUnspscComponent } from '../../componentes/seccion-unspsc/seccion-unspsc.component';
 import {
@@ -53,6 +54,7 @@ import {
   LIMITES_CONTRATO,
   Modificacion,
   NaturalezaGasto,
+  Poliza,
   RolSeguimiento,
   Seguimiento,
   claseEstado,
@@ -92,7 +94,7 @@ interface Seccion {
   controles: readonly CampoFormulario[];
   /** Solo muestra valores calculados: no tiene nada que llenar, el índice no la marca como pendiente. */
   soloConsulta?: true;
-  /** Lista que puede quedar vacía (adiciones): el índice no la marca como pendiente. */
+  /** Lista que puede quedar vacía (pólizas, adiciones): el índice no la marca como pendiente. */
   opcional?: true;
 }
 
@@ -156,6 +158,7 @@ export const SECCIONES: readonly Seccion[] = [
     requisitos: ['tipoSeguimientoId'],
     controles: ['tipoSeguimientoId'],
   },
+  { id: 'polizas', titulo: 'Pólizas (garantías)', campos: ['POLIZAS'], requisitos: [], controles: [], opcional: true },
   {
     id: 'fechas',
     titulo: 'Fechas y cierre',
@@ -193,6 +196,7 @@ interface Listas {
   dependencias: Dependencia[];
   ordenadores: OrdenadorGasto[];
   tiposAdicion: CatalogoItem[];
+  aseguradoras: CatalogoItem[];
 }
 
 const LISTAS_VACIAS: Listas = {
@@ -204,13 +208,14 @@ const LISTAS_VACIAS: Listas = {
   dependencias: [],
   ordenadores: [],
   tiposAdicion: [],
+  aseguradoras: [],
 };
 
 /**
  * Expediente del contrato (opción A), compartido por el administrador y el abogado: una página por
  * secciones con índice fijo, un solo «Guardar contrato» en una barra fija abajo y observaciones en
- * cada campo. Los códigos UNSPSC, los CDP y RP, los supervisores e interventores y las adiciones
- * (otrosíes) se guardan aparte, al momento.
+ * cada campo. Los códigos UNSPSC, los CDP y RP, los supervisores e interventores, las pólizas y las
+ * adiciones (otrosíes) se guardan aparte, al momento.
  *
  * Lo que cambia por rol (el backend lo vuelve a validar y responde 403):
  * - ADMIN: además registra el cierre (acta final y certificación de pago), anula el número con
@@ -230,6 +235,7 @@ const LISTAS_VACIAS: Listas = {
     SeccionAdicionesComponent,
     SeccionDocumentosPresupuestalesComponent,
     SeccionUnspscComponent,
+    SeccionPolizasComponent,
     ResumenContratoComponent,
   ],
   providers: [ObservacionesContratoEstado],
@@ -280,6 +286,7 @@ export class ContratoExpedienteComponent implements OnInit, ConCambiosSinGuardar
   protected readonly cdps = signal<DocumentoPresupuestal[]>([]);
   protected readonly rps = signal<DocumentoPresupuestal[]>([]);
   protected readonly codigosUnspsc = signal<CodigoUnspsc[]>([]);
+  protected readonly polizas = signal<Poliza[]>([]);
   /** Valores del formulario como señal (se actualiza tras cada ajuste de campos dependientes). */
   protected readonly valores = signal<ValoresContrato>(this.formulario.getRawValue());
   protected readonly guardando = signal(false);
@@ -400,7 +407,7 @@ export class ContratoExpedienteComponent implements OnInit, ConCambiosSinGuardar
           (s.controles.some((c) => this.formulario.controls[c].invalid || reglas[c]) ||
             (s.id === 'seguimiento' && !!reglas.seguimiento));
         const completa = s.opcional
-          ? this.modificaciones().length > 0
+          ? (s.id === 'polizas' ? this.polizas() : this.modificaciones()).length > 0
           : s.requisitos.length > 0 &&
           s.requisitos.every((c) => v[c] !== null && v[c] !== '') &&
           (s.id !== 'seguimiento' || this.rolesFaltantes().length === 0) &&
@@ -442,6 +449,7 @@ export class ContratoExpedienteComponent implements OnInit, ConCambiosSinGuardar
       cdps: this.servicio.listarDocumentos(id, 'cdp'),
       rps: this.servicio.listarDocumentos(id, 'rp'),
       unspsc: this.servicio.listarUnspsc(id),
+      polizas: this.servicio.listarPolizas(id),
       conteo: this.observaciones.conteo(id),
       campos: this.observaciones.campos(),
       abogados: this.abogadosServicio.listar(),
@@ -452,6 +460,7 @@ export class ContratoExpedienteComponent implements OnInit, ConCambiosSinGuardar
       dependencias: this.dependenciasServicio.listar(),
       ordenadores: this.ordenadoresServicio.listar(),
       tiposAdicion: this.catalogos.listarItems('TIPO_ADICION'),
+      aseguradoras: this.catalogos.listarItems('ASEGURADORA'),
     }).subscribe({
       next: (r) => {
         this.listas.set({
@@ -463,12 +472,14 @@ export class ContratoExpedienteComponent implements OnInit, ConCambiosSinGuardar
           dependencias: r.dependencias,
           ordenadores: r.ordenadores,
           tiposAdicion: r.tiposAdicion,
+          aseguradoras: r.aseguradoras,
         });
         this.seguimientos.set(r.seguimientos);
         this.modificaciones.set(r.modificaciones);
         this.cdps.set(r.cdps);
         this.rps.set(r.rps);
         this.codigosUnspsc.set(r.unspsc);
+        this.polizas.set(r.polizas);
         this.estadoObservaciones.iniciar(id, r.conteo, r.campos, r.contrato.estado !== 'ANULADO', this.esAdmin());
         this.aplicarContrato(r.contrato);
         this.cargando.set(false);

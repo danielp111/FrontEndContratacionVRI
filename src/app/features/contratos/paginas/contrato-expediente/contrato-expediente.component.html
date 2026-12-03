@@ -737,7 +737,18 @@
             />
           </section>
 
-          <!-- 6. Fechas y cierre -->
+          <!-- 6. Pólizas (garantías): se guardan al momento, aparte del contrato -->
+          <section class="seccion" id="seccion-polizas" tabindex="-1" aria-labelledby="titulo-polizas">
+            <h2 class="seccion__titulo" id="titulo-polizas">Pólizas (garantías)</h2>
+            <app-seccion-polizas
+              [contratoId]="c.id"
+              [aseguradoras]="listas().aseguradoras"
+              [editable]="!anulado()"
+              [(polizas)]="polizas"
+            />
+          </section>
+
+          <!-- 7. Fechas y cierre -->
           <section class="seccion" id="seccion-fechas" tabindex="-1" aria-labelledby="titulo-fechas">
             <h2 class="seccion__titulo" id="titulo-fechas">Fechas y cierre</h2>
             <p class="form-text mt-0">
@@ -877,7 +888,7 @@
             </div>
           </section>
 
-          <!-- 7. Adiciones (otrosíes): se guardan al momento, aparte del contrato -->
+          <!-- 8. Adiciones (otrosíes): se guardan al momento, aparte del contrato -->
           <section class="seccion" id="seccion-adiciones" tabindex="-1" aria-labelledby="titulo-adiciones">
             <h2 class="seccion__titulo" id="titulo-adiciones">Adiciones (otrosíes)</h2>
             <app-seccion-adiciones
@@ -890,7 +901,7 @@
             />
           </section>
 
-          <!-- 8. Resumen calculado -->
+          <!-- 9. Resumen calculado -->
           <section class="seccion" id="seccion-resumen" tabindex="-1" aria-labelledby="titulo-resumen">
             <h2 class="seccion__titulo" id="titulo-resumen">Resumen calculado</h2>
             <p class="form-text mt-0">Lo calcula el sistema con los datos guardados; se actualiza al guardar el contrato o una adición.</p>
