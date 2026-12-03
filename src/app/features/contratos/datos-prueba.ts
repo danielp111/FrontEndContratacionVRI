@@ -1,3 +1,4 @@
+import { UsuarioActual } from '@core/modelos/usuario-actual';
 import { CatalogoItem } from '@features/maestros/catalogos/modelos/catalogo';
 import { ClaseContrato } from '@features/maestros/clases-contrato/modelos/clase-contrato';
 
@@ -5,6 +6,24 @@ import { Contrato, ContratoFila } from './modelos/contrato';
 import { CampoContrato } from './modelos/observacion';
 
 /** Datos de prueba compartidos por las pruebas de contratos. */
+
+/** Sesiones para las páginas que cambian según el rol (`UsuarioActualService.establecer`). */
+export const USUARIO_ADMIN: UsuarioActual = {
+  id: 1,
+  nombre: 'Administración VRI',
+  correo: 'admin@unicauca.edu.co',
+  rol: 'ADMIN',
+  fotoUrl: null,
+  abogadoId: null,
+};
+export const USUARIO_ABOGADO: UsuarioActual = {
+  id: 2,
+  nombre: 'Ana Pérez',
+  correo: 'ana@unicauca.edu.co',
+  rol: 'ABOGADO',
+  fotoUrl: null,
+  abogadoId: 4,
+};
 
 export function contrato(cambios: Partial<Contrato> = {}): Contrato {
   return {

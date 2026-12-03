@@ -18,6 +18,7 @@ import { RouterLink } from '@angular/router';
 import { Modal } from 'bootstrap';
 import { Observable, concatMap, forkJoin, tap } from 'rxjs';
 
+import { UsuarioActualService } from '@core/autenticacion/usuario-actual.service';
 import { ErrorRespuesta, aErrorRespuesta } from '@core/modelos/error-respuesta';
 import { NotificacionService } from '@core/notificaciones/notificacion.service';
 import { Abogado, nombreCompleto } from '@features/abogados/modelos/abogado';
@@ -34,11 +35,11 @@ import { SelectorBusquedaComponent } from '@shared/componentes/selector-busqueda
 import { formatearFecha, formatearPesos, formatearPorcentaje } from '@shared/utilidades/formato';
 import { textoRecortado } from '@shared/utilidades/validadores';
 
-import { BotonObservacionesComponent } from '../../../componentes/observaciones/boton-observaciones.component';
-import { ObservacionesContratoEstado } from '../../../componentes/observaciones/observaciones-contrato.estado';
-import { PanelObservacionesComponent } from '../../../componentes/observaciones/panel-observaciones.component';
-import { ResumenContratoComponent } from '../../../componentes/resumen-contrato/resumen-contrato.component';
-import { SeccionSeguimientoComponent } from '../../../componentes/seccion-seguimiento/seccion-seguimiento.component';
+import { BotonObservacionesComponent } from '../../componentes/observaciones/boton-observaciones.component';
+import { ObservacionesContratoEstado } from '../../componentes/observaciones/observaciones-contrato.estado';
+import { PanelObservacionesComponent } from '../../componentes/observaciones/panel-observaciones.component';
+import { ResumenContratoComponent } from '../../componentes/resumen-contrato/resumen-contrato.component';
+import { SeccionSeguimientoComponent } from '../../componentes/seccion-seguimiento/seccion-seguimiento.component';
 import {
   ANTICIPO_NO_PACTADO,
   Contrato,
@@ -53,7 +54,7 @@ import {
   porcentajeAnticipo,
   rolesAdmitidos,
   valorInicial,
-} from '../../../modelos/contrato';
+} from '../../modelos/contrato';
 import {
   CampoFormulario,
   ContextoReglas,
@@ -68,10 +69,10 @@ import {
   evaluarReglas,
   faltantesSuscripcion,
   valoresDesdeContrato,
-} from '../../../modelos/formulario-contrato';
-import { BuscadoresContratoService } from '../../../servicios/buscadores-contrato.service';
-import { ContratoService } from '../../../servicios/contrato.service';
-import { ObservacionService } from '../../../servicios/observacion.service';
+} from '../../modelos/formulario-contrato';
+import { BuscadoresContratoService } from '../../servicios/buscadores-contrato.service';
+import { ContratoService } from '../../servicios/contrato.service';
+import { ObservacionService } from '../../servicios/observacion.service';
 import { ConCambiosSinGuardar } from '../../guardias/cambios-sin-guardar.guard';
 
 /** Secciones del expediente, en el orden del ciclo de vida, con sus campos observables. */
@@ -79,10 +80,12 @@ interface Seccion {
   id: string;
   titulo: string;
   campos: readonly string[];
-  /** Controles que exige la suscripción (para marcar la sección como completa). */
+  /** Controles que deben estar llenos para marcar la sección como completa (los que exige la suscripción; en fechas, las del ciclo de vida). */
   requisitos: readonly CampoFormulario[];
   /** Controles de la sección (para marcarla con error tras intentar guardar). */
   controles: readonly CampoFormulario[];
+  /** Solo muestra valores calculados: no tiene nada que llenar, el índice no la marca como pendiente. */
+  soloConsulta?: true;
 }
 
 export const SECCIONES: readonly Seccion[] = [
@@ -147,10 +150,11 @@ export const SECCIONES: readonly Seccion[] = [
     id: 'fechas',
     titulo: 'Fechas y cierre',
     campos: ['FECHA_SUSCRIPCION', 'FECHA_INICIO', 'FECHA_TERMINACION', 'FECHA_ACTA_FINAL', 'FECHA_CERTIFICACION_PAGO'],
-    requisitos: [],
+    // Completa cuando el ciclo de vida llega a liquidado; la certificación de pago no lo decide.
+    requisitos: ['fechaSuscripcion', 'fechaInicio', 'fechaTerminacion', 'fechaActaFinal'],
     controles: ['fechaSuscripcion', 'fechaInicio', 'fechaTerminacion', 'fechaActaFinal', 'fechaCertificacionPago'],
   },
-  { id: 'resumen', titulo: 'Resumen calculado', campos: [], requisitos: [], controles: [] },
+  { id: 'resumen', titulo: 'Resumen calculado', campos: [], requisitos: [], controles: [], soloConsulta: true },
 ];
 
 interface Opcion {
@@ -190,10 +194,15 @@ const LISTAS_VACIAS: Listas = {
 };
 
 /**
- * Expediente del contrato para el administrador (opción A): una página por secciones con índice
- * fijo, un solo «Guardar contrato» en una barra fija abajo y observaciones en cada campo. Los
- * supervisores e interventores se guardan aparte, al momento. Incluye el cierre (acta final y
- * certificación de pago) y la anulación con motivo.
+ * Expediente del contrato (opción A), compartido por el administrador y el abogado: una página por
+ * secciones con índice fijo, un solo «Guardar contrato» en una barra fija abajo y observaciones en
+ * cada campo. Los supervisores e interventores se guardan aparte, al momento.
+ *
+ * Lo que cambia por rol (el backend lo vuelve a validar y responde 403):
+ * - ADMIN: además registra el cierre (acta final y certificación de pago), anula el número con
+ *   motivo, reasigna el abogado responsable y agrega y resuelve observaciones.
+ * - ABOGADO: edita los datos de sus contratos hasta la fecha de terminación; ve el cierre, el
+ *   responsable y las observaciones en solo lectura.
  */
 @Component({
   selector: 'app-contrato-expediente',
@@ -226,6 +235,8 @@ export class ContratoExpedienteComponent implements OnInit, ConCambiosSinGuardar
   private readonly destroyRef = inject(DestroyRef);
   protected readonly estadoObservaciones = inject(ObservacionesContratoEstado);
   protected readonly buscadores = inject(BuscadoresContratoService);
+  /** ADMIN: cierre, anulación, responsable y observaciones. El abogado los ve en solo lectura. */
+  protected readonly esAdmin = inject(UsuarioActualService).esAdmin;
 
   protected readonly secciones = SECCIONES;
   protected readonly limites = LIMITES_CONTRATO;
@@ -261,6 +272,7 @@ export class ContratoExpedienteComponent implements OnInit, ConCambiosSinGuardar
   protected readonly errorAnular = signal<string | null>(null);
 
   private readonly modalAnular = viewChild<ElementRef<HTMLElement>>('modalAnular');
+  private readonly seccionSeguimiento = viewChild(SeccionSeguimientoComponent);
   private modal?: Modal;
   /** El modal se está cerrando (Bootstrap anima el cierre). */
   private modalCerrando = false;
@@ -320,6 +332,10 @@ export class ContratoExpedienteComponent implements OnInit, ConCambiosSinGuardar
   /** Código del tipo de seguimiento guardado (los supervisores se registran contra lo guardado). */
   protected readonly tipoSeguimientoGuardado = computed(() =>
     this.codigoItem(this.listas().tiposSeguimiento, this.contrato()?.tipoSeguimientoId ?? null),
+  );
+  /** Código del tipo de seguimiento elegido en el formulario (guardado o no). */
+  protected readonly tipoSeguimientoFormulario = computed(() =>
+    this.codigoItem(this.listas().tiposSeguimiento, this.valores().tipoSeguimientoId),
   );
   protected readonly tipoSeguimientoSinGuardar = computed(
     () => (this.valores().tipoSeguimientoId ?? null) !== (this.contrato()?.tipoSeguimientoId ?? null),
@@ -410,7 +426,7 @@ export class ContratoExpedienteComponent implements OnInit, ConCambiosSinGuardar
           ordenadores: r.ordenadores,
         });
         this.seguimientos.set(r.seguimientos);
-        this.estadoObservaciones.iniciar(id, r.conteo, r.campos, r.contrato.estado !== 'ANULADO');
+        this.estadoObservaciones.iniciar(id, r.conteo, r.campos, r.contrato.estado !== 'ANULADO', this.esAdmin());
         this.aplicarContrato(r.contrato);
         this.cargando.set(false);
         afterNextRender(() => this.observarSecciones(), { injector: this.injector });
@@ -429,6 +445,10 @@ export class ContratoExpedienteComponent implements OnInit, ConCambiosSinGuardar
     this.ajustarDependientes();
     if (contrato.estado === 'ANULADO') {
       this.formulario.disable({ emitEvent: false });
+    } else if (!this.esAdmin()) {
+      // Solo el ADMIN reasigna el responsable y registra el cierre.
+      const c = this.formulario.controls;
+      [c.responsableId, c.fechaActaFinal, c.fechaCertificacionPago].forEach((control) => control.disable({ emitEvent: false }));
     }
     this.formulario.markAsPristine();
     this.formulario.markAsUntouched();
@@ -488,7 +508,9 @@ export class ContratoExpedienteComponent implements OnInit, ConCambiosSinGuardar
     };
     habilitar(c.fechaInicio, v.fechaSuscripcion);
     habilitar(c.fechaTerminacion, c.fechaInicio.value);
-    habilitar(c.fechaActaFinal, c.fechaTerminacion.value);
+    if (this.esAdmin()) {
+      habilitar(c.fechaActaFinal, c.fechaTerminacion.value);
+    }
 
     this.valores.set(this.formulario.getRawValue());
   }
@@ -533,7 +555,21 @@ export class ContratoExpedienteComponent implements OnInit, ConCambiosSinGuardar
     }
   }
 
-  protected guardar(): void {
+  /**
+   * Botón de la sección de seguimiento: guarda el contrato con el tipo de seguimiento nuevo y abre el
+   * registro del supervisor o interventor. Si el contrato aún no está suscrito y ya se escribió la
+   * suscripción, esas fechas se guardan después: la suscripción exige al supervisor registrado.
+   */
+  protected guardarYRegistrarSeguimiento(): void {
+    const diferirFechas = !this.contrato()?.fechaSuscripcion && !!this.valores().fechaSuscripcion;
+    this.guardar({
+      diferirFechas,
+      despues: () =>
+        afterNextRender(() => this.seccionSeguimiento()?.abrirRegistro(), { injector: this.injector }),
+    });
+  }
+
+  protected guardar(opciones: { diferirFechas?: boolean; despues?: () => void } = {}): void {
     const contrato = this.contrato();
     if (!contrato || this.anulado() || this.guardando()) {
       return;
@@ -541,7 +577,20 @@ export class ContratoExpedienteComponent implements OnInit, ConCambiosSinGuardar
     this.intentos.update((n) => n + 1);
     this.errorGeneral.set(null);
     this.errorSeguimientoServidor.set(null);
-    const reglas = this.reglas();
+    const escrito = this.formulario.getRawValue();
+    // Fechas que se dejan en el formulario para guardarlas después (contrato sin suscripción guardada).
+    const pendientes = opciones.diferirFechas
+      ? {
+          fechaSuscripcion: escrito.fechaSuscripcion,
+          fechaInicio: escrito.fechaInicio,
+          fechaTerminacion: escrito.fechaTerminacion,
+          fechaActaFinal: escrito.fechaActaFinal,
+        }
+      : null;
+    const v = pendientes
+      ? { ...escrito, fechaSuscripcion: '', fechaInicio: '', fechaTerminacion: '', fechaActaFinal: '' }
+      : escrito;
+    const reglas = pendientes ? evaluarReglas(v, { ...this.contexto, anio: contrato.anio }) : this.reglas();
     if (this.formulario.invalid || Object.keys(reglas).length > 0) {
       this.formulario.markAllAsTouched();
       this.errorGeneral.set('Revise los campos marcados en naranja antes de guardar.');
@@ -549,11 +598,12 @@ export class ContratoExpedienteComponent implements OnInit, ConCambiosSinGuardar
       return;
     }
 
-    const v = this.formulario.getRawValue();
     const cierre = aCierre(v);
+    // El cierre solo lo registra el ADMIN (para el abogado esos campos están deshabilitados).
     const cierreCambio =
-      cierre.fechaActaFinal !== contrato.fechaActaFinal ||
-      cierre.fechaCertificacionPago !== contrato.presupuesto.fechaCertificacionPago;
+      this.esAdmin() &&
+      (cierre.fechaActaFinal !== contrato.fechaActaFinal ||
+        cierre.fechaCertificacionPago !== contrato.presupuesto.fechaCertificacionPago);
     // Si la primera petición pasa y la segunda falla, el contrato ya cambió en el servidor.
     let parcial: Contrato | null = null;
     const recordar = tap<Contrato>((c) => (parcial = c));
@@ -576,12 +626,20 @@ export class ContratoExpedienteComponent implements OnInit, ConCambiosSinGuardar
         this.guardando.set(false);
         const cambioEstado = guardado.estado !== contrato.estado;
         this.aplicarContrato(guardado);
+        if (pendientes) {
+          // Vuelven al formulario como cambios sin guardar.
+          this.formulario.patchValue(pendientes);
+          this.formulario.markAsDirty();
+        }
         this.notificaciones.exito(
           'Contrato guardado',
-          cambioEstado
-            ? `El contrato ${guardado.numero} quedó ${ETIQUETAS_ESTADO[guardado.estado].toLowerCase()}.`
-            : `Se guardaron los cambios del contrato ${guardado.numero}.`,
+          pendientes
+            ? 'La fecha de suscripción quedó escrita sin guardar: guárdela después de registrar al supervisor o interventor.'
+            : cambioEstado
+              ? `El contrato ${guardado.numero} quedó ${ETIQUETAS_ESTADO[guardado.estado].toLowerCase()}.`
+              : `Se guardaron los cambios del contrato ${guardado.numero}.`,
         );
+        opciones.despues?.();
       },
       error: (error: unknown) => {
         this.guardando.set(false);
@@ -707,7 +765,7 @@ export class ContratoExpedienteComponent implements OnInit, ConCambiosSinGuardar
       next: (anulado) => {
         this.anulando.set(false);
         this.modal?.hide();
-        this.estadoObservaciones.admiteNuevas.set(false);
+        this.estadoObservaciones.contratoAdmiteNuevas.set(false);
         this.aplicarContrato(anulado);
         this.notificaciones.exito(
           `Se anuló el número ${anulado.numero}`,

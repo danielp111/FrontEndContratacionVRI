@@ -4,6 +4,7 @@ import { FormControl, FormGroup, ReactiveFormsModule } from '@angular/forms';
 import { RouterLink } from '@angular/router';
 import { catchError, debounceTime, distinctUntilChanged, map, merge, of, switchMap, tap } from 'rxjs';
 
+import { UsuarioActualService } from '@core/autenticacion/usuario-actual.service';
 import { ErrorRespuesta, aErrorRespuesta } from '@core/modelos/error-respuesta';
 import { PaginaRespuesta, paginaVacia } from '@core/modelos/pagina-respuesta';
 import {
@@ -18,6 +19,7 @@ import { ContratoService } from '@features/contratos/servicios/contrato.service'
 import { PaginadorComponent } from '@shared/componentes/paginador/paginador.component';
 import { TooltipDirective } from '@shared/directivas/tooltip.directive';
 import { formatearPesos, formatearPorcentaje } from '@shared/utilidades/formato';
+import { OcupaFilaDirective } from '@shared/directivas/ocupa-fila.directive';
 
 /** Espera tras la última tecla antes de buscar. */
 export const ESPERA_BUSQUEDA_MS = 300;
@@ -34,11 +36,12 @@ type Resultado = { pagina: PaginaRespuesta<ContratoFila> } | { error: ErrorRespu
  */
 @Component({
   selector: 'app-pagos-listado',
-  imports: [ReactiveFormsModule, RouterLink, PaginadorComponent, TooltipDirective],
+  imports: [OcupaFilaDirective, ReactiveFormsModule, RouterLink, PaginadorComponent, TooltipDirective],
   templateUrl: './pagos-listado.component.html',
   styleUrl: './pagos-listado.component.scss',
 })
 export class PagosListadoComponent {
+  protected readonly esAdmin = inject(UsuarioActualService).esAdmin;
   private readonly servicio = inject(ContratoService);
 
   protected readonly estados = ESTADOS_CON_PAGOS;

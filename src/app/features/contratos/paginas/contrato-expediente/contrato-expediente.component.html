@@ -39,7 +39,7 @@
             <span class="visually-hidden">pendientes</span>
           }
         </button>
-        @if (enTramite()) {
+        @if (enTramite() && esAdmin()) {
           <button type="button" class="btn btn-terciario" (click)="abrirAnular()">
             <span class="material-symbols-outlined" aria-hidden="true">block</span>Anular número
           </button>
@@ -110,7 +110,10 @@
                 [attr.aria-current]="seccionActiva() === s.id ? 'location' : null"
                 (click)="$event.preventDefault(); irA(s.id)"
               >
-                @if (estado.conError) {
+                @if (s.soloConsulta) {
+                  <span class="material-symbols-outlined indice__icono" aria-hidden="true">calculate</span>
+                  <span class="visually-hidden">Solo consulta: </span>
+                } @else if (estado.conError) {
                   <span class="material-symbols-outlined indice__icono indice__icono--error" aria-hidden="true">error</span>
                   <span class="visually-hidden">Con errores: </span>
                 } @else if (estado.completa) {
@@ -180,6 +183,9 @@
                     <option [ngValue]="a.id">{{ a.etiqueta }}</option>
                   }
                 </select>
+                @if (!esAdmin()) {
+                  <div class="form-text">Solo el administrador reasigna el contrato a otro abogado.</div>
+                }
                 <div id="c-responsable-error" class="invalid-feedback" [class.d-block]="mensajeError('responsableId')">
                   {{ mensajeError('responsableId') }}
                 </div>
@@ -709,10 +715,13 @@
               [contratoId]="c.id"
               [tipoGuardado]="tipoSeguimientoGuardado()"
               [tipoSinGuardar]="tipoSeguimientoSinGuardar()"
+              [tipoFormulario]="tipoSeguimientoFormulario()"
+              [guardandoContrato]="guardando()"
               [editable]="!anulado()"
               [fechaSuscripcion]="c.fechaSuscripcion"
               [error]="errorSeguimiento()"
               [(seguimientos)]="seguimientos"
+              (guardarYRegistrar)="guardarYRegistrarSeguimiento()"
             />
           </section>
 
@@ -802,7 +811,7 @@
                 } @else {
                   registrados.
                 }
-                @if (c.fechaInicio && !anulado()) {
+                @if (c.fechaInicio && !anulado() && esAdmin()) {
                   <a [routerLink]="['/pagos', c.id]">Ver y registrar pagos</a>
                 } @else if (c.fechaInicio) {
                   <a [routerLink]="['/pagos', c.id]">Ver pagos</a>
@@ -811,6 +820,9 @@
                 }
               </span>
             </p>
+            @if (!esAdmin()) {
+              <p class="form-text mt-0">El acta final y la certificación de pago las registra el administrador.</p>
+            }
             <div class="row g-3">
               <div class="col-sm-6 col-lg-4">
                 <div class="etiqueta-campo">

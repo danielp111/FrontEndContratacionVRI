@@ -1,12 +1,21 @@
 <h1 class="vri-titulo-pagina"><span>Nuevo</span> contrato</h1>
 <p>
-  Con estos cuatro datos el sistema asigna el siguiente número de la serie del tipo de contrato y lo deja en trámite.
-  El resto de la información se completa después, en el expediente del contrato.
+  Con estos tres datos el sistema asigna el siguiente número de la serie del tipo de contrato y lo deja en trámite, a
+  su nombre. El resto de la información se completa después, en el expediente del contrato.
 </p>
 
-@if (cargando()) {
+@if (abogadoId === null) {
+  <div class="vri-alerta vri-alerta--error" role="alert">
+    <span class="material-symbols-outlined vri-alerta__icono" aria-hidden="true">error</span>
+    <div class="vri-alerta__cuerpo">
+      <p class="vri-alerta__titulo">Su usuario no tiene datos de abogado</p>
+      <p class="vri-alerta__texto">Para crear contratos, solicite al administrador que registre sus datos de abogado.</p>
+    </div>
+  </div>
+  <a class="btn btn-terciario" routerLink="..">Volver a mis contratos</a>
+} @else if (cargando()) {
   <div class="estado-carga" role="status">
-    <span class="spinner-border spinner-border-sm" aria-hidden="true"></span> Cargando tipos de contrato y abogados…
+    <span class="spinner-border spinner-border-sm" aria-hidden="true"></span> Cargando tipos de contrato…
   </div>
 } @else if (errorCarga(); as error) {
   <div class="vri-alerta vri-alerta--error" role="alert">
@@ -82,23 +91,17 @@
       }
 
       <div class="col-md-8">
-        <label class="form-label" for="nuevo-responsable">Abogado responsable <span class="obligatorio">*</span></label>
-        <select
+        <label class="form-label" for="nuevo-responsable">Abogado responsable</label>
+        <input
           id="nuevo-responsable"
-          class="form-select"
-          formControlName="responsableId"
-          [class.is-invalid]="mensajeError('responsableId')"
-          [attr.aria-invalid]="mensajeError('responsableId') ? true : null"
-          aria-describedby="nuevo-responsable-ayuda nuevo-responsable-error"
-        >
-          <option [ngValue]="null" disabled>Elija un abogado</option>
-          @for (abogado of abogados(); track abogado.id) {
-            <option [ngValue]="abogado.id">{{ abogado.nombre }}</option>
-          }
-        </select>
-        <div id="nuevo-responsable-ayuda" class="form-text">Quien lleva el trámite hasta el acta de inicio.</div>
-        <div id="nuevo-responsable-error" class="invalid-feedback" [class.d-block]="mensajeError('responsableId')">
-          {{ mensajeError('responsableId') }}
+          class="form-control vri-campo-calculado"
+          type="text"
+          readonly
+          [value]="nombreResponsable"
+          aria-describedby="nuevo-responsable-ayuda"
+        />
+        <div id="nuevo-responsable-ayuda" class="form-text">
+          El contrato queda a su nombre. Solo el administrador lo puede reasignar a otro abogado.
         </div>
       </div>
 

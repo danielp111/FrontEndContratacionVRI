@@ -14,8 +14,15 @@ export class ObservacionesContratoEstado {
   readonly contratoId = signal<number | null>(null);
   readonly conteo = signal<ConteoObservaciones>(CONTEO_VACIO);
   readonly campos = signal<CampoContrato[]>([]);
+  /**
+   * El usuario agrega y resuelve observaciones (ADMIN). Falso para el abogado: las lee para corregir
+   * el campo, y el backend le responde 403 si intenta agregarlas o resolverlas.
+   */
+  readonly gestiona = signal(true);
   /** Falso si el contrato está anulado: sus observaciones se leen y se resuelven, pero no se agregan. */
-  readonly admiteNuevas = signal(true);
+  readonly contratoAdmiteNuevas = signal(true);
+  /** Se puede agregar una observación: quien gestiona, en un contrato no anulado. */
+  readonly admiteNuevas = computed(() => this.gestiona() && this.contratoAdmiteNuevas());
   /** Campo que se abrió en el panel (null = todos), o panel cerrado. */
   readonly panel = signal<{ abierto: boolean; campo: string | null }>({ abierto: false, campo: null });
 
@@ -23,11 +30,18 @@ export class ObservacionesContratoEstado {
     Object.fromEntries(this.campos().map((c) => [c.codigo, c.etiqueta])),
   );
 
-  iniciar(contratoId: number, conteo: ConteoObservaciones, campos: CampoContrato[], admiteNuevas: boolean): void {
+  iniciar(
+    contratoId: number,
+    conteo: ConteoObservaciones,
+    campos: CampoContrato[],
+    admiteNuevas: boolean,
+    gestiona = true,
+  ): void {
     this.contratoId.set(contratoId);
     this.conteo.set(conteo);
     this.campos.set(campos);
-    this.admiteNuevas.set(admiteNuevas);
+    this.contratoAdmiteNuevas.set(admiteNuevas);
+    this.gestiona.set(gestiona);
   }
 
   etiqueta(campo: string): string {

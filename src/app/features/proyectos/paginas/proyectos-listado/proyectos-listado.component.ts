@@ -10,6 +10,7 @@ import { PaginaRespuesta, paginaVacia } from '@core/modelos/pagina-respuesta';
 import { NotificacionService } from '@core/notificaciones/notificacion.service';
 import { PaginadorComponent } from '@shared/componentes/paginador/paginador.component';
 import { TooltipDirective } from '@shared/directivas/tooltip.directive';
+import { OcupaFilaDirective } from '@shared/directivas/ocupa-fila.directive';
 
 import { FiltroProyectos, Proyecto, separarBusquedaProyecto } from '../../modelos/proyecto';
 import { ProyectoService } from '../../servicios/proyecto.service';
@@ -27,7 +28,7 @@ type Resultado = { pagina: PaginaRespuesta<Proyecto> } | { error: ErrorRespuesta
  */
 @Component({
   selector: 'app-proyectos-listado',
-  imports: [ReactiveFormsModule, RouterLink, PaginadorComponent, TooltipDirective],
+  imports: [OcupaFilaDirective, ReactiveFormsModule, RouterLink, PaginadorComponent, TooltipDirective],
   templateUrl: './proyectos-listado.component.html',
   styleUrl: './proyectos-listado.component.scss',
 })

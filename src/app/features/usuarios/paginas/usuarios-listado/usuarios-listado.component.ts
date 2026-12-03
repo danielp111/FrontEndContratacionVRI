@@ -10,6 +10,7 @@ import { NotificacionService } from '@core/notificaciones/notificacion.service';
 import { PaginadorComponent } from '@shared/componentes/paginador/paginador.component';
 import { TooltipDirective } from '@shared/directivas/tooltip.directive';
 import { normalizarParaBusqueda } from '@shared/utilidades/texto';
+import { OcupaFilaDirective } from '@shared/directivas/ocupa-fila.directive';
 
 import { Usuario } from '../../modelos/usuario';
 import { UsuarioService } from '../../servicios/usuario.service';
@@ -23,7 +24,7 @@ export type FiltroRol = 'todos' | Rol;
  */
 @Component({
   selector: 'app-usuarios-listado',
-  imports: [ReactiveFormsModule, RouterLink, PaginadorComponent, TooltipDirective],
+  imports: [OcupaFilaDirective, ReactiveFormsModule, RouterLink, PaginadorComponent, TooltipDirective],
   templateUrl: './usuarios-listado.component.html',
   styleUrl: './usuarios-listado.component.scss',
 })

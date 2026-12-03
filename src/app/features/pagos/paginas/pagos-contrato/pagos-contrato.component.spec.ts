@@ -4,9 +4,10 @@ import { TestBed } from '@angular/core/testing';
 import { provideRouter, withComponentInputBinding } from '@angular/router';
 import { RouterTestingHarness } from '@angular/router/testing';
 
+import { UsuarioActualService } from '@core/autenticacion/usuario-actual.service';
 import { NotificacionService } from '@core/notificaciones/notificacion.service';
 import { environment } from '@env/environment';
-import { contrato } from '@features/contratos/datos-prueba';
+import { USUARIO_ABOGADO, USUARIO_ADMIN, contrato } from '@features/contratos/datos-prueba';
 import { Contrato, ResumenContrato } from '@features/contratos/modelos/contrato';
 
 import { Pago } from '../../modelos/pago';
@@ -82,6 +83,7 @@ describe('PagosContratoComponent', () => {
       ],
     });
     http = TestBed.inject(HttpTestingController);
+    TestBed.inject(UsuarioActualService).establecer(USUARIO_ADMIN);
     harness = await RouterTestingHarness.create();
     await harness.navigateByUrl('/pagos/7');
   });
@@ -115,6 +117,29 @@ describe('PagosContratoComponent', () => {
     await enviar();
     expect(error('pago-valor')).toBe('Supera el saldo del contrato ($400).');
     expect(error('pago-fecha')).toBe('No puede ser anterior al inicio del contrato (01/03/2026).');
+    http.expectNone((r) => r.method === 'POST');
+  });
+
+  it('no envía un pago con fecha posterior al fin de la ejecución (terminación o estimada)', async () => {
+    await responder(enEjecucion(), []);
+    expect(campo('pago-fecha').getAttribute('max')).toBe('2026-05-30');
+    await escribir('pago-valor', '100');
+    await escribir('pago-fecha', '2026-05-31');
+    await enviar();
+    expect(error('pago-fecha')).toBe(
+      'No puede ser posterior al fin de la ejecución (30/05/2026): el contrato ya cumplió su plazo.',
+    );
+    http.expectNone((r) => r.method === 'POST');
+  });
+
+  it('con fecha de terminación, el fin de la ejecución es esa fecha y avisa si ya pasó', async () => {
+    await responder(enEjecucion({ estado: 'TERMINADO', fechaTerminacion: '2026-04-15' }), []);
+    expect(campo('pago-fecha').getAttribute('max')).toBe('2026-04-15');
+    expect(raiz().textContent).toContain('El contrato ya cumplió su tiempo de ejecución');
+    await escribir('pago-valor', '100');
+    await escribir('pago-fecha', '2026-04-16');
+    await enviar();
+    expect(error('pago-fecha')).toContain('(15/04/2026)');
     http.expectNone((r) => r.method === 'POST');
   });
 
@@ -154,5 +179,14 @@ describe('PagosContratoComponent', () => {
     await responder(contrato({ resumen: null }), []);
     expect(raiz().textContent).toContain('El contrato aún no tiene fecha de inicio');
     expect(raiz().querySelector('.registro')).toBeNull();
+  });
+
+  it('el abogado consulta los pagos, pero no los registra, corrige ni borra', async () => {
+    TestBed.inject(UsuarioActualService).establecer(USUARIO_ABOGADO);
+    await responder(enEjecucion(), [pago(1, 1, 100), pago(2, 2, 100)]);
+    expect(raiz().querySelectorAll('tbody tr').length).toBe(2);
+    expect(raiz().textContent).toContain('Los pagos los registra el administrador');
+    expect(raiz().querySelector('.registro')).toBeNull();
+    expect(raiz().querySelector('tbody button')).toBeNull();
   });
 });

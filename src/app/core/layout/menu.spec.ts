@@ -8,8 +8,8 @@ describe('menú por rol', () => {
   });
 
   it('el abogado no ve abogados, usuarios, catálogos ni reportes', () => {
-    // Pagos es solo del administrador financiero.
-    expect(etiquetas('ABOGADO')).toEqual(['Inicio', 'Contratos', 'Terceros', 'Proyectos', 'Configuración']);
+    // Pagos lo ve en solo lectura (los de sus contratos); registrarlos es del administrador financiero.
+    expect(etiquetas('ABOGADO')).toEqual(['Inicio', 'Contratos', 'Pagos', 'Terceros', 'Proyectos', 'Configuración']);
   });
 
   it('el vicerrector ve además abogados y reportes', () => {

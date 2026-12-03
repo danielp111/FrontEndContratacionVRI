@@ -35,7 +35,8 @@ export const routes: Routes = [
       {
         path: 'pagos',
         title: 'Pagos' + sufijo,
-        canActivate: [rolGuard('ADMIN')],
+        // El ADMIN registra; el abogado consulta los de sus contratos.
+        canActivate: [rolGuard('ADMIN', 'ABOGADO')],
         loadChildren: () => import('@features/pagos/pagos.routes').then((m) => m.RUTAS_PAGOS),
       },
       {

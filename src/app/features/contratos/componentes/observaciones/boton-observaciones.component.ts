@@ -6,12 +6,15 @@ import { ObservacionesContratoEstado } from './observaciones-contrato.estado';
 
 /**
  * Botón junto a la etiqueta de un campo: abre el panel de observaciones de ese campo y muestra
- * cuántas tiene pendientes. El número va además en el texto para lectores de pantalla.
+ * cuántas tiene pendientes. El número va además en el texto para lectores de pantalla. Para quien
+ * solo las lee (abogado) aparece únicamente en los campos que tienen observaciones.
  */
 @Component({
   selector: 'app-boton-observaciones',
   imports: [TooltipDirective],
   template: `
+    <!-- Quien solo lee las observaciones (abogado) no ve el botón en un campo sin observaciones. -->
+    @if (estado.gestiona() || total() > 0) {
     <button
       type="button"
       class="boton-observaciones"
@@ -25,6 +28,7 @@ import { ObservacionesContratoEstado } from './observaciones-contrato.estado';
         <span class="boton-observaciones__cuenta" aria-hidden="true">{{ pendientes() }}</span>
       }
     </button>
+    }
   `,
   styleUrl: './boton-observaciones.component.scss',
 })

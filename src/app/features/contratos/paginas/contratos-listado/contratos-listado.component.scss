@@ -1,4 +1,4 @@
-@use '../../../../maestros/estilos/listado';
+@use '../../../maestros/estilos/listado';
 
 // Los textos de ayuda tienen distinto alto: los campos se alinean por arriba.
 .filtros {
@@ -23,24 +23,43 @@
   }
 }
 
+// Anchos fijos (table-layout: fixed): "Contratista y objeto" recibe lo que sobra. Las columnas
+// opcionales aparecen solo donde caben dejándole al menos ~200 px (con el menú lateral desde lg).
 .col-numero {
-  width: 150px;
+  width: 140px;
 }
 
 .col-estado {
-  width: 150px;
+  width: 140px;
 }
 
 .col-valor {
-  width: 160px;
+  width: 140px;
 }
 
 .col-abogado {
-  width: 180px;
+  width: 160px;
 }
 
 .col-acciones {
-  width: 80px;
+  width: 64px;
+}
+
+// Si aun así no cabe, la tabla se desplaza de lado en vez de dejar la columna en 0 px.
+.tabla-contratos {
+  min-width: 300px;
+
+  @media (min-width: 992px) {
+    min-width: 560px;
+  }
+
+  @media (min-width: 1200px) {
+    min-width: 700px;
+  }
+
+  @media (min-width: 1400px) {
+    min-width: 960px;
+  }
 }
 
 .detalle {

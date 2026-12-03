@@ -4,6 +4,7 @@ import { FormControl, FormGroup, ReactiveFormsModule } from '@angular/forms';
 import { RouterLink } from '@angular/router';
 import { catchError, debounceTime, distinctUntilChanged, map, merge, of, switchMap, tap } from 'rxjs';
 
+import { UsuarioActualService } from '@core/autenticacion/usuario-actual.service';
 import { ErrorRespuesta, aErrorRespuesta } from '@core/modelos/error-respuesta';
 import { PaginaRespuesta, paginaVacia } from '@core/modelos/pagina-respuesta';
 import { Abogado, nombreCompleto } from '@features/abogados/modelos/abogado';
@@ -13,6 +14,7 @@ import { TipoContratoService } from '@features/maestros/tipos-contrato/servicios
 import { PaginadorComponent } from '@shared/componentes/paginador/paginador.component';
 import { TooltipDirective } from '@shared/directivas/tooltip.directive';
 import { formatearPesos, formatearPorcentaje } from '@shared/utilidades/formato';
+import { OcupaFilaDirective } from '@shared/directivas/ocupa-fila.directive';
 
 import {
   ContratoFila,
@@ -22,8 +24,8 @@ import {
   FiltroContratos,
   claseEstado,
   separarBusquedaContrato,
-} from '../../../modelos/contrato';
-import { ContratoService } from '../../../servicios/contrato.service';
+} from '../../modelos/contrato';
+import { ContratoService } from '../../servicios/contrato.service';
 
 /** Espera tras la última tecla antes de buscar. */
 export const ESPERA_BUSQUEDA_MS = 300;
@@ -32,17 +34,20 @@ const TAMANIO_INICIAL = 10;
 type Resultado = { pagina: PaginaRespuesta<ContratoFila> } | { error: ErrorRespuesta };
 
 /**
- * Contratos del administrador: todos, con búsqueda por número u objeto, contratista, vigencia,
- * estado, tipo y abogado responsable, y paginación en el servidor (año y consecutivo descendentes).
+ * Listado de contratos con búsqueda por número u objeto, contratista, vigencia, estado y tipo, y
+ * paginación en el servidor (año y consecutivo descendentes). Compartido por los roles:
+ * - ADMIN: todos los contratos, con filtro y columna de abogado responsable.
+ * - ABOGADO: solo los suyos (el backend filtra por `responsable_id`) y el botón «Nuevo contrato».
  */
 @Component({
   selector: 'app-contratos-listado',
-  imports: [ReactiveFormsModule, RouterLink, PaginadorComponent, TooltipDirective],
+  imports: [OcupaFilaDirective, ReactiveFormsModule, RouterLink, PaginadorComponent, TooltipDirective],
   templateUrl: './contratos-listado.component.html',
   styleUrl: './contratos-listado.component.scss',
 })
 export class ContratosListadoComponent {
   private readonly servicio = inject(ContratoService);
+  protected readonly esAdmin = inject(UsuarioActualService).esAdmin;
 
   protected readonly estados = ESTADOS_CONTRATO;
   protected readonly etiquetasEstado = ETIQUETAS_ESTADO;
@@ -56,9 +61,9 @@ export class ContratosListadoComponent {
     inject(TipoContratoService).listarTipos().pipe(catchError(() => of<TipoContrato[]>([]))),
     { initialValue: [] },
   );
+  /** Solo el ADMIN filtra por abogado: el abogado ve únicamente los suyos. */
   protected readonly abogados = toSignal(
-    inject(AbogadoService)
-      .listar()
+    (this.esAdmin() ? inject(AbogadoService).listar() : of<Abogado[]>([]))
       .pipe(
         map((lista) => lista.map((a: Abogado) => ({ id: a.id, nombre: nombreCompleto(a) }))),
         catchError(() => of([])),

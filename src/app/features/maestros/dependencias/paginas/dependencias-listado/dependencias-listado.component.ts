@@ -6,6 +6,7 @@ import { NotificacionService } from '@core/notificaciones/notificacion.service';
 import { PaginadorComponent } from '@shared/componentes/paginador/paginador.component';
 import { TooltipDirective } from '@shared/directivas/tooltip.directive';
 import { normalizarParaBusqueda } from '@shared/utilidades/texto';
+import { OcupaFilaDirective } from '@shared/directivas/ocupa-fila.directive';
 
 import { Dependencia } from '../../modelos/dependencia';
 import { DependenciaService } from '../../servicios/dependencia.service';
@@ -18,7 +19,7 @@ export type FiltroEstado = 'todas' | 'activas' | 'inactivas';
  */
 @Component({
   selector: 'app-dependencias-listado',
-  imports: [RouterLink, PaginadorComponent, TooltipDirective],
+  imports: [OcupaFilaDirective, RouterLink, PaginadorComponent, TooltipDirective],
   templateUrl: './dependencias-listado.component.html',
   styleUrl: './dependencias-listado.component.scss',
 })

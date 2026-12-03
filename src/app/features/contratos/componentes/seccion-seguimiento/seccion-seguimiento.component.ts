@@ -1,4 +1,4 @@
-import { Component, computed, effect, inject, input, model, signal } from '@angular/core';
+import { Component, computed, effect, inject, input, model, output, signal } from '@angular/core';
 import { FormControl, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
 
 import { aErrorRespuesta } from '@core/modelos/error-respuesta';
@@ -16,7 +16,8 @@ import { BotonObservacionesComponent } from '../observaciones/boton-observacione
  * Supervisores e interventores del contrato (`/api/contratos/{id}/seguimientos`). Se guardan aparte
  * del formulario principal, al momento. Exigen que el tipo de seguimiento del contrato ya esté
  * guardado y admita el rol; para cambiar de supervisor se cierra el periodo actual (fecha hasta) y se
- * agrega el nuevo.
+ * agrega el nuevo. Si el tipo del formulario aún no está guardado, ofrece guardar el contrato y
+ * registrar en un solo paso (`guardarYRegistrar`; la página guarda y llama `abrirRegistro`).
  */
 @Component({
   selector: 'app-seccion-seguimiento',
@@ -30,12 +31,18 @@ export class SeccionSeguimientoComponent {
   readonly tipoGuardado = input<string | null>(null);
   /** El tipo de seguimiento del formulario es distinto del guardado. */
   readonly tipoSinGuardar = input(false);
+  /** Código del tipo de seguimiento elegido en el formulario (guardado o no). */
+  readonly tipoFormulario = input<string | null>(null);
+  /** La página está guardando el contrato. */
+  readonly guardandoContrato = input(false);
   readonly editable = input(true);
   /** AAAA-MM-DD: el periodo no puede empezar antes. */
   readonly fechaSuscripcion = input<string | null>(null);
   /** Mensaje de las reglas del contrato (falta el supervisor para suscribir…). */
   readonly error = input<string | null>(null);
   readonly seguimientos = model.required<Seguimiento[]>();
+  /** Pide a la página guardar el contrato (con el tipo nuevo) y luego abrir el registro. */
+  readonly guardarYRegistrar = output<void>();
 
   private readonly servicio = inject(ContratoService);
   private readonly notificaciones = inject(NotificacionService);
@@ -45,6 +52,12 @@ export class SeccionSeguimientoComponent {
   protected readonly formatearFecha = formatearFecha;
   protected readonly roles = computed(() => rolesAdmitidos(this.tipoGuardado()));
   protected readonly puedeRegistrar = computed(() => this.editable() && !this.tipoSinGuardar() && this.roles().length > 0);
+  /** Roles del tipo elegido en el formulario: los que se registrarán tras guardar. */
+  protected readonly rolesFormulario = computed(() => rolesAdmitidos(this.tipoFormulario()));
+  /** Texto del rol para los botones: "supervisor", "interventor" o "supervisor o interventor". */
+  protected textoRoles(roles: RolSeguimiento[]): string {
+    return roles.length === 1 ? this.etiquetasRol[roles[0]].toLowerCase() : 'supervisor o interventor';
+  }
 
   protected readonly formulario = new FormGroup({
     rol: new FormControl<RolSeguimiento | null>(null, Validators.required),
@@ -79,6 +92,19 @@ export class SeccionSeguimientoComponent {
 
   protected documento(s: Seguimiento): string {
     return `${s.tipoIdentificacion} ${documentoConDv(s.numeroDocumento, s.dv)}`;
+  }
+
+  /** Abre el formulario para registrar (la página lo llama después de guardar el tipo). */
+  abrirRegistro(): void {
+    if (this.puedeRegistrar()) {
+      this.agregar();
+    }
+  }
+
+  protected irAlTipo(): void {
+    const campo = document.getElementById('c-tipo-seguimiento');
+    campo?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    campo?.focus({ preventScroll: true });
   }
 
   protected agregar(): void {

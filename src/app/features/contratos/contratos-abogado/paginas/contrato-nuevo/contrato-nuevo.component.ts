@@ -2,12 +2,11 @@ import { Component, Injector, afterNextRender, inject, signal } from '@angular/c
 import { takeUntilDestroyed, toSignal } from '@angular/core/rxjs-interop';
 import { FormControl, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
-import { catchError, combineLatest, forkJoin, map, of, startWith, switchMap } from 'rxjs';
+import { catchError, combineLatest, map, of, startWith, switchMap } from 'rxjs';
 
+import { UsuarioActualService } from '@core/autenticacion/usuario-actual.service';
 import { ErrorRespuesta, aErrorRespuesta } from '@core/modelos/error-respuesta';
 import { NotificacionService } from '@core/notificaciones/notificacion.service';
-import { Abogado, nombreCompleto } from '@features/abogados/modelos/abogado';
-import { AbogadoService } from '@features/abogados/servicios/abogado.service';
 import { TipoContrato } from '@features/maestros/tipos-contrato/modelos/tipo-contrato';
 import { TipoContratoService } from '@features/maestros/tipos-contrato/servicios/tipo-contrato.service';
 import { textoRecortado } from '@shared/utilidades/validadores';
@@ -15,11 +14,12 @@ import { textoRecortado } from '@shared/utilidades/validadores';
 import { LIMITES_CONTRATO, aniosParaCrear } from '../../../modelos/contrato';
 import { ContratoService } from '../../../servicios/contrato.service';
 
-type Campo = 'tipoContratoId' | 'anio' | 'responsableId' | 'objeto';
+type Campo = 'tipoContratoId' | 'anio' | 'objeto';
 
 /**
- * Nuevo contrato: con tipo, vigencia, abogado responsable y objeto el backend asigna el siguiente
- * número de la serie y crea el contrato en trámite. El resto se completa en el expediente.
+ * Nuevo contrato (solo el abogado): con tipo, vigencia y objeto el backend asigna el siguiente
+ * número de la serie y crea el contrato en trámite, a nombre del abogado de la sesión. El resto se
+ * completa en el expediente.
  */
 @Component({
   selector: 'app-contrato-nuevo',
@@ -30,7 +30,7 @@ type Campo = 'tipoContratoId' | 'anio' | 'responsableId' | 'objeto';
 export class ContratoNuevoComponent {
   private readonly servicio = inject(ContratoService);
   private readonly tiposServicio = inject(TipoContratoService);
-  private readonly abogadosServicio = inject(AbogadoService);
+  private readonly usuarioActual = inject(UsuarioActualService);
   private readonly notificaciones = inject(NotificacionService);
   private readonly router = inject(Router);
   private readonly ruta = inject(ActivatedRoute);
@@ -42,7 +42,6 @@ export class ContratoNuevoComponent {
   protected readonly formulario = new FormGroup({
     tipoContratoId: new FormControl<number | null>(null, Validators.required),
     anio: new FormControl<number>(this.anios[0], { nonNullable: true, validators: Validators.required }),
-    responsableId: new FormControl<number | null>(null, Validators.required),
     objeto: new FormControl('', {
       nonNullable: true,
       validators: textoRecortado({ obligatorio: true, max: LIMITES_CONTRATO.objeto }),
@@ -52,7 +51,9 @@ export class ContratoNuevoComponent {
   protected readonly cargando = signal(true);
   protected readonly errorCarga = signal<ErrorRespuesta | null>(null);
   protected readonly tipos = signal<TipoContrato[]>([]);
-  protected readonly abogados = signal<{ id: number; nombre: string }[]>([]);
+  /** El contrato queda a nombre del abogado de la sesión (el backend rechaza otro responsable). */
+  protected readonly abogadoId = this.usuarioActual.usuario()?.abogadoId ?? null;
+  protected readonly nombreResponsable = this.usuarioActual.usuario()?.nombre ?? '';
   protected readonly guardando = signal(false);
   protected readonly intentos = signal(0);
   protected readonly errorGeneral = signal<string | null>(null);
@@ -85,13 +86,9 @@ export class ContratoNuevoComponent {
   protected cargar(): void {
     this.cargando.set(true);
     this.errorCarga.set(null);
-    forkJoin({
-      tipos: this.tiposServicio.listarTiposActivos(),
-      abogados: this.abogadosServicio.listar(true),
-    }).subscribe({
-      next: ({ tipos, abogados }) => {
+    this.tiposServicio.listarTiposActivos().subscribe({
+      next: (tipos) => {
         this.tipos.set(tipos);
-        this.abogados.set(abogados.map((a: Abogado) => ({ id: a.id, nombre: nombreCompleto(a) })));
         this.cargando.set(false);
       },
       error: (error: unknown) => {
@@ -113,7 +110,6 @@ export class ContratoNuevoComponent {
       return {
         tipoContratoId: 'Elija el tipo de contrato.',
         anio: 'Elija la vigencia.',
-        responsableId: 'Elija el abogado responsable.',
         objeto: 'Escriba el objeto del contrato.',
       }[campo];
     }
@@ -126,7 +122,7 @@ export class ContratoNuevoComponent {
   protected guardar(): void {
     this.intentos.update((n) => n + 1);
     this.errorGeneral.set(null);
-    if (this.formulario.invalid || this.guardando()) {
+    if (this.formulario.invalid || this.guardando() || this.abogadoId === null) {
       this.formulario.markAllAsTouched();
       this.enfocarError();
       return;
@@ -137,7 +133,7 @@ export class ContratoNuevoComponent {
       .crear({
         tipoContratoId: Number(v.tipoContratoId),
         anio: Number(v.anio),
-        responsableId: Number(v.responsableId),
+        responsableId: this.abogadoId,
         objeto: v.objeto.trim(),
       })
       .subscribe({
@@ -173,9 +169,7 @@ export class ContratoNuevoComponent {
         ? 'anio'
         : m.includes('tipo de contrato') || m.includes('serie')
           ? 'tipoContratoId'
-          : m.includes('abogado') || m.includes('responsable')
-            ? 'responsableId'
-            : null;
+          : null;
       if (campo) {
         this.formulario.controls[campo].setErrors({ servidor: error.mensaje });
         ubicado = true;

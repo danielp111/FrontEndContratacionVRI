@@ -1,7 +1,12 @@
 <h1 class="vri-titulo-pagina"><span>Pagos</span></h1>
 <p>
-  Elija el contrato para ver y registrar sus pagos. Solo los contratos con fecha de inicio admiten pagos: aparecen
-  primero los que están en ejecución.
+  @if (esAdmin()) {
+    Elija el contrato para ver y registrar sus pagos. Solo los contratos con fecha de inicio admiten pagos: aparecen
+    primero los que están en ejecución.
+  } @else {
+    Consulte los pagos de sus contratos. Los registra el administrador; solo los contratos con fecha de inicio tienen
+    pagos.
+  }
 </p>
 
 <!-- Con [formGroup], Angular cancela el envío nativo: Enter en el buscador no recarga la página. -->
@@ -62,15 +67,15 @@
   }
 } @else {
   <div class="table-responsive" [attr.aria-busy]="cargando()" [class.actualizando]="cargando()">
-    <table class="table vri-tabla table-hover">
+    <table class="table vri-tabla table-hover tabla-pagos">
       <caption class="visually-hidden">Contratos para registrar pagos</caption>
       <thead>
         <tr>
           <th scope="col" class="col-numero">Número</th>
           <th scope="col">Contratista</th>
-          <th scope="col" class="col-valor text-end d-none d-md-table-cell">Valor final</th>
-          <th scope="col" class="col-valor text-end">Saldo</th>
-          <th scope="col" class="col-avance text-end d-none d-lg-table-cell">Pagado</th>
+          <th scope="col" class="col-valor text-end d-none d-md-table-cell d-lg-none d-xl-table-cell">Valor final</th>
+          <th scope="col" class="col-valor text-end d-none d-sm-table-cell">Saldo</th>
+          <th scope="col" class="col-avance text-end d-none d-xl-table-cell">Pagado</th>
           <th scope="col" class="col-acciones text-end">Pagos</th>
         </tr>
       </thead>
@@ -86,12 +91,14 @@
                 {{ contrato.contratistaNombre ?? 'Sin contratista' }}
               </span>
               <span class="detalle">{{ contrato.tipoContratoNombre }}</span>
+              <!-- En celulares la columna Saldo se oculta: el saldo va aquí. -->
+              <span class="detalle d-sm-none">Saldo {{ contrato.saldo === null ? '—' : formatearPesos(contrato.saldo) }}</span>
             </td>
-            <td class="valor-moneda d-none d-md-table-cell">
+            <td class="valor-moneda d-none d-md-table-cell d-lg-none d-xl-table-cell">
               {{ contrato.valorFinal === null ? '—' : formatearPesos(contrato.valorFinal) }}
             </td>
-            <td class="valor-moneda">{{ contrato.saldo === null ? '—' : formatearPesos(contrato.saldo) }}</td>
-            <td class="valor-moneda d-none d-lg-table-cell">
+            <td class="valor-moneda d-none d-sm-table-cell">{{ contrato.saldo === null ? '—' : formatearPesos(contrato.saldo) }}</td>
+            <td class="valor-moneda d-none d-xl-table-cell">
               {{ contrato.avancePresupuestalReal === null ? '—' : formatearPorcentaje(contrato.avancePresupuestalReal) }}
             </td>
             <td class="text-end">
@@ -99,7 +106,7 @@
                 class="btn btn-terciario boton-icono"
                 [routerLink]="[contrato.id]"
                 [attr.aria-label]="'Pagos del contrato ' + contrato.numero"
-                appTooltip="Ver y registrar pagos"
+                [appTooltip]="esAdmin() ? 'Ver y registrar pagos' : 'Ver pagos'"
               >
                 <span class="material-symbols-outlined" aria-hidden="true">payments</span>
               </a>
@@ -107,7 +114,7 @@
           </tr>
         } @empty {
           <tr>
-            <td colspan="6" class="sin-resultados">
+            <td colspan="6" class="sin-resultados" appOcupaFila>
               @if (hayBusqueda()) {
                 No hay contratos que coincidan con la búsqueda. Revise el texto o cambie el estado.
               } @else {

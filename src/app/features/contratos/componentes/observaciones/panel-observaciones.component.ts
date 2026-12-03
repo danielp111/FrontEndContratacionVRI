@@ -88,12 +88,26 @@ export class PanelObservacionesComponent {
         this.disparador = null;
       };
       const alMostrar = () => this.campoTexto()?.nativeElement.focus();
+      // Bootstrap falla si el panel se descarta mientras se abre o se cierra (anima la transición).
+      let enTransicion = false;
+      const empieza = () => (enTransicion = true);
+      const termina = () => (enTransicion = false);
+      elemento.addEventListener('show.bs.offcanvas', empieza);
+      elemento.addEventListener('hide.bs.offcanvas', empieza);
+      elemento.addEventListener('shown.bs.offcanvas', termina);
+      elemento.addEventListener('hidden.bs.offcanvas', termina);
       elemento.addEventListener('hidden.bs.offcanvas', alCerrar);
       elemento.addEventListener('shown.bs.offcanvas', alMostrar);
       destroyRef.onDestroy(() => {
         elemento.removeEventListener('hidden.bs.offcanvas', alCerrar);
         elemento.removeEventListener('shown.bs.offcanvas', alMostrar);
-        this.offcanvas?.dispose();
+        if (enTransicion) {
+          const descartar = () => this.offcanvas?.dispose();
+          elemento.addEventListener('shown.bs.offcanvas', descartar, { once: true });
+          elemento.addEventListener('hidden.bs.offcanvas', descartar, { once: true });
+        } else {
+          this.offcanvas?.dispose();
+        }
       });
     });
 

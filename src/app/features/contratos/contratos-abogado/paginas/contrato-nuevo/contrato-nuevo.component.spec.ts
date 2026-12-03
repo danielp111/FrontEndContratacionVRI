@@ -4,15 +4,15 @@ import { TestBed } from '@angular/core/testing';
 import { Router, provideRouter } from '@angular/router';
 import { RouterTestingHarness } from '@angular/router/testing';
 
+import { UsuarioActualService } from '@core/autenticacion/usuario-actual.service';
 import { NotificacionService } from '@core/notificaciones/notificacion.service';
 import { environment } from '@env/environment';
-import { abogado } from '@features/abogados/paginas/datos-prueba';
 import { serie, tipo } from '@features/maestros/tipos-contrato/paginas/datos-prueba';
 
 import { contrato } from '../../../datos-prueba';
 import { ContratoNuevoComponent } from './contrato-nuevo.component';
 
-describe('ContratoNuevoComponent', () => {
+describe('ContratoNuevoComponent (abogado)', () => {
   const api = environment.apiUrl;
   let http: HttpTestingController;
   let harness: RouterTestingHarness;
@@ -44,10 +44,16 @@ describe('ContratoNuevoComponent', () => {
       ],
     });
     http = TestBed.inject(HttpTestingController);
+    TestBed.inject(UsuarioActualService).establecer({
+      nombre: 'Ana Pérez',
+      correo: 'ana@unicauca.edu.co',
+      rol: 'ABOGADO',
+      fotoUrl: null,
+      abogadoId: 4,
+    });
     harness = await RouterTestingHarness.create();
     await harness.navigateByUrl('/contratos/nuevo');
     http.expectOne(`${api}/tipos-contrato/activos`).flush([tipo(1, 'Prestación de servicios', serie(1, '6.1-17.13'))]);
-    http.expectOne(`${api}/abogados?activo=true`).flush([abogado(4, 'Ana', 'Pérez')]);
     await estable();
   });
 
@@ -70,7 +76,7 @@ describe('ContratoNuevoComponent', () => {
     await estable();
     expect(raiz().textContent).toContain('6.1-17.13/024');
 
-    await elegir('nuevo-responsable', 'Ana Pérez');
+    expect(campo('nuevo-responsable').value).toBe('Ana Pérez');
     campo<HTMLTextAreaElement>('nuevo-objeto').value = 'Apoyo a la gestión';
     campo('nuevo-objeto').dispatchEvent(new Event('input'));
     await enviar();
@@ -85,7 +91,6 @@ describe('ContratoNuevoComponent', () => {
   it('muestra el error del año junto a la vigencia', async () => {
     await elegir('nuevo-tipo', 'Prestación de servicios');
     http.expectOne((r) => r.url.includes('/consecutivos/')).flush({ siguienteNumero: '6.1-17.13/024' });
-    await elegir('nuevo-responsable', 'Ana Pérez');
     campo<HTMLTextAreaElement>('nuevo-objeto').value = 'Objeto';
     campo('nuevo-objeto').dispatchEvent(new Event('input'));
     await enviar();

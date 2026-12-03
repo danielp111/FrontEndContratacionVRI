@@ -8,6 +8,7 @@ import { ErrorRespuesta, aErrorRespuesta } from '@core/modelos/error-respuesta';
 import { NotificacionService } from '@core/notificaciones/notificacion.service';
 import { TooltipDirective } from '@shared/directivas/tooltip.directive';
 import { normalizarParaBusqueda } from '@shared/utilidades/texto';
+import { OcupaFilaDirective } from '@shared/directivas/ocupa-fila.directive';
 
 import {
   Consecutivo,
@@ -35,7 +36,7 @@ interface FilaSerie {
  */
 @Component({
   selector: 'app-series-listado',
-  imports: [ReactiveFormsModule, RouterLink, TooltipDirective],
+  imports: [OcupaFilaDirective, ReactiveFormsModule, RouterLink, TooltipDirective],
   templateUrl: './series-listado.component.html',
   styleUrl: './series-listado.component.scss',
 })

@@ -7,6 +7,7 @@ import { ErrorRespuesta, aErrorRespuesta } from '@core/modelos/error-respuesta';
 import { NotificacionService } from '@core/notificaciones/notificacion.service';
 import { TooltipDirective } from '@shared/directivas/tooltip.directive';
 import { normalizarParaBusqueda } from '@shared/utilidades/texto';
+import { OcupaFilaDirective } from '@shared/directivas/ocupa-fila.directive';
 
 import { CATALOGOS_DEL_SISTEMA, Catalogo, esCatalogoDelSistema } from '../../modelos/catalogo';
 import { CatalogoService } from '../../servicios/catalogo.service';
@@ -19,7 +20,7 @@ export type FiltroEstado = 'todos' | 'activos' | 'inactivos';
  */
 @Component({
   selector: 'app-catalogos-listado',
-  imports: [ReactiveFormsModule, RouterLink, TooltipDirective],
+  imports: [OcupaFilaDirective, ReactiveFormsModule, RouterLink, TooltipDirective],
   templateUrl: './catalogos-listado.component.html',
   styleUrl: './catalogos-listado.component.scss',
 })

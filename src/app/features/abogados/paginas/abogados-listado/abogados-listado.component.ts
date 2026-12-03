@@ -9,6 +9,7 @@ import { NotificacionService } from '@core/notificaciones/notificacion.service';
 import { PaginadorComponent } from '@shared/componentes/paginador/paginador.component';
 import { TooltipDirective } from '@shared/directivas/tooltip.directive';
 import { normalizarParaBusqueda } from '@shared/utilidades/texto';
+import { OcupaFilaDirective } from '@shared/directivas/ocupa-fila.directive';
 
 import { Abogado, ETIQUETAS_VINCULACION, TipoVinculacion, nombreCompleto } from '../../modelos/abogado';
 import { AbogadoService } from '../../servicios/abogado.service';
@@ -21,7 +22,7 @@ export type FiltroEstado = 'todos' | 'activos' | 'inactivos';
  */
 @Component({
   selector: 'app-abogados-listado',
-  imports: [ReactiveFormsModule, RouterLink, PaginadorComponent, TooltipDirective],
+  imports: [OcupaFilaDirective, ReactiveFormsModule, RouterLink, PaginadorComponent, TooltipDirective],
   templateUrl: './abogados-listado.component.html',
   styleUrl: './abogados-listado.component.scss',
 })

@@ -16,14 +16,22 @@ import { RouterLink } from '@angular/router';
 import { Modal } from 'bootstrap';
 import { forkJoin } from 'rxjs';
 
+import { UsuarioActualService } from '@core/autenticacion/usuario-actual.service';
 import { ErrorRespuesta, aErrorRespuesta } from '@core/modelos/error-respuesta';
 import { NotificacionService } from '@core/notificaciones/notificacion.service';
 import { Contrato, ETIQUETAS_ESTADO, claseEstado } from '@features/contratos/modelos/contrato';
 import { ContratoService } from '@features/contratos/servicios/contrato.service';
 import { formatearFecha, formatearPesos, formatearPorcentaje } from '@shared/utilidades/formato';
+import { OcupaFilaDirective } from '@shared/directivas/ocupa-fila.directive';
 
 import { FilaPago, Pago, VALOR_PAGO_MAXIMO, filasConAcumulado } from '../../modelos/pago';
 import { PagoService } from '../../servicios/pago.service';
+
+/** Fecha local de hoy en AAAA-MM-DD. */
+function hoyIso(): string {
+  const d = new Date();
+  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+}
 
 function dosDecimales(control: AbstractControl<number | null>): ValidationErrors | null {
   const v = control.value;
@@ -31,12 +39,13 @@ function dosDecimales(control: AbstractControl<number | null>): ValidationErrors
 }
 
 /**
- * Pagos de un contrato (solo ADMIN): resumen financiero, tabla con acumulado y saldo, registrar un
- * pago y corregir o borrar el último. El backend vuelve a validar la fecha y el saldo.
+ * Pagos de un contrato: resumen financiero y tabla con acumulado y saldo. El ADMIN además registra un
+ * pago y corrige o borra el último; el abogado solo consulta (el backend responde 403 si escribe).
+ * El backend vuelve a validar la fecha y el saldo.
  */
 @Component({
   selector: 'app-pagos-contrato',
-  imports: [ReactiveFormsModule, RouterLink],
+  imports: [OcupaFilaDirective, ReactiveFormsModule, RouterLink],
   templateUrl: './pagos-contrato.component.html',
   styleUrl: './pagos-contrato.component.scss',
 })
@@ -49,6 +58,8 @@ export class PagosContratoComponent implements OnInit {
   private readonly notificaciones = inject(NotificacionService);
   private readonly injector = inject(Injector);
   private readonly destroyRef = inject(DestroyRef);
+  /** Solo el ADMIN registra, corrige y borra pagos. */
+  protected readonly esAdmin = inject(UsuarioActualService).esAdmin;
 
   protected readonly etiquetasEstado = ETIQUETAS_ESTADO;
   protected readonly claseEstado = claseEstado;
@@ -92,6 +103,20 @@ export class PagosContratoComponent implements OnInit {
   protected readonly anulado = computed(() => this.contrato()?.estado === 'ANULADO');
   /** Los pagos exigen fecha de inicio. */
   protected readonly admitePagos = computed(() => !!this.contrato()?.fechaInicio && !this.anulado());
+  /** El usuario puede registrar, corregir y borrar pagos en este contrato. */
+  protected readonly registra = computed(() => this.admitePagos() && this.esAdmin());
+  /**
+   * Último día de la ejecución: la fecha de terminación o, si no hay, la terminación estimada
+   * (inicio + plazo total con adiciones en tiempo − 1). No se pagan fechas posteriores.
+   */
+  protected readonly finEjecucion = computed(
+    () => this.contrato()?.fechaTerminacion ?? this.resumen()?.fechaTerminacionEstimada ?? null,
+  );
+  /** El plazo ya pasó: solo se registran pagos con fecha hasta el fin de la ejecución. */
+  protected readonly plazoCumplido = computed(() => {
+    const fin = this.finEjecucion();
+    return !!fin && fin < hoyIso();
+  });
   /** Con acta final, los pagos pactados ya no se borran. */
   protected readonly puedeBorrarUltimo = computed(() => {
     const c = this.contrato();
@@ -176,6 +201,10 @@ export class PagosContratoComponent implements OnInit {
     const fecha = this.formulario.controls.fecha.value;
     if (inicio && fecha && fecha < inicio) {
       return `No puede ser anterior al inicio del contrato (${formatearFecha(inicio)}).`;
+    }
+    const fin = this.finEjecucion();
+    if (fin && fecha && fecha > fin) {
+      return `No puede ser posterior al fin de la ejecución (${formatearFecha(fin)}): el contrato ya cumplió su plazo.`;
     }
     return null;
   }
