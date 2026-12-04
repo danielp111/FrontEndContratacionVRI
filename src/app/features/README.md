@@ -5,7 +5,7 @@ Una carpeta por área funcional, con los mismos nombres de dominio del backend (
 | Carpeta | API del backend |
 |---|---|
 | `autenticacion/` | Pantalla de inicio de sesión con Google |
-| `inicio/` | Tablero inicial según el rol |
+| `inicio/` | Tablero inicial según el rol. ADMIN: propósito del sistema, los seis estados del contrato con su descripción y qué los hace avanzar (`DESCRIPCION_ESTADOS`), y una tarjeta por tipo de contrato con sus observaciones pendientes (`GET /api/contratos/observaciones-pendientes/por-tipo`). Los demás roles, pendiente |
 | `configuracion/` | Políticas de Protección de Datos y de Seguridad de la Información (menú obligatorio) |
 | `contratos/` | `/api/contratos`, códigos UNSPSC, CDP y RP, seguimientos, pólizas, adiciones (otrosíes), observaciones, cierre y anulación. Modelos, servicios, componentes (observaciones por campo, UNSPSC, CDP y RP, supervisión, pólizas, adiciones, resumen) y las páginas de listado y expediente (`paginas/`) son comunes y se ajustan al rol. Cada rol tiene sus rutas: `contratos-admin/` (todos los contratos; cierre, anulación y observaciones; no crea) y `contratos-abogado/` (sus contratos y «Nuevo contrato»; cierre, responsable y observaciones en solo lectura). Vicerrector, pendiente |
 | `pagos/` | `/api/contratos/{id}/pagos`: contratos con fecha de inicio y resumen financiero. ADMIN registra un pago y corrige o borra el último; el abogado consulta los de sus contratos |

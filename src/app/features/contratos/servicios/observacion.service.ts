@@ -4,7 +4,13 @@ import { Observable, shareReplay } from 'rxjs';
 
 import { environment } from '@env/environment';
 
-import { CampoContrato, ConteoObservaciones, Observacion, ObservacionPeticion } from '../modelos/observacion';
+import {
+  CampoContrato,
+  ConteoObservaciones,
+  Observacion,
+  ObservacionPeticion,
+  PendientesPorTipo,
+} from '../modelos/observacion';
 
 /** Llamadas a `/api/contratos/{id}/observaciones` y a la lista de campos observables. */
 @Injectable({ providedIn: 'root' })
@@ -24,6 +30,11 @@ export class ObservacionService {
   listar(contratoId: number, campo?: string | null): Observable<Observacion[]> {
     const params = campo ? new HttpParams().set('campo', campo) : undefined;
     return this.http.get<Observacion[]>(`${this.url}/${contratoId}/observaciones`, { params });
+  }
+
+  /** Pendientes de todos los contratos por tipo (al abogado, solo los suyos). Para el inicio. */
+  pendientesPorTipo(): Observable<PendientesPorTipo[]> {
+    return this.http.get<PendientesPorTipo[]>(`${this.url}/observaciones-pendientes/por-tipo`);
   }
 
   conteo(contratoId: number): Observable<ConteoObservaciones> {

@@ -1,0 +1,162 @@
+:host {
+  display: block;
+}
+
+// Títulos de sección: H3 del sistema de diseño (Titillium 600, 18 px), en azul y con ícono.
+.titulo-seccion {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0;
+  font-family: var(--vri-fuente-titulos);
+  font-size: 18px;
+  line-height: 22.5px;
+  font-weight: 600;
+  color: var(--vri-primario);
+
+  .material-symbols-outlined {
+    font-size: 22px;
+    color: var(--vri-terciario);
+  }
+}
+
+.proposito {
+  margin-top: 16px;
+
+  .titulo-seccion {
+    margin-bottom: 12px;
+  }
+
+  &__lista {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+    gap: 12px 24px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+
+    li {
+      display: flex;
+      align-items: flex-start;
+      gap: 8px;
+    }
+
+    .material-symbols-outlined {
+      flex: 0 0 auto;
+      font-size: 20px;
+      line-height: 26px;
+      color: var(--vri-primario);
+    }
+  }
+}
+
+.bloque {
+  margin-top: 32px;
+
+  &__encabezado {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 4px 16px;
+  }
+
+  &__total {
+    margin: 0;
+    color: var(--vri-texto-secundario);
+  }
+
+  &__ayuda {
+    margin: 4px 0 0;
+    color: var(--vri-texto-secundario);
+  }
+}
+
+// Listas de tarjetas: sin viñetas ni sangría.
+.tarjetas {
+  margin-top: 4px;
+  padding: 0;
+  list-style: none;
+}
+
+.estado {
+  &__encabezado {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 12px;
+  }
+
+  &__icono {
+    font-size: 24px;
+    color: var(--vri-primario);
+  }
+
+  &__titulo {
+    margin: 0;
+    font-size: 14px;
+    line-height: 26px;
+  }
+
+  &__descripcion {
+    margin-bottom: 8px;
+  }
+
+  &__paso {
+    margin: 0;
+    font-size: 12px;
+    line-height: 18px;
+    color: var(--vri-texto-secundario);
+  }
+}
+
+.pendiente {
+  border-left: 4px solid var(--vri-primario-light);
+
+  &__cifra {
+    margin: 0;
+    font-family: var(--vri-fuente-titulos);
+    font-size: 32px;
+    line-height: 41px;
+    font-weight: 700;
+    color: var(--vri-primario);
+    font-variant-numeric: tabular-nums;
+  }
+
+  &__unidad {
+    margin: 0 0 8px;
+    font-size: 12px;
+    line-height: 18px;
+    color: var(--vri-texto-secundario);
+  }
+
+  &__tipo {
+    margin: 0;
+    font-size: 16px;
+    line-height: 24px;
+    font-weight: 600;
+    color: var(--vri-primario);
+    overflow-wrap: anywhere;
+  }
+
+  &__detalle {
+    margin: 0;
+    font-size: 12px;
+    line-height: 18px;
+    color: var(--vri-texto-secundario);
+  }
+}
+
+.estado-carga {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 24px 0;
+  color: var(--vri-texto-secundario);
+}
+
+.btn .material-symbols-outlined {
+  font-size: 18px;
+  vertical-align: -4px;
+  margin-right: 4px;
+}
