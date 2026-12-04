@@ -57,6 +57,7 @@ export function contrato(cambios: Partial<Contrato> = {}): Contrato {
     numeroPagos: null,
     fechaSuscripcion: null,
     fechaInicio: null,
+    fechaTerminacionPactada: null,
     fechaTerminacion: null,
     fechaActaFinal: null,
     motivoAnulacion: null,

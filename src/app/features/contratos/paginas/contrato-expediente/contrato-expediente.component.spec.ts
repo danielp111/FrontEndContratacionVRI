@@ -128,6 +128,45 @@ describe('ContratoExpedienteComponent', () => {
     expect(completaFechas()).toBe(true);
   });
 
+  describe('fecha de terminación pactada', () => {
+    const ayuda = () => raiz().querySelector('#c-terminacion-pactada-ayuda')!.textContent!;
+    const botonSugerida = () =>
+      [...raiz().querySelectorAll<HTMLButtonElement>('#seccion-fechas button')].find((b) =>
+        b.textContent!.includes('Usar la fecha sugerida'),
+      );
+
+    it('sin fecha de inicio está deshabilitada y no sugiere nada', async () => {
+      await abrir();
+      expect(campo('c-terminacion-pactada').disabled).toBe(true);
+      expect(ayuda()).toContain('Se habilita con la fecha de inicio');
+      expect(botonSugerida()).toBeUndefined();
+    });
+
+    it('sugiere la fecha con meses de 30 días, la copia al campo y sigue al plazo escrito', async () => {
+      await abrir(contrato({ estado: 'EN_EJECUCION', fechaSuscripcion: '2026-03-05', fechaInicio: '2026-03-10', plazoDias: 90 }));
+      expect(campo('c-terminacion-pactada').disabled).toBe(false);
+      // Del 10 de marzo, 90 días comerciales: 9 de junio.
+      expect(ayuda()).toContain('09/06/2026');
+
+      botonSugerida()!.click();
+      await estable();
+      expect(campo('c-terminacion-pactada').value).toBe('2026-06-09');
+      expect(botonSugerida()).toBeUndefined();
+      expect(raiz().textContent).toContain('Hay cambios sin guardar');
+
+      // La sugerencia sigue a lo escrito: con 100 días cambia y vuelve a ofrecerse.
+      await escribir('c-plazo', '100');
+      expect(ayuda()).toContain('19/06/2026');
+      expect(botonSugerida()).toBeDefined();
+    });
+
+    it('marca el error si es anterior al inicio y ubica el del backend junto al campo', async () => {
+      await abrir(contrato({ estado: 'EN_EJECUCION', fechaSuscripcion: '2026-03-05', fechaInicio: '2026-03-10', plazoDias: 90 }));
+      await escribir('c-terminacion-pactada', '2026-03-01');
+      expect(error('c-terminacion-pactada')).toBe('No puede ser anterior al inicio (10/03/2026).');
+    });
+  });
+
   it('el resumen calculado lleva un ícono de solo consulta, no el de pendiente', async () => {
     await abrir();
     const enlace = raiz().querySelector('.indice__enlace[href="#seccion-resumen"]')!;
@@ -209,6 +248,7 @@ describe('ContratoExpedienteComponent', () => {
       valorSinIva: 1000000,
       iva: 190000,
       fechaSuscripcion: null,
+      fechaTerminacionPactada: null,
       presupuesto: { rubroId: null, valorAnticipo: null },
     });
     peticion.flush(contrato({ objeto: 'Apoyo profesional', valorSinIva: 1000000, iva: 190000, valorInicial: 1190000 }));
@@ -346,6 +386,7 @@ describe('ContratoExpedienteComponent', () => {
       avancePresupuestalProgramado: 0,
       avancePresupuestalReal: 0,
       fechaTerminacionEstimada: '2026-06-08',
+      fechaTerminacionPactadaSugerida: '2026-06-07',
       semestreFinalizacion: '2026-1',
       ...cambios,
     });

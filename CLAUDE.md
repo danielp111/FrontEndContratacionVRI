@@ -550,6 +550,7 @@ Campos que aparecen u obligan según otro valor (ver la lista completa en el bac
 - Anticipo "No pactados" fija el valor en 0; los otros exigen valor.
 - El tipo de adición decide si se pide valor, días o ambos.
 - Las fechas se habilitan en orden: suscripción, inicio, terminación, acta final.
+- La fecha de terminación pactada (la del acta de inicio y las prórrogas, la que reporta el SIRECI en la columna AO) se habilita con el inicio y no puede ser anterior a él. Es distinta de la terminación real y no es obligatoria. Debajo se muestra la sugerida (inicio + plazo total en meses comerciales de 30 días, `terminacionPactadaSugerida`, igual que el backend) con el botón «Usar la fecha sugerida»: no se llena sola, el dato oficial es el que escribe el abogado.
 - La fecha de suscripción debe caer en el año de la vigencia.
 
 Otras pautas:
