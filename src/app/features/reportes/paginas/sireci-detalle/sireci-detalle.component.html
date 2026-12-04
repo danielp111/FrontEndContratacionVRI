@@ -1,0 +1,147 @@
+<div class="encabezado">
+  <h1 class="vri-titulo-pagina"><span>SIRECI</span> {{ texto() }}</h1>
+  <a class="btn btn-terciario" routerLink="../..">
+    <span class="material-symbols-outlined" aria-hidden="true">arrow_back</span>Volver a los reportes
+  </a>
+</div>
+
+@if (cargando()) {
+  <div class="estado-carga" role="status">
+    <span class="spinner-border spinner-border-sm" aria-hidden="true"></span>
+    Cargando el reporte…
+  </div>
+} @else if (errorCarga(); as error) {
+  <div class="vri-alerta vri-alerta--error" role="alert">
+    <span class="material-symbols-outlined vri-alerta__icono" aria-hidden="true">error</span>
+    <div class="vri-alerta__cuerpo">
+      @if (error.codigoHttp === 404) {
+        <p class="vri-alerta__titulo">No hay reporte SIRECI de {{ texto() || 'ese mes' }}</p>
+        <p class="vri-alerta__texto">
+          Aún no se ha generado o no tuvo contratos para reportar. Vuelva a los reportes para ver los meses generados.
+        </p>
+      } @else {
+        <p class="vri-alerta__titulo">No se pudo cargar el reporte</p>
+        <p class="vri-alerta__texto">{{ error.mensaje }}</p>
+      }
+    </div>
+  </div>
+  @if (error.codigoHttp !== 404) {
+    <button type="button" class="btn btn-secundario" (click)="recargar()">
+      <span class="material-symbols-outlined" aria-hidden="true">refresh</span>Intentar de nuevo
+    </button>
+  }
+} @else if (periodo(); as p) {
+  <div class="resumen">
+    <dl class="resumen__datos">
+      <div>
+        <dt>Contratos</dt>
+        <dd>{{ formatearNumero(p.contratos) }}</dd>
+      </div>
+      <div>
+        <dt>Fecha de corte</dt>
+        <dd>{{ formatearFecha(p.fechaCorte) }}</dd>
+      </div>
+      <div>
+        <dt>Generado</dt>
+        <dd>{{ formatearFechaHora(p.fechaGeneracion) }}</dd>
+      </div>
+    </dl>
+    <button type="button" class="btn btn-primary" [disabled]="descargando()" (click)="descargar()">
+      @if (descargando()) {
+        <span class="spinner-border spinner-border-sm me-2" aria-hidden="true"></span>Descargando…
+      } @else {
+        <span class="material-symbols-outlined" aria-hidden="true">download</span>Descargar Excel
+      }
+    </button>
+  </div>
+  <p class="form-text">
+    Los contratos están como quedaron al generar el reporte. Aquí se muestran las columnas principales; el Excel trae las
+    47 columnas del formulario F5.2, listas para el SIRECI.
+  </p>
+
+  <form class="filtros" role="search" (submit)="$event.preventDefault()">
+    <div class="filtros__buscar">
+      <label class="form-label" for="buscar-fila">Buscar</label>
+      <input
+        id="buscar-fila"
+        class="form-control"
+        type="search"
+        autocomplete="off"
+        [formControl]="buscar"
+        aria-describedby="buscar-fila-ayuda"
+      />
+      <div id="buscar-fila-ayuda" class="form-text">Número de contrato, contratista, documento u objeto.</div>
+    </div>
+  </form>
+
+  <div class="table-responsive">
+    <table class="table vri-tabla table-hover">
+      <caption class="visually-hidden">Contratos del reporte SIRECI de {{ texto() }}, en el orden del formulario</caption>
+      <thead>
+        <tr>
+          <th scope="col">Contrato</th>
+          <th scope="col" class="d-none d-md-table-cell">Contratista</th>
+          <th scope="col" class="col-valor text-end d-none d-sm-table-cell">Valor inicial</th>
+          <th scope="col" class="col-veces text-end">Veces</th>
+          <th scope="col" class="col-fechas d-none d-lg-table-cell">Fechas</th>
+          <th scope="col" class="col-avance text-end d-none d-xl-table-cell">Avance real</th>
+        </tr>
+      </thead>
+      <tbody>
+        @for (f of filasPagina(); track f.contratoId) {
+          <tr>
+            <td>
+              @if (esAdmin()) {
+                <a class="numero-contrato" [routerLink]="['/contratos', f.contratoId]">{{ f.numeroContrato }}</a>
+              } @else {
+                <span class="numero-contrato">{{ f.numeroContrato }}</span>
+              }
+              <span class="detalle">{{ f.claseContrato }}</span>
+              <!-- En pantallas angostas el contratista y el valor van bajo el número. -->
+              <span class="detalle d-md-none">{{ f.contratista.nombre }}</span>
+              <span class="detalle d-sm-none">{{ formatearPesos(f.valorInicial) }}</span>
+              @if (sinSupervision(f)) {
+                <span class="aviso">Sin supervisor ni interventor</span>
+              }
+            </td>
+            <td class="d-none d-md-table-cell">
+              <span class="nombre">{{ f.contratista.nombre }}</span>
+              <span class="detalle">{{ documentoSireci(f.contratista) }}</span>
+            </td>
+            <td class="text-end valor-moneda d-none d-sm-table-cell">{{ formatearPesos(f.valorInicial) }}</td>
+            <td class="text-end cifra">
+              <span [attr.aria-label]="f.vecesReportadoTexto">{{ f.vecesReportado }}</span>
+            </td>
+            <td class="d-none d-lg-table-cell">
+              <span class="detalle">Inicio: {{ formatearFecha(f.fechaInicio) || 'sin registrar' }}</span>
+              <span class="detalle">Terminación pactada: {{ formatearFecha(f.fechaTerminacion) || 'sin registrar' }}</span>
+              @if (f.fechaLiquidacion) {
+                <span class="detalle">Liquidación: {{ formatearFecha(f.fechaLiquidacion) }}</span>
+              }
+            </td>
+            <td class="text-end d-none d-xl-table-cell">
+              <span class="detalle">Físico {{ formatearPorcentaje(f.avanceFisicoReal) }}</span>
+              <span class="detalle">Presupuestal {{ formatearPorcentaje(f.avancePresupuestalReal) }}</span>
+            </td>
+          </tr>
+        } @empty {
+          <tr>
+            <td colspan="6" class="sin-resultados" appOcupaFila>
+              No hay contratos que coincidan con la búsqueda. Revise el texto o bórrelo.
+            </td>
+          </tr>
+        }
+      </tbody>
+    </table>
+  </div>
+
+  <app-paginador
+    etiqueta="contratos"
+    [pagina]="pagina()"
+    [tamanio]="tamanio()"
+    [tamanios]="[25, 50, 100]"
+    [totalElementos]="filas().length"
+    (paginaCambiada)="pagina.set($event)"
+    (tamanioCambiado)="cambiarTamanio($event)"
+  />
+}

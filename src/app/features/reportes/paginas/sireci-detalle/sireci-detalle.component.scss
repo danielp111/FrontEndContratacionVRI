@@ -1,0 +1,84 @@
+// Encabezado, filtros, carga y "sin resultados": los mismos de los listados.
+@use '../../../maestros/estilos/listado';
+
+.btn .material-symbols-outlined {
+  font-size: 18px;
+  vertical-align: -4px;
+  margin-right: 4px;
+}
+
+.resumen {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px 24px;
+  margin-top: 16px;
+
+  &__datos {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px 32px;
+    margin: 0;
+
+    dt {
+      font-size: 12px;
+      line-height: 18px;
+      font-weight: 400;
+      color: var(--vri-texto-secundario);
+    }
+
+    dd {
+      margin: 0;
+      font-weight: 600;
+      color: var(--vri-primario);
+      font-variant-numeric: tabular-nums;
+    }
+  }
+}
+
+.numero-contrato,
+.nombre {
+  display: block;
+}
+
+.nombre {
+  overflow-wrap: anywhere;
+}
+
+.detalle {
+  display: block;
+  font-size: 12px;
+  line-height: 18px;
+  color: var(--vri-texto-secundario);
+  overflow-wrap: anywhere;
+}
+
+// Aviso con texto (no solo color).
+.aviso {
+  display: block;
+  font-size: 12px;
+  line-height: 18px;
+  font-weight: 600;
+  color: var(--vri-error-acento);
+}
+
+.cifra {
+  font-variant-numeric: tabular-nums;
+}
+
+.col-valor {
+  width: 150px;
+}
+
+.col-veces {
+  width: 72px;
+}
+
+.col-fechas {
+  width: 230px;
+}
+
+.col-avance {
+  width: 150px;
+}

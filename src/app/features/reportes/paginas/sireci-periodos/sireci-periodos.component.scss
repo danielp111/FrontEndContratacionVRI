@@ -1,0 +1,108 @@
+// Tabla, carga, botones de ícono y "sin resultados": los mismos de los listados.
+@use '../../../maestros/estilos/listado';
+
+.generar {
+  margin: 24px 0;
+
+  &__titulo {
+    margin-bottom: 16px;
+    font-size: 18px;
+    line-height: 22.5px;
+    color: var(--vri-primario);
+  }
+
+  &__formulario {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    gap: 12px 16px;
+  }
+
+  &__mes {
+    flex: 1 1 180px;
+    max-width: 220px;
+  }
+
+  &__anio {
+    flex: 0 1 120px;
+  }
+
+  &__boton {
+    white-space: nowrap;
+  }
+}
+
+.btn .material-symbols-outlined {
+  font-size: 18px;
+  vertical-align: -4px;
+  margin-right: 4px;
+}
+
+.aviso-error {
+  display: inline-flex;
+  align-items: flex-start;
+  gap: 4px;
+  color: var(--vri-error-acento);
+
+  .material-symbols-outlined {
+    font-size: 16px;
+    line-height: inherit;
+  }
+}
+
+.avisos {
+  margin: 4px 0 8px;
+  padding-left: 20px;
+  font-size: 12px;
+  line-height: 18px;
+}
+
+.subtitulo {
+  margin: 32px 0 12px;
+  font-size: 18px;
+  line-height: 22.5px;
+  color: var(--vri-primario);
+}
+
+.periodo {
+  display: block;
+  font-weight: 600;
+}
+
+.detalle {
+  display: block;
+  font-size: 12px;
+  line-height: 18px;
+  color: var(--vri-texto-secundario);
+}
+
+.cifra {
+  font-variant-numeric: tabular-nums;
+}
+
+.col-numero {
+  width: 110px;
+}
+
+.col-generado {
+  width: 180px;
+}
+
+.col-acciones {
+  width: 112px;
+}
+
+// En el celular el mes necesita el espacio: cifras y acciones, lo justo.
+@media (max-width: 575.98px) {
+  .col-numero {
+    width: 84px;
+  }
+
+  .col-acciones {
+    width: 92px;
+  }
+
+  .acciones .boton-icono {
+    width: 36px;
+  }
+}
