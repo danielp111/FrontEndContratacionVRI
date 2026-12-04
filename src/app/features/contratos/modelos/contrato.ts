@@ -61,6 +61,11 @@ export interface ResumenContrato {
   avancePresupuestalReal: number | null;
   /** AAAA-MM-DD. */
   fechaTerminacionEstimada: string | null;
+  /**
+   * Sugerencia para la fecha de terminación pactada: inicio + plazo total contado en meses comerciales
+   * de 30 días. El dato oficial es el que escribe el abogado.
+   */
+  fechaTerminacionPactadaSugerida: string | null;
   /** "2026-1" o "2026-2". */
   semestreFinalizacion: string | null;
 }
@@ -127,6 +132,9 @@ export interface Contrato {
   numeroPagos: number | null;
   fechaSuscripcion: string | null;
   fechaInicio: string | null;
+  /** La que pactan el acta de inicio y las prórrogas; es la que se reporta al SIRECI (columna AO). */
+  fechaTerminacionPactada: string | null;
+  /** La real. */
   fechaTerminacion: string | null;
   fechaActaFinal: string | null;
   motivoAnulacion: string | null;
@@ -194,6 +202,7 @@ export interface ContratoPeticion {
   numeroPagos: number | null;
   fechaSuscripcion: string | null;
   fechaInicio: string | null;
+  fechaTerminacionPactada: string | null;
   fechaTerminacion: string | null;
   presupuesto: PresupuestoPeticion;
 }
@@ -379,6 +388,28 @@ export function valorInicial(valorSinIva: number | null, iva: number | null): nu
     return null;
   }
   return Math.round((valorSinIva + iva) * 100) / 100;
+}
+
+/**
+ * Fecha de terminación pactada sugerida (`CalculadoraResumen.sumarDiasComerciales` del backend): último
+ * día de un plazo de `dias` días que empieza en `inicio`, contado en meses comerciales de 30 días. El 31
+ * cuenta como 30 y, si el resultado cae en un día que el mes no tiene (30 de febrero), se toma el último
+ * día del mes. Ej.: inicio 2026-01-16 y 90 días → 2026-04-15. Fechas AAAA-MM-DD; null sin inicio o plazo.
+ */
+export function terminacionPactadaSugerida(inicio: string | null, dias: number | null): string | null {
+  const partes = /^(\d{4})-(\d{2})-(\d{2})$/.exec(inicio ?? '');
+  if (!partes || dias === null || !Number.isInteger(dias) || dias <= 0) {
+    return null;
+  }
+  const base = Number(partes[1]) * 360 + (Number(partes[2]) - 1) * 30 + (Math.min(Number(partes[3]), 30) - 1);
+  const fin = base + dias - 1;
+  const anio = Math.floor(fin / 360);
+  const resto = fin % 360;
+  const mes = Math.floor(resto / 30) + 1;
+  const diasDelMes = new Date(Date.UTC(anio, mes, 0)).getUTCDate();
+  const dia = Math.min((resto % 30) + 1, diasDelMes);
+  const dos = (n: number) => String(n).padStart(2, '0');
+  return `${anio}-${dos(mes)}-${dos(dia)}`;
 }
 
 /** Porcentaje del anticipo sobre el valor inicial, con 2 decimales. */

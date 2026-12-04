@@ -33,6 +33,7 @@ const RESUMEN: ResumenContrato = {
   avancePresupuestalProgramado: 50,
   avancePresupuestalReal: 33.33,
   fechaTerminacionEstimada: '2026-05-30',
+  fechaTerminacionPactadaSugerida: '2026-05-30',
   semestreFinalizacion: '2026-1',
 };
 

@@ -61,6 +61,7 @@ import {
   esSerieDeConvenio,
   porcentajeAnticipo,
   rolesAdmitidos,
+  terminacionPactadaSugerida,
   valorInicial,
 } from '../../modelos/contrato';
 import {
@@ -162,10 +163,25 @@ export const SECCIONES: readonly Seccion[] = [
   {
     id: 'fechas',
     titulo: 'Fechas y cierre',
-    campos: ['FECHA_SUSCRIPCION', 'FECHA_INICIO', 'FECHA_TERMINACION', 'FECHA_ACTA_FINAL', 'FECHA_CERTIFICACION_PAGO'],
-    // Completa cuando el ciclo de vida llega a liquidado; la certificación de pago no lo decide.
+    campos: [
+      'FECHA_SUSCRIPCION',
+      'FECHA_INICIO',
+      'FECHA_TERMINACION_PACTADA',
+      'FECHA_TERMINACION',
+      'FECHA_ACTA_FINAL',
+      'FECHA_CERTIFICACION_PAGO',
+    ],
+    // Completa cuando el ciclo de vida llega a liquidado; ni la terminación pactada ni la
+    // certificación de pago lo deciden.
     requisitos: ['fechaSuscripcion', 'fechaInicio', 'fechaTerminacion', 'fechaActaFinal'],
-    controles: ['fechaSuscripcion', 'fechaInicio', 'fechaTerminacion', 'fechaActaFinal', 'fechaCertificacionPago'],
+    controles: [
+      'fechaSuscripcion',
+      'fechaInicio',
+      'fechaTerminacionPactada',
+      'fechaTerminacion',
+      'fechaActaFinal',
+      'fechaCertificacionPago',
+    ],
   },
   { id: 'adiciones', titulo: 'Adiciones (otrosíes)', campos: ['MODIFICACIONES'], requisitos: [], controles: [], opcional: true },
   { id: 'resumen', titulo: 'Resumen calculado', campos: [], requisitos: [], controles: [], soloConsulta: true },
@@ -289,6 +305,15 @@ export class ContratoExpedienteComponent implements OnInit, ConCambiosSinGuardar
   protected readonly polizas = signal<Poliza[]>([]);
   /** Valores del formulario como señal (se actualiza tras cada ajuste de campos dependientes). */
   protected readonly valores = signal<ValoresContrato>(this.formulario.getRawValue());
+  /**
+   * Terminación pactada sugerida con lo escrito: inicio + plazo total (plazo + días de las adiciones)
+   * en meses comerciales de 30 días. Solo es una ayuda: el dato oficial es el que escribe el abogado.
+   */
+  protected readonly pactadaSugerida = computed(() => {
+    const v = this.valores();
+    const plazo = v.plazoDias === null ? null : Number(v.plazoDias) + (this.contrato()?.resumen?.adicionesDias ?? 0);
+    return terminacionPactadaSugerida(v.fechaInicio || null, plazo);
+  });
   protected readonly guardando = signal(false);
   protected readonly intentos = signal(0);
   protected readonly errorGeneral = signal<string | null>(null);
@@ -561,6 +586,7 @@ export class ContratoExpedienteComponent implements OnInit, ConCambiosSinGuardar
       }
     };
     habilitar(c.fechaInicio, v.fechaSuscripcion);
+    habilitar(c.fechaTerminacionPactada, c.fechaInicio.value);
     habilitar(c.fechaTerminacion, c.fechaInicio.value);
     if (this.esAdmin()) {
       habilitar(c.fechaActaFinal, c.fechaTerminacion.value);
@@ -609,6 +635,18 @@ export class ContratoExpedienteComponent implements OnInit, ConCambiosSinGuardar
     }
   }
 
+  /** Copia la terminación pactada sugerida en el campo; se guarda con el contrato. */
+  protected usarPactadaSugerida(): void {
+    const sugerida = this.pactadaSugerida();
+    const control = this.formulario.controls.fechaTerminacionPactada;
+    if (!sugerida || control.disabled) {
+      return;
+    }
+    control.setValue(sugerida);
+    control.markAsDirty();
+    control.markAsTouched();
+  }
+
   /**
    * Botón de la sección de seguimiento: guarda el contrato con el tipo de seguimiento nuevo y abre el
    * registro del supervisor o interventor. Si el contrato aún no está suscrito y ya se escribió la
@@ -637,12 +675,20 @@ export class ContratoExpedienteComponent implements OnInit, ConCambiosSinGuardar
       ? {
           fechaSuscripcion: escrito.fechaSuscripcion,
           fechaInicio: escrito.fechaInicio,
+          fechaTerminacionPactada: escrito.fechaTerminacionPactada,
           fechaTerminacion: escrito.fechaTerminacion,
           fechaActaFinal: escrito.fechaActaFinal,
         }
       : null;
     const v = pendientes
-      ? { ...escrito, fechaSuscripcion: '', fechaInicio: '', fechaTerminacion: '', fechaActaFinal: '' }
+      ? {
+          ...escrito,
+          fechaSuscripcion: '',
+          fechaInicio: '',
+          fechaTerminacionPactada: '',
+          fechaTerminacion: '',
+          fechaActaFinal: '',
+        }
       : escrito;
     const reglas = pendientes ? evaluarReglas(v, { ...this.contexto, anio: contrato.anio }) : this.reglas();
     if (this.formulario.invalid || Object.keys(reglas).length > 0) {

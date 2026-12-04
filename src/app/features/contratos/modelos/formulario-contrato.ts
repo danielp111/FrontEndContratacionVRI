@@ -48,6 +48,7 @@ export function crearFormularioContrato() {
       numeroPagos: numero([Validators.min(0), Validators.max(LIMITES_CONTRATO.numeroPagos), entero]),
       fechaSuscripcion: fecha(),
       fechaInicio: fecha(),
+      fechaTerminacionPactada: fecha(),
       fechaTerminacion: fecha(),
       fechaActaFinal: fecha(),
       fechaCertificacionPago: fecha(),
@@ -93,6 +94,7 @@ export function valoresDesdeContrato(c: Contrato): ValoresContrato {
     numeroPagos: c.numeroPagos,
     fechaSuscripcion: c.fechaSuscripcion ?? '',
     fechaInicio: c.fechaInicio ?? '',
+    fechaTerminacionPactada: c.fechaTerminacionPactada ?? '',
     fechaTerminacion: c.fechaTerminacion ?? '',
     fechaActaFinal: c.fechaActaFinal ?? '',
     fechaCertificacionPago: p.fechaCertificacionPago ?? '',
@@ -136,6 +138,7 @@ export function aPeticion(v: ValoresContrato): ContratoPeticion {
     numeroPagos: numeroONulo(v.numeroPagos),
     fechaSuscripcion: v.fechaSuscripcion || null,
     fechaInicio: v.fechaInicio || null,
+    fechaTerminacionPactada: v.fechaTerminacionPactada || null,
     fechaTerminacion: v.fechaTerminacion || null,
     presupuesto: {
       rubroId: v.rubro?.id ?? null,
@@ -243,6 +246,7 @@ export function evaluarReglas(v: ValoresContrato, ctx: ContextoReglas): ErroresR
     errores.fechaSuscripcion = `La fecha de suscripción debe estar dentro de la vigencia ${ctx.anio}.`;
   }
   encadenar(errores, v, 'fechaInicio', 'fechaSuscripcion', 'la suscripción');
+  encadenar(errores, v, 'fechaTerminacionPactada', 'fechaInicio', 'el inicio');
   encadenar(errores, v, 'fechaTerminacion', 'fechaInicio', 'el inicio');
   encadenar(errores, v, 'fechaActaFinal', 'fechaTerminacion', 'la terminación');
 
@@ -283,7 +287,7 @@ function mensajeDocumentosSuscripcion(faltaCdp: boolean, faltaUnspsc: boolean): 
 function encadenar(
   errores: ErroresReglas,
   v: ValoresContrato,
-  campo: 'fechaInicio' | 'fechaTerminacion' | 'fechaActaFinal',
+  campo: 'fechaInicio' | 'fechaTerminacionPactada' | 'fechaTerminacion' | 'fechaActaFinal',
   anterior: 'fechaSuscripcion' | 'fechaInicio' | 'fechaTerminacion',
   nombreAnterior: string,
 ): void {
@@ -293,7 +297,9 @@ function encadenar(
   if (!v[anterior]) {
     errores[campo] = `Registre primero la fecha de ${nombreAnterior.replace(/^(la|el) /, '')}.`;
   } else if (v[campo] < v[anterior]) {
-    errores[campo] = `No puede ser anterior a ${nombreAnterior} (${formatearFecha(v[anterior])}).`;
+    // "a el inicio" se contrae: "al inicio".
+    const destino = nombreAnterior.startsWith('el ') ? `al ${nombreAnterior.slice(3)}` : `a ${nombreAnterior}`;
+    errores[campo] = `No puede ser anterior ${destino} (${formatearFecha(v[anterior])}).`;
   }
 }
 
@@ -318,6 +324,7 @@ const CAMPOS_FORMULARIO = new Set<string>(Object.keys(crearFormularioContrato().
 const POR_FECHA: Record<string, CampoFormulario> = {
   suscripción: 'fechaSuscripcion',
   inicio: 'fechaInicio',
+  'terminación pactada': 'fechaTerminacionPactada',
   terminación: 'fechaTerminacion',
   'acta final': 'fechaActaFinal',
 };
@@ -343,7 +350,7 @@ const PATRONES: readonly [RegExp, CampoFormulario | 'seguimiento'][] = [
 
 export function campoDeMensaje(mensaje: string): CampoFormulario | 'seguimiento' | null {
   const m = mensaje.toLowerCase();
-  const fecha = /^la fecha de (suscripción|inicio|terminación|acta final)/.exec(m);
+  const fecha = /^la fecha de (suscripción|inicio|terminación pactada|terminación|acta final)/.exec(m);
   if (fecha) {
     return POR_FECHA[fecha[1]];
   }

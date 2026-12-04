@@ -63,6 +63,7 @@ export type CampoObservable =
   | 'NUMERO_PAGOS'
   | 'FECHA_SUSCRIPCION'
   | 'FECHA_INICIO'
+  | 'FECHA_TERMINACION_PACTADA'
   | 'FECHA_TERMINACION'
   | 'FECHA_ACTA_FINAL'
   | 'RUBRO'

@@ -1,4 +1,5 @@
 import { contrato } from '../datos-prueba';
+import { terminacionPactadaSugerida } from './contrato';
 import {
   ContextoReglas,
   aPeticion,
@@ -45,6 +46,17 @@ describe('formulario del contrato', () => {
     );
   });
 
+  it('la terminación pactada exige el inicio y no puede ser anterior a él', () => {
+    expect(evaluarReglas({ ...base(), fechaTerminacionPactada: '2026-05-01' }, contexto()).fechaTerminacionPactada).toBe(
+      'Registre primero la fecha de inicio.',
+    );
+    const v = { ...base(), fechaSuscripcion: '2026-02-01', fechaInicio: '2026-02-05' };
+    expect(evaluarReglas({ ...v, fechaTerminacionPactada: '2026-02-04' }, contexto()).fechaTerminacionPactada).toBe(
+      'No puede ser anterior al inicio (05/02/2026).',
+    );
+    expect(evaluarReglas({ ...v, fechaTerminacionPactada: '2026-06-04' }, contexto()).fechaTerminacionPactada).toBeUndefined();
+  });
+
   it('con suscripción exige el contrato completo y el supervisor', () => {
     const r = evaluarReglas({ ...base(), fechaSuscripcion: '2026-02-01' }, contexto({ rolesFaltantes: () => ['SUPERVISOR'] }));
     expect(r.contratista).toBe('Es obligatorio para registrar la suscripción.');
@@ -89,7 +101,10 @@ describe('formulario del contrato', () => {
       entidadFinanciadora: { id: 5, texto: 'Ministerio' },
       paa: '  ',
       fechaSuscripcion: '',
+      fechaTerminacionPactada: '2026-06-04',
     });
+    expect(peticion.fechaTerminacionPactada).toBe('2026-06-04');
+    expect(aPeticion(base()).fechaTerminacionPactada).toBeNull();
     expect(peticion.contratistaId).toBe(9);
     expect(peticion.presupuesto.rubroId).toBe(3);
     expect(peticion.presupuesto.entidadFinanciadoraId).toBeNull();
@@ -101,6 +116,10 @@ describe('formulario del contrato', () => {
     expect(campoDeClave('presupuesto.rubroId')).toBe('rubro');
     expect(campoDeClave('objeto')).toBe('objeto');
     expect(campoDeMensaje('La fecha de inicio exige la fecha de suscripción')).toBe('fechaInicio');
+    expect(campoDeMensaje('La fecha de terminación pactada exige la fecha de inicio')).toBe('fechaTerminacionPactada');
+    expect(campoDeMensaje('La fecha de terminación (01/02/2026) no puede ser anterior a la fecha de inicio (05/02/2026)')).toBe(
+      'fechaTerminacion',
+    );
     expect(campoDeMensaje("El anticipo 'ANTICIPO' exige su valor")).toBe('valorAnticipo');
     expect(campoDeMensaje('La descripción de otra clase de contrato solo aplica cuando la clase es 30 OTROS')).toBe('otraClase');
     expect(camposFaltantesDeMensaje('Para registrar la suscripción faltan: contratista, plazo, supervisor')).toEqual([
@@ -108,5 +127,18 @@ describe('formulario del contrato', () => {
       'plazoDias',
       'seguimiento',
     ]);
+  });
+
+  it('sugiere la terminación pactada con meses comerciales de 30 días, como el backend', () => {
+    // Mismos casos que CalculadoraFilaSireciTest del backend.
+    expect(terminacionPactadaSugerida('2024-08-14', 120)).toBe('2024-12-13');
+    expect(terminacionPactadaSugerida('2026-01-16', 90)).toBe('2026-04-15');
+    expect(terminacionPactadaSugerida('2024-04-08', 990)).toBe('2027-01-07');
+    expect(terminacionPactadaSugerida('2026-09-14', 99)).toBe('2026-12-22');
+    expect(terminacionPactadaSugerida('2026-01-31', 30)).toBe('2026-02-28');
+    expect(terminacionPactadaSugerida('2026-03-01', 1)).toBe('2026-03-01');
+    expect(terminacionPactadaSugerida(null, 90)).toBeNull();
+    expect(terminacionPactadaSugerida('2026-03-01', null)).toBeNull();
+    expect(terminacionPactadaSugerida('2026-03-01', 0)).toBeNull();
   });
 });

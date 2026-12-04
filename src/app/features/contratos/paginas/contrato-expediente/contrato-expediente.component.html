@@ -753,6 +753,7 @@
             <h2 class="seccion__titulo" id="titulo-fechas">Fechas y cierre</h2>
             <p class="form-text mt-0">
               Se registran en orden: suscripción, inicio, terminación y acta final. El estado del contrato sale de estas fechas.
+              La terminación pactada es la del acta de inicio y las prórrogas; la terminación es la real.
             </p>
             <div class="row g-3">
               <div class="col-sm-6 col-lg-4">
@@ -798,6 +799,46 @@
               </div>
               <div class="col-sm-6 col-lg-4">
                 <div class="etiqueta-campo">
+                  <label class="form-label" for="c-terminacion-pactada">Fecha de terminación pactada</label>
+                  <app-boton-observaciones campo="FECHA_TERMINACION_PACTADA" />
+                </div>
+                <input
+                  id="c-terminacion-pactada"
+                  class="form-control"
+                  type="date"
+                  formControlName="fechaTerminacionPactada"
+                  [attr.min]="valores().fechaInicio || null"
+                  [class.is-invalid]="mensajeError('fechaTerminacionPactada')"
+                  [attr.aria-invalid]="mensajeError('fechaTerminacionPactada') ? true : null"
+                  aria-describedby="c-terminacion-pactada-ayuda c-terminacion-pactada-error"
+                />
+                <div id="c-terminacion-pactada-ayuda" class="form-text">
+                  @if (pactadaSugerida(); as sugerida) {
+                    Actualícela con cada prórroga: es la que se reporta al SIRECI. Sugerida con meses de 30 días:
+                    {{ formatearFecha(sugerida) }}.
+                  } @else {
+                    La del acta de inicio y las prórrogas; es la que se reporta al SIRECI. Se habilita con la fecha de inicio.
+                  }
+                </div>
+                @if (
+                  pactadaSugerida() &&
+                  pactadaSugerida() !== valores().fechaTerminacionPactada &&
+                  formulario.controls.fechaTerminacionPactada.enabled
+                ) {
+                  <button type="button" class="btn btn-terciario btn-sm px-0" (click)="usarPactadaSugerida()">
+                    Usar la fecha sugerida
+                  </button>
+                }
+                <div
+                  id="c-terminacion-pactada-error"
+                  class="invalid-feedback"
+                  [class.d-block]="mensajeError('fechaTerminacionPactada')"
+                >
+                  {{ mensajeError('fechaTerminacionPactada') }}
+                </div>
+              </div>
+              <div class="col-sm-6 col-lg-4">
+                <div class="etiqueta-campo">
                   <label class="form-label" for="c-terminacion">Fecha de terminación</label>
                   <app-boton-observaciones campo="FECHA_TERMINACION" />
                 </div>
@@ -813,7 +854,7 @@
                 />
                 <div id="c-terminacion-ayuda" class="form-text">
                   @if (c.resumen?.fechaTerminacionEstimada; as estimada) {
-                    Estimada: {{ formatearFecha(estimada) }}.
+                    La real. Estimada: {{ formatearFecha(estimada) }}.
                   } @else {
                     Se habilita con la fecha de inicio.
                   }
