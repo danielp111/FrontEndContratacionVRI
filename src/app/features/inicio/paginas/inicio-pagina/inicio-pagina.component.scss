@@ -21,32 +21,56 @@
 }
 
 .proposito {
-  margin-top: 16px;
+  margin-top: 0;
 
-  .titulo-seccion {
-    margin-bottom: 12px;
+  &__lema {
+    margin-bottom: 16px;
+    font-family: var(--vri-fuente-titulos);
+    font-size: 18px;
+    line-height: 26px;
+    font-weight: 600;
+    color: var(--vri-primario);
+  }
+}
+
+// Tres ventajas en paneles azules (tono 90 del azul terciario, texto en tono 10: contraste AA) con ícono grande.
+.ventajas {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+  gap: 16px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.ventaja {
+  display: flex;
+  flex-direction: column;
+  padding: 20px;
+  border-radius: var(--vri-radio-md);
+  background: var(--vri-terciario-90);
+  color: var(--vri-terciario-10);
+
+  &__icono {
+    margin-bottom: 8px;
+    font-size: 48px;
+    line-height: 1;
+    color: var(--vri-terciario-30);
   }
 
-  &__lista {
-    display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
-    gap: 12px 24px;
+  &__titulo {
+    margin-bottom: 8px;
+    font-family: var(--vri-fuente-titulos);
+    font-size: 18px;
+    line-height: 22.5px;
+    font-weight: 600;
+    color: var(--vri-terciario-10);
+  }
+
+  &__texto {
     margin: 0;
-    padding: 0;
-    list-style: none;
-
-    li {
-      display: flex;
-      align-items: flex-start;
-      gap: 8px;
-    }
-
-    .material-symbols-outlined {
-      flex: 0 0 auto;
-      font-size: 20px;
-      line-height: 26px;
-      color: var(--vri-primario);
-    }
+    text-align: justify;
+    hyphens: auto;
   }
 }
 

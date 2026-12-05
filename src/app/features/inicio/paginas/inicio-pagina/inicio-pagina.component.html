@@ -1,34 +1,38 @@
-<h1 class="vri-titulo-pagina"><span>Inicio</span></h1>
-
 @if (!esAdmin()) {
+  <h1 class="vri-titulo-pagina"><span>Inicio</span></h1>
   <p>Aquí verá el resumen de sus contratos y las tareas pendientes.</p>
 } @else {
-  <!-- Propósito del sistema -->
-  <section class="card proposito" aria-labelledby="titulo-proposito">
+  <!-- Sin título visible: el H1 queda para los lectores de pantalla y la página abre con el propósito. -->
+  <h1 class="visually-hidden">Inicio</h1>
+
+  <!-- Propósito del sistema, contado desde lo que gana la Vicerrectoría -->
+  <section class="card proposito" aria-label="Propósito del sistema">
     <div class="card-body">
-      <h2 class="titulo-seccion" id="titulo-proposito">
-        <span class="material-symbols-outlined" aria-hidden="true">info</span>Para qué sirve este sistema
-      </h2>
-      <p>
-        Registra la contratación directa de la Vicerrectoría de Investigaciones de la Universidad del Cauca. Reemplaza el
-        libro de cálculo compartido por una sola base de datos, con usuarios, permisos y validaciones.
+      <p class="proposito__lema">
+        Cada contrato de la Vicerrectoría de Investigaciones, en un solo lugar y al día: desde que se pide el número hasta
+        su liquidación.
       </p>
-      <ul class="proposito__lista">
-        <li>
-          <span class="material-symbols-outlined" aria-hidden="true">tag</span>
-          <span>Asigna el número del contrato por serie documental, sin repetir ni saltar números.</span>
+      <ul class="ventajas">
+        <li class="ventaja">
+          <span class="material-symbols-outlined ventaja__icono" aria-hidden="true">verified</span>
+          <h2 class="ventaja__titulo">Información confiable</h2>
+          <p class="ventaja__texto">
+            Cada dato se registra una sola vez y el sistema revisa que el contrato esté completo antes de avanzar. Las observaciones quedan junto al dato que hay que corregir.
+          </p>
         </li>
-        <li>
-          <span class="material-symbols-outlined" aria-hidden="true">description</span>
-          <span>Acompaña el trámite precontractual y contractual hasta el acta de inicio.</span>
+        <li class="ventaja">
+          <span class="material-symbols-outlined ventaja__icono" aria-hidden="true">monitoring</span>
+          <h2 class="ventaja__titulo">Recursos bajo control</h2>
+          <p class="ventaja__texto">
+            Pagos, saldo y avance de cada contrato siempre a la vista, sin hacer cuentas a mano. Cada abogado lleva sus contratos y el administrador los ve todos juntos.
+          </p>
         </li>
-        <li>
-          <span class="material-symbols-outlined" aria-hidden="true">payments</span>
-          <span>Controla la ejecución: pagos, adiciones, saldo y avances, hasta la liquidación.</span>
-        </li>
-        <li>
-          <span class="material-symbols-outlined" aria-hidden="true">summarize</span>
-          <span>Genera el reporte SIRECI para la Contraloría y prepara la publicación en SECOP II.</span>
+        <li class="ventaja">
+          <span class="material-symbols-outlined ventaja__icono" aria-hidden="true">event_available</span>
+          <h2 class="ventaja__titulo">Cumplimiento a tiempo</h2>
+          <p class="ventaja__texto">
+            El reporte mensual para la Contraloría sale listo con los datos ya registrados en el sistema, sin volver a digitarlos, con menos riesgo de errores y de sanciones.
+          </p>
         </li>
       </ul>
     </div>

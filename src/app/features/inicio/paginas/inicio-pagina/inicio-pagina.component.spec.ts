@@ -43,7 +43,11 @@ describe('InicioPaginaComponent', () => {
     http.expectOne(url).flush([]);
     await fixture.whenStable();
 
-    expect(elemento.querySelector('#titulo-proposito')!.textContent).toContain('Para qué sirve este sistema');
+    // Sin el título "Inicio" visible ni el encabezado del propósito: abre con los beneficios.
+    expect(elemento.querySelector('h1')!.classList).toContain('visually-hidden');
+    expect(elemento.textContent).not.toContain('Para qué sirve');
+    expect(elemento.querySelector('.proposito')!.textContent).toContain('Información confiable');
+    expect(elemento.querySelector('.proposito')!.textContent).not.toMatch(/libro|excel|hoja de cálculo/i);
     const estados = [...elemento.querySelectorAll('.estado .vri-estado')].map((e) => e.textContent!.trim());
     expect(estados).toEqual(['En trámite', 'Suscrito', 'En ejecución', 'Terminado', 'Liquidado', 'Anulado']);
     expect(elemento.querySelector('.estado .vri-estado')!.className).toContain('vri-estado--en-tramite');
@@ -86,6 +90,7 @@ describe('InicioPaginaComponent', () => {
     await iniciar('ABOGADO');
     http.expectNone(url);
     expect(elemento.textContent).toContain('Aquí verá el resumen de sus contratos');
+    expect(elemento.querySelector('h1')!.textContent).toBe('Inicio');
     expect(elemento.querySelector('.estado')).toBeNull();
   });
 });
