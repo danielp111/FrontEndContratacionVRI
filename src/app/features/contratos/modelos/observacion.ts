@@ -43,6 +43,19 @@ export interface ConteoObservaciones {
   porCampo: Record<string, ConteoCampo>;
 }
 
+/**
+ * `PendientesPorTipoDTORespuesta`: observaciones pendientes de un tipo de contrato y en cuántos
+ * contratos están. Solo llegan los tipos que tienen alguna, más pendientes primero.
+ */
+export interface PendientesPorTipo {
+  tipoContratoId: number;
+  tipoContratoNombre: string;
+  /** Serie documental del tipo ("6.1-17.13"). */
+  serieCodigo: string;
+  pendientes: number;
+  contratos: number;
+}
+
 export const CONTEO_VACIO: ConteoObservaciones = { total: 0, pendientes: 0, porCampo: {} };
 
 export const TEXTO_OBSERVACION_MAX = 390;

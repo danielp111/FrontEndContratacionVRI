@@ -1,2 +1,128 @@
-<h1 class="vri-titulo-pagina"><span>Inicio</span></h1>
-<p>Aquí verá el resumen de sus contratos y las tareas pendientes.</p>
+@if (!esAdmin()) {
+  <h1 class="vri-titulo-pagina"><span>Inicio</span></h1>
+  <p>Aquí verá el resumen de sus contratos y las tareas pendientes.</p>
+} @else {
+  <!-- Sin título visible: el H1 queda para los lectores de pantalla y la página abre con el propósito. -->
+  <h1 class="visually-hidden">Inicio</h1>
+
+  <!-- Propósito del sistema, contado desde lo que gana la Vicerrectoría -->
+  <section class="card proposito" aria-label="Propósito del sistema">
+    <div class="card-body">
+      <p class="proposito__lema">
+        Cada contrato de la Vicerrectoría de Investigaciones, en un solo lugar y al día: desde que se pide el número hasta
+        su liquidación.
+      </p>
+      <ul class="ventajas">
+        <li class="ventaja">
+          <span class="material-symbols-outlined ventaja__icono" aria-hidden="true">verified</span>
+          <h2 class="ventaja__titulo">Información confiable</h2>
+          <p class="ventaja__texto">
+            Cada dato se registra una sola vez y el sistema revisa que el contrato esté completo antes de avanzar. Las observaciones quedan junto al dato que hay que corregir.
+          </p>
+        </li>
+        <li class="ventaja">
+          <span class="material-symbols-outlined ventaja__icono" aria-hidden="true">monitoring</span>
+          <h2 class="ventaja__titulo">Recursos bajo control</h2>
+          <p class="ventaja__texto">
+            Pagos, saldo y avance de cada contrato siempre a la vista, sin hacer cuentas a mano. Cada abogado lleva sus contratos y el administrador los ve todos juntos.
+          </p>
+        </li>
+        <li class="ventaja">
+          <span class="material-symbols-outlined ventaja__icono" aria-hidden="true">event_available</span>
+          <h2 class="ventaja__titulo">Cumplimiento a tiempo</h2>
+          <p class="ventaja__texto">
+            El reporte mensual para la Contraloría sale listo con los datos ya registrados en el sistema, sin volver a digitarlos, con menos riesgo de errores y de sanciones.
+          </p>
+        </li>
+      </ul>
+    </div>
+  </section>
+
+  <!-- Estados del contrato -->
+  <section class="bloque" aria-labelledby="titulo-estados">
+    <h2 class="titulo-seccion" id="titulo-estados">
+      <span class="material-symbols-outlined" aria-hidden="true">conversion_path</span>Estados de un contrato
+    </h2>
+    <p class="bloque__ayuda">
+      El estado no se elige: el sistema lo calcula con las fechas del contrato. Anular es la única acción explícita.
+    </p>
+    <ol class="row g-3 tarjetas">
+      @for (e of estados; track e.estado) {
+        <li class="col-md-6 col-xl-4">
+          <article class="card estado h-100" [attr.aria-labelledby]="'estado-' + e.estado">
+            <div class="card-body">
+              <div class="estado__encabezado">
+                <span class="material-symbols-outlined estado__icono" aria-hidden="true">{{ e.icono }}</span>
+                <h3 class="estado__titulo" [id]="'estado-' + e.estado">
+                  <span [class]="'vri-estado ' + claseEstado(e.estado)">{{ etiquetasEstado[e.estado] }}</span>
+                </h3>
+              </div>
+              <p class="estado__descripcion">{{ e.descripcion }}</p>
+              <p class="estado__paso">{{ e.paso }}</p>
+            </div>
+          </article>
+        </li>
+      }
+    </ol>
+  </section>
+
+  <!-- Observaciones pendientes por tipo de contrato -->
+  <section class="bloque" aria-labelledby="titulo-observaciones">
+    <div class="bloque__encabezado">
+      <h2 class="titulo-seccion" id="titulo-observaciones">
+        <span class="material-symbols-outlined" aria-hidden="true">rate_review</span>Observaciones por resolver
+      </h2>
+      @if (!cargando() && !errorCarga() && totalPendientes() > 0) {
+        <p class="bloque__total">
+          {{ formatearNumero(totalPendientes()) }} en total.
+          <a routerLink="/contratos">Ir a los contratos</a>
+        </p>
+      }
+    </div>
+
+    @if (cargando()) {
+      <div class="estado-carga" role="status">
+        <span class="spinner-border spinner-border-sm" aria-hidden="true"></span>
+        Cargando las observaciones pendientes…
+      </div>
+    } @else if (errorCarga(); as error) {
+      <div class="vri-alerta vri-alerta--error" role="alert">
+        <span class="material-symbols-outlined vri-alerta__icono" aria-hidden="true">error</span>
+        <div class="vri-alerta__cuerpo">
+          <p class="vri-alerta__titulo">No se pudieron cargar las observaciones pendientes</p>
+          <p class="vri-alerta__texto">{{ error.mensaje }}</p>
+        </div>
+      </div>
+      <button type="button" class="btn btn-secundario" (click)="cargar()">
+        <span class="material-symbols-outlined" aria-hidden="true">refresh</span>Intentar de nuevo
+      </button>
+    } @else {
+      <ul class="row g-3 tarjetas">
+        @for (p of pendientes(); track p.tipoContratoId) {
+          <li class="col-sm-6 col-lg-4 col-xxl-3">
+            <article class="card pendiente h-100" [attr.aria-label]="p.tipoContratoNombre + ': ' + p.pendientes + (p.pendientes === 1 ? ' observación pendiente' : ' observaciones pendientes')">
+              <div class="card-body">
+                <p class="pendiente__cifra">{{ formatearNumero(p.pendientes) }}</p>
+                <p class="pendiente__unidad">{{ p.pendientes === 1 ? 'observación pendiente' : 'observaciones pendientes' }}</p>
+                <h3 class="pendiente__tipo">{{ p.tipoContratoNombre }}</h3>
+                <p class="pendiente__detalle">
+                  Serie {{ p.serieCodigo }} · en {{ p.contratos }} {{ p.contratos === 1 ? 'contrato' : 'contratos' }}
+                </p>
+              </div>
+            </article>
+          </li>
+        } @empty {
+          <li class="col-12">
+            <div class="vri-alerta vri-alerta--exito mb-0" role="status">
+              <span class="material-symbols-outlined vri-alerta__icono" aria-hidden="true">check_circle</span>
+              <div class="vri-alerta__cuerpo">
+                <p class="vri-alerta__titulo">No hay observaciones por resolver</p>
+                <p class="vri-alerta__texto">Todas las observaciones de los contratos están resueltas.</p>
+              </div>
+            </div>
+          </li>
+        }
+      </ul>
+    }
+  </section>
+}
