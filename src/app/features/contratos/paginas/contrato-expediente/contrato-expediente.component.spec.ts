@@ -257,6 +257,17 @@ describe('ContratoExpedienteComponent', () => {
     expect(raiz().textContent).toContain('Sin cambios pendientes');
   });
 
+  it('los valores en pesos no admiten centavos', async () => {
+    await abrir();
+    expect(campo('c-valor').getAttribute('step')).toBe('1');
+    await escribir('c-valor', '1500000.50');
+    await escribir('c-iva', '285000');
+    await enviar();
+    expect(error('c-valor')).toBe('Escriba el valor en pesos, sin centavos.');
+    expect(error('c-iva')).toBe('');
+    http.expectNone((r) => r.method === 'PUT');
+  });
+
   it('muestra junto al campo el error que devuelve el backend', async () => {
     await abrir(contrato({ contratistaId: 9, contratistaNombre: 'LUIS RUIZ', contratistaDocumento: '1061' }));
     await escribir('c-objeto', 'Otro objeto');

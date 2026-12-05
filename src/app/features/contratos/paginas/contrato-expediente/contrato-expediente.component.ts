@@ -613,7 +613,7 @@ export class ContratoExpedienteComponent implements OnInit, ConCambiosSinGuardar
       if (errores['min']) return campo === 'plazoDias' ? 'El plazo debe ser de al menos 1 día.' : 'No puede ser negativo.';
       if (errores['max']) return campo === 'numeroPagos' ? 'Admite máximo 999 pagos.' : 'El valor es demasiado grande.';
       if (errores['entero']) return 'Escriba un número entero.';
-      if (errores['decimales']) return 'Admite máximo 2 decimales.';
+      if (errores['centavos']) return 'Escriba el valor en pesos, sin centavos.';
     }
     return this.reglas()[campo] ?? null;
   }

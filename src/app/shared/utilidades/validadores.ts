@@ -23,10 +23,13 @@ export function textoONulo(valor: string | null | undefined): string | null {
   return texto === '' ? null : texto;
 }
 
-/** Números con máximo 2 decimales, como `@Digits(fraction = 2)` del backend. Devuelve `decimales`. */
-export function dosDecimales(control: AbstractControl<number | null>): ValidationErrors | null {
+/**
+ * Valores en pesos enteros, sin centavos, como `@Digits(fraction = 0)` del backend (valor sin IVA, IVA,
+ * anticipo, CDP, RP, adición y pago). Devuelve `centavos`.
+ */
+export function pesosEnteros(control: AbstractControl<number | null>): ValidationErrors | null {
   const v = control.value;
-  return v === null || Math.abs(Math.round(v * 100) - v * 100) < 1e-6 ? null : { decimales: true };
+  return v === null || Number.isInteger(v) ? null : { centavos: true };
 }
 
 /** Números enteros (días, cantidades). Devuelve `entero`. */

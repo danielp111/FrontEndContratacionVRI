@@ -6,7 +6,7 @@ import { aErrorRespuesta } from '@core/modelos/error-respuesta';
 import { NotificacionService } from '@core/notificaciones/notificacion.service';
 import { CatalogoItem } from '@features/maestros/catalogos/modelos/catalogo';
 import { formatearFecha, formatearNumero, formatearPesos } from '@shared/utilidades/formato';
-import { dosDecimales, entero, textoONulo, textoRecortado } from '@shared/utilidades/validadores';
+import { pesosEnteros, entero, textoONulo, textoRecortado } from '@shared/utilidades/validadores';
 
 import {
   DATOS_TIPO_ADICION,
@@ -57,7 +57,7 @@ export class SeccionAdicionesComponent {
       Validators.required,
       Validators.min(0.01),
       Validators.max(LIMITES_CONTRATO.valorMaximo),
-      dosDecimales,
+      pesosEnteros,
     ]),
     dias: new FormControl<number | null>(null, [Validators.required, Validators.min(1), entero]),
     fecha: new FormControl('', {
@@ -175,7 +175,7 @@ export class SeccionAdicionesComponent {
         if (e['required']) return 'Escriba el valor de la adición.';
         if (e['min']) return 'El valor debe ser mayor que cero.';
         if (e['max']) return 'El valor es demasiado grande.';
-        return 'Admite máximo 2 decimales.';
+        return 'Escriba el valor en pesos, sin centavos.';
       case 'dias':
         if (e['required']) return 'Escriba los días de la prórroga.';
         if (e['min']) return 'Los días deben ser al menos 1.';
