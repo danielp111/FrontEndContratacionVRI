@@ -5,7 +5,7 @@ import { Modal } from 'bootstrap';
 import { aErrorRespuesta } from '@core/modelos/error-respuesta';
 import { NotificacionService } from '@core/notificaciones/notificacion.service';
 import { formatearFecha, formatearPesos } from '@shared/utilidades/formato';
-import { dosDecimales, textoRecortado } from '@shared/utilidades/validadores';
+import { pesosEnteros, textoRecortado } from '@shared/utilidades/validadores';
 
 import {
   DocumentoPresupuestal,
@@ -65,7 +65,7 @@ export class SeccionDocumentosPresupuestalesComponent {
     valor: new FormControl<number | null>(null, [
       Validators.min(0.01),
       Validators.max(LIMITES_CONTRATO.valorMaximo),
-      dosDecimales,
+      pesosEnteros,
     ]),
     fecha: new FormControl('', { nonNullable: true }),
   });
@@ -136,7 +136,7 @@ export class SeccionDocumentosPresupuestalesComponent {
       case 'valor':
         if (e['min']) return 'El valor debe ser mayor que cero. Si no lo conoce, déjelo vacío.';
         if (e['max']) return 'El valor es demasiado grande.';
-        return 'Admite máximo 2 decimales.';
+        return 'Escriba el valor en pesos, sin centavos.';
       default:
         return 'Escriba una fecha válida.';
     }

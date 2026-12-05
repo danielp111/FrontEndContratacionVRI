@@ -121,6 +121,15 @@ describe('PagosContratoComponent', () => {
     http.expectNone((r) => r.method === 'POST');
   });
 
+  it('no envía un pago con centavos', async () => {
+    await responder(enEjecucion(), []);
+    await escribir('pago-valor', '100.50');
+    await escribir('pago-fecha', '2026-03-10');
+    await enviar();
+    expect(error('pago-valor')).toBe('Escriba el valor en pesos, sin centavos.');
+    http.expectNone((r) => r.method === 'POST');
+  });
+
   it('no envía un pago con fecha posterior al fin de la ejecución (terminación o estimada)', async () => {
     await responder(enEjecucion(), []);
     expect(campo('pago-fecha').getAttribute('max')).toBe('2026-05-30');

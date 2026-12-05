@@ -2,7 +2,7 @@ import { FormControl, FormGroup, ValidatorFn, Validators } from '@angular/forms'
 
 import { OpcionBusqueda } from '@shared/componentes/selector-busqueda/selector-busqueda.component';
 import { formatearFecha, formatearPesos } from '@shared/utilidades/formato';
-import { dosDecimales, entero, textoONulo, textoRecortado } from '@shared/utilidades/validadores';
+import { pesosEnteros, entero, textoONulo, textoRecortado } from '@shared/utilidades/validadores';
 
 import {
   ANTICIPO_NO_PACTADO,
@@ -25,7 +25,7 @@ export function crearFormularioContrato() {
   const id = () => new FormControl<number | null>(null);
   const fecha = () => new FormControl('', { nonNullable: true });
   const opcion = () => new FormControl<OpcionBusqueda | null>(null);
-  const dinero = [Validators.min(0), Validators.max(LIMITES_CONTRATO.valorMaximo), dosDecimales];
+  const dinero = [Validators.min(0), Validators.max(LIMITES_CONTRATO.valorMaximo), pesosEnteros];
 
   return new FormGroup(
     {

@@ -23,7 +23,7 @@ import { Contrato, ETIQUETAS_ESTADO, claseEstado } from '@features/contratos/mod
 import { ContratoService } from '@features/contratos/servicios/contrato.service';
 import { formatearFecha, formatearPesos, formatearPorcentaje } from '@shared/utilidades/formato';
 import { OcupaFilaDirective } from '@shared/directivas/ocupa-fila.directive';
-import { dosDecimales } from '@shared/utilidades/validadores';
+import { pesosEnteros } from '@shared/utilidades/validadores';
 
 import { FilaPago, Pago, VALOR_PAGO_MAXIMO, filasConAcumulado } from '../../modelos/pago';
 import { PagoService } from '../../servicios/pago.service';
@@ -81,7 +81,7 @@ export class PagosContratoComponent implements OnInit {
       Validators.required,
       Validators.min(0.01),
       Validators.max(VALOR_PAGO_MAXIMO),
-      dosDecimales,
+      pesosEnteros,
     ]),
     fecha: new FormControl('', { nonNullable: true, validators: Validators.required }),
   });
@@ -184,7 +184,7 @@ export class PagosContratoComponent implements OnInit {
       if (e?.['required']) return 'Escriba el valor del pago.';
       if (e?.['min']) return 'El valor debe ser mayor que cero.';
       if (e?.['max']) return 'El valor es demasiado grande.';
-      if (e?.['decimales']) return 'Admite máximo 2 decimales.';
+      if (e?.['centavos']) return 'Escriba el valor en pesos, sin centavos.';
       const disponible = this.disponible();
       const valor = this.formulario.controls.valor.value;
       if (valor !== null && disponible !== null && valor > disponible) {

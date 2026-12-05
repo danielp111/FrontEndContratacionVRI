@@ -557,6 +557,7 @@ Otras pautas:
 - Las listas desplegables muestran el texto del catálogo con su código SIRECI ("3 CÉDULA DE CIUDADANÍA").
 - Los valores calculados (valor inicial, DV, saldo, avances, nombre del rubro, datos del contratista) se muestran pero nunca se editan.
 - Montos en pesos colombianos con separador de miles (`$3.664.671.516`); fechas en formato `dd/mm/aaaa`.
+- Los valores en pesos que se escriben (valor sin IVA, IVA, anticipo, CDP, RP, adición y pago) son enteros, sin centavos, como exige el backend (`@Digits(fraction = 0)`): validador `pesosEnteros` (`shared/utilidades/validadores.ts`) y `step="1"` en el campo. Los calculados (valor diario, avances) sí muestran decimales.
 - Mostrar un aviso, sin bloquear, si el contratista ya tiene otro contrato en el año.
 - Los errores del backend se muestran junto al campo al que se refieren.
 
