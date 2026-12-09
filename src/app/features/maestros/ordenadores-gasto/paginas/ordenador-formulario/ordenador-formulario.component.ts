@@ -84,7 +84,7 @@ export class OrdenadorFormularioComponent implements OnInit {
       { nonNullable: true, validators: [textoRecortado({ obligatorio: true, max: ACTO_DELEGACION_MAX })] },
     ),
     fechaDesde: new FormControl('', { nonNullable: true, validators: [Validators.required] }),
-    fechaHasta: new FormControl('', { nonNullable: true, validators: [hastaDespuesDeDesde] }),
+    fechaHasta: new FormControl('', { nonNullable: true, validators: [Validators.required, hastaDespuesDeDesde] }),
   });
 
   protected readonly valores = toSignal(
@@ -198,6 +198,8 @@ export class OrdenadorFormularioComponent implements OnInit {
         return 'Escriba el número y la fecha de la resolución de delegación.';
       case 'fechaDesde':
         return 'Elija desde qué fecha firma.';
+      case 'fechaHasta':
+        return 'Elija hasta qué fecha firma.';
       default:
         return null;
     }
@@ -218,7 +220,7 @@ export class OrdenadorFormularioComponent implements OnInit {
       esDelegado: v.esDelegado,
       actoDelegacion: v.esDelegado ? textoONulo(v.actoDelegacion) : null,
       fechaDesde: v.fechaDesde,
-      fechaHasta: v.fechaHasta || null,
+      fechaHasta: v.fechaHasta,
     };
     const id = this.idNumerico();
     const solicitud = id === null ? this.servicio.crear(peticion) : this.servicio.actualizar(id, peticion);

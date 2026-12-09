@@ -68,6 +68,15 @@ describe('OrdenadorFormularioComponent', () => {
 
   afterEach(() => http.verify());
 
+  it('exige la fecha hasta', async () => {
+    await abrir('/catalogos/ordenadores-gasto/nuevo');
+    await estable();
+    await escribir('ordenador-desde', '2026-06-01');
+    await enviar();
+    expect(error('ordenador-hasta')).toBe('Elija hasta qué fecha firma.');
+    http.expectNone((r) => r.method === 'POST');
+  });
+
   it('valida obligatorios, el acto de delegación y el orden de las fechas', async () => {
     await abrir('/catalogos/ordenadores-gasto/nuevo');
     await estable();
@@ -99,6 +108,7 @@ describe('OrdenadorFormularioComponent', () => {
 
     await escribir('ordenador-cargo', ' Rector ');
     await escribir('ordenador-desde', '2027-01-01');
+    await escribir('ordenador-hasta', '2027-12-31');
     await enviar();
     const peticion = http.expectOne(url);
     expect(peticion.request.method).toBe('POST');
@@ -108,7 +118,7 @@ describe('OrdenadorFormularioComponent', () => {
       esDelegado: false,
       actoDelegacion: null,
       fechaDesde: '2027-01-01',
-      fechaHasta: null,
+      fechaHasta: '2027-12-31',
     });
     peticion.flush(periodo(9, { nombre: PINO.nombre, cargo: 'Rector', fechaDesde: '2027-01-01' }));
     await estable();
@@ -121,6 +131,7 @@ describe('OrdenadorFormularioComponent', () => {
     await elegirPersona('pino', PINO.terceroId, PINO.nombre);
     await escribir('ordenador-cargo', 'Vicerrector de Investigaciones');
     await escribir('ordenador-desde', '2026-03-01');
+    await escribir('ordenador-hasta', '2026-12-31');
     await enviar();
     http.expectOne(url).flush(
       { codigoError: 'GC-0003', mensaje: 'FRANCISCO JOSE PINO CORREA ya tiene un periodo activo que se cruza', codigoHttp: 409 },
