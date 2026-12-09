@@ -36,6 +36,13 @@
     </div>
   </header>
 
+  @if (c.suspensionVigente; as suspension) {
+    <app-aviso-suspension
+      [suspension]="suspension"
+      detalle="Mientras dure no se registran, corrigen ni borran pagos, y ningún pago puede tener fecha dentro de la suspensión. Los pagos se pueden consultar."
+    />
+  }
+
   @if (anulado()) {
     <div class="vri-alerta vri-alerta--info" role="status">
       <span class="material-symbols-outlined vri-alerta__icono" aria-hidden="true">block</span>

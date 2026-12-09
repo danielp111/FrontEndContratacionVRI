@@ -19,6 +19,7 @@ import { Modal } from 'bootstrap';
 import { Observable, concatMap, forkJoin, tap } from 'rxjs';
 
 import { UsuarioActualService } from '@core/autenticacion/usuario-actual.service';
+import { ContratoSuspendidoService } from '@core/eventos/contrato-suspendido.service';
 import { ErrorRespuesta, aErrorRespuesta } from '@core/modelos/error-respuesta';
 import { NotificacionService } from '@core/notificaciones/notificacion.service';
 import { Abogado, nombreCompleto } from '@features/abogados/modelos/abogado';
@@ -31,10 +32,12 @@ import { Dependencia } from '@features/maestros/dependencias/modelos/dependencia
 import { DependenciaService } from '@features/maestros/dependencias/servicios/dependencia.service';
 import { OrdenadorGasto, cubreFecha } from '@features/maestros/ordenadores-gasto/modelos/ordenador-gasto';
 import { OrdenadorGastoService } from '@features/maestros/ordenadores-gasto/servicios/ordenador-gasto.service';
+import { hoyIso } from '@features/terceros/modelos/tercero';
 import { SelectorBusquedaComponent } from '@shared/componentes/selector-busqueda/selector-busqueda.component';
 import { formatearFecha, formatearPesos, formatearPorcentaje } from '@shared/utilidades/formato';
 import { textoRecortado } from '@shared/utilidades/validadores';
 
+import { AvisoSuspensionComponent } from '../../componentes/aviso-suspension/aviso-suspension.component';
 import { BotonObservacionesComponent } from '../../componentes/observaciones/boton-observaciones.component';
 import { ObservacionesContratoEstado } from '../../componentes/observaciones/observaciones-contrato.estado';
 import { PanelObservacionesComponent } from '../../componentes/observaciones/panel-observaciones.component';
@@ -43,6 +46,7 @@ import { SeccionAdicionesComponent } from '../../componentes/seccion-adiciones/s
 import { SeccionDocumentosPresupuestalesComponent } from '../../componentes/seccion-documentos-presupuestales/seccion-documentos-presupuestales.component';
 import { SeccionPolizasComponent } from '../../componentes/seccion-polizas/seccion-polizas.component';
 import { SeccionSeguimientoComponent } from '../../componentes/seccion-seguimiento/seccion-seguimiento.component';
+import { SeccionSuspensionesComponent } from '../../componentes/seccion-suspensiones/seccion-suspensiones.component';
 import { SeccionUnspscComponent } from '../../componentes/seccion-unspsc/seccion-unspsc.component';
 import {
   ANTICIPO_NO_PACTADO,
@@ -79,9 +83,11 @@ import {
   faltantesSuscripcion,
   valoresDesdeContrato,
 } from '../../modelos/formulario-contrato';
+import { Suspension, admiteSuspensiones, motivoSinSuspensiones } from '../../modelos/suspension';
 import { BuscadoresContratoService } from '../../servicios/buscadores-contrato.service';
 import { ContratoService } from '../../servicios/contrato.service';
 import { ObservacionService } from '../../servicios/observacion.service';
+import { SuspensionService } from '../../servicios/suspension.service';
 import { ConCambiosSinGuardar } from '../../guardias/cambios-sin-guardar.guard';
 
 /** Secciones del expediente, en el orden del ciclo de vida, con sus campos observables. */
@@ -184,6 +190,7 @@ export const SECCIONES: readonly Seccion[] = [
     ],
   },
   { id: 'adiciones', titulo: 'Adiciones (otrosíes)', campos: ['MODIFICACIONES'], requisitos: [], controles: [], opcional: true },
+  { id: 'suspensiones', titulo: 'Suspensiones', campos: [], requisitos: [], controles: [], opcional: true },
   { id: 'resumen', titulo: 'Resumen calculado', campos: [], requisitos: [], controles: [], soloConsulta: true },
 ];
 
@@ -238,6 +245,10 @@ const LISTAS_VACIAS: Listas = {
  *   motivo, reasigna el abogado responsable y agrega y resuelve observaciones.
  * - ABOGADO: edita los datos de sus contratos hasta la fecha de terminación; ve el cierre, el
  *   responsable y las observaciones en solo lectura.
+ *
+ * Con el contrato SUSPENDIDO (una suspensión cubre la fecha de hoy) todo queda de solo lectura salvo
+ * las adiciones (otrosíes), las suspensiones y las observaciones; el backend responde 409 `GC-0013`
+ * a lo demás. Si llega ese 409 (la suspensión empezó con la pantalla abierta), el contrato se recarga.
  */
 @Component({
   selector: 'app-contrato-expediente',
@@ -252,6 +263,8 @@ const LISTAS_VACIAS: Listas = {
     SeccionDocumentosPresupuestalesComponent,
     SeccionUnspscComponent,
     SeccionPolizasComponent,
+    SeccionSuspensionesComponent,
+    AvisoSuspensionComponent,
     ResumenContratoComponent,
   ],
   providers: [ObservacionesContratoEstado],
@@ -269,13 +282,15 @@ export class ContratoExpedienteComponent implements OnInit, ConCambiosSinGuardar
   private readonly catalogos = inject(CatalogoService);
   private readonly dependenciasServicio = inject(DependenciaService);
   private readonly ordenadoresServicio = inject(OrdenadorGastoService);
+  private readonly suspensionesServicio = inject(SuspensionService);
+  private readonly usuarioActual = inject(UsuarioActualService);
   private readonly notificaciones = inject(NotificacionService);
   private readonly injector = inject(Injector);
   private readonly destroyRef = inject(DestroyRef);
   protected readonly estadoObservaciones = inject(ObservacionesContratoEstado);
   protected readonly buscadores = inject(BuscadoresContratoService);
   /** ADMIN: cierre, anulación, responsable y observaciones. El abogado los ve en solo lectura. */
-  protected readonly esAdmin = inject(UsuarioActualService).esAdmin;
+  protected readonly esAdmin = this.usuarioActual.esAdmin;
 
   protected readonly secciones = SECCIONES;
   protected readonly limites = LIMITES_CONTRATO;
@@ -303,6 +318,7 @@ export class ContratoExpedienteComponent implements OnInit, ConCambiosSinGuardar
   protected readonly rps = signal<DocumentoPresupuestal[]>([]);
   protected readonly codigosUnspsc = signal<CodigoUnspsc[]>([]);
   protected readonly polizas = signal<Poliza[]>([]);
+  protected readonly suspensiones = signal<Suspension[]>([]);
   /** Valores del formulario como señal (se actualiza tras cada ajuste de campos dependientes). */
   protected readonly valores = signal<ValoresContrato>(this.formulario.getRawValue());
   /**
@@ -333,6 +349,32 @@ export class ContratoExpedienteComponent implements OnInit, ConCambiosSinGuardar
   // ------------------------------------------------------------------ derivados
 
   protected readonly anulado = computed(() => this.contrato()?.estado === 'ANULADO');
+  /** Una suspensión cubre la fecha de hoy: solo admite otrosíes, suspensiones y observaciones. */
+  protected readonly suspendido = computed(() => this.contrato()?.estado === 'SUSPENDIDO');
+  /** Ni el formulario ni el detalle (CDP, RP, UNSPSC, supervisión, pólizas) admiten cambios. */
+  protected readonly soloLectura = computed(() => this.anulado() || this.suspendido());
+  /** ADMIN y el abogado responsable registran suspensiones (el backend responde 403 a los demás). */
+  private readonly escribeSuspensiones = computed(() => {
+    const c = this.contrato();
+    const usuario = this.usuarioActual.usuario();
+    return !!c && (this.esAdmin() || (usuario?.rol === 'ABOGADO' && usuario.abogadoId === c.responsableId));
+  });
+  /** Puede registrar, corregir y borrar suspensiones: en ejecución o suspendido, y con permiso. */
+  protected readonly editaSuspensiones = computed(() => {
+    const c = this.contrato();
+    return !!c && this.escribeSuspensiones() && admiteSuspensiones(c, hoyIso());
+  });
+  /** Por qué la sección de suspensiones es de solo consulta (null si se puede escribir). */
+  protected readonly motivoSuspensionesSoloLectura = computed(() => {
+    const c = this.contrato();
+    if (!c || this.editaSuspensiones()) {
+      return null;
+    }
+    if (!this.escribeSuspensiones()) {
+      return 'Las suspensiones las registran el administrador y el abogado responsable del contrato.';
+    }
+    return c.estado === 'ANULADO' ? null : motivoSinSuspensiones(c, hoyIso());
+  });
   protected readonly enTramite = computed(() => this.contrato()?.estado === 'EN_TRAMITE');
   protected readonly esConvenio = computed(() => esSerieDeConvenio(this.contrato()?.serieCodigo ?? ''));
 
@@ -432,7 +474,7 @@ export class ContratoExpedienteComponent implements OnInit, ConCambiosSinGuardar
           (s.controles.some((c) => this.formulario.controls[c].invalid || reglas[c]) ||
             (s.id === 'seguimiento' && !!reglas.seguimiento));
         const completa = s.opcional
-          ? (s.id === 'polizas' ? this.polizas() : this.modificaciones()).length > 0
+          ? this.listaOpcional(s.id).length > 0
           : s.requisitos.length > 0 &&
           s.requisitos.every((c) => v[c] !== null && v[c] !== '') &&
           (s.id !== 'seguimiento' || this.rolesFaltantes().length === 0) &&
@@ -446,6 +488,14 @@ export class ContratoExpedienteComponent implements OnInit, ConCambiosSinGuardar
 
   constructor() {
     this.formulario.valueChanges.pipe(takeUntilDestroyed()).subscribe(() => this.ajustarDependientes());
+    // El backend rechazó un cambio porque el contrato se suspendió con la pantalla abierta.
+    inject(ContratoSuspendidoService)
+      .rechazado$.pipe(takeUntilDestroyed())
+      .subscribe((id) => {
+        if (id === this.contrato()?.id) {
+          this.actualizarEstado(true);
+        }
+      });
     // Bootstrap falla si el modal se descarta mientras se cierra: en ese caso, al terminar de cerrarse.
     this.destroyRef.onDestroy(() => {
       const elemento = this.modalAnular()?.nativeElement;
@@ -475,6 +525,7 @@ export class ContratoExpedienteComponent implements OnInit, ConCambiosSinGuardar
       rps: this.servicio.listarDocumentos(id, 'rp'),
       unspsc: this.servicio.listarUnspsc(id),
       polizas: this.servicio.listarPolizas(id),
+      suspensiones: this.suspensionesServicio.listar(id),
       conteo: this.observaciones.conteo(id),
       campos: this.observaciones.campos(),
       abogados: this.abogadosServicio.listar(),
@@ -505,6 +556,7 @@ export class ContratoExpedienteComponent implements OnInit, ConCambiosSinGuardar
         this.rps.set(r.rps);
         this.codigosUnspsc.set(r.unspsc);
         this.polizas.set(r.polizas);
+        this.suspensiones.set(r.suspensiones);
         this.estadoObservaciones.iniciar(id, r.conteo, r.campos, r.contrato.estado !== 'ANULADO', this.esAdmin());
         this.aplicarContrato(r.contrato);
         this.cargando.set(false);
@@ -521,17 +573,67 @@ export class ContratoExpedienteComponent implements OnInit, ConCambiosSinGuardar
   private aplicarContrato(contrato: Contrato): void {
     this.contrato.set(contrato);
     this.formulario.reset(valoresDesdeContrato(contrato), { emitEvent: false });
-    this.ajustarDependientes();
-    if (contrato.estado === 'ANULADO') {
+    if (contrato.estado === 'ANULADO' || contrato.estado === 'SUSPENDIDO') {
       this.formulario.disable({ emitEvent: false });
-    } else if (!this.esAdmin()) {
-      // Solo el ADMIN reasigna el responsable y registra el cierre.
-      const c = this.formulario.controls;
-      [c.responsableId, c.fechaActaFinal, c.fechaCertificacionPago].forEach((control) => control.disable({ emitEvent: false }));
+    } else {
+      // Al salir de una suspensión el formulario estaba deshabilitado.
+      this.formulario.enable({ emitEvent: false });
+      if (!this.esAdmin()) {
+        // Solo el ADMIN reasigna el responsable y registra el cierre.
+        const c = this.formulario.controls;
+        [c.responsableId, c.fechaActaFinal, c.fechaCertificacionPago].forEach((control) => control.disable({ emitEvent: false }));
+      }
     }
+    this.ajustarDependientes();
     this.formulario.markAsPristine();
     this.formulario.markAsUntouched();
     this.intentos.set(0);
+  }
+
+  /** Lista de una sección opcional (pólizas, adiciones, suspensiones), para marcarla en el índice. */
+  private listaOpcional(id: string): readonly unknown[] {
+    switch (id) {
+      case 'polizas':
+        return this.polizas();
+      case 'suspensiones':
+        return this.suspensiones();
+      default:
+        return this.modificaciones();
+    }
+  }
+
+  /**
+   * Vuelve a pedir el contrato y sus suspensiones: una suspensión cambia el estado (SUSPENDIDO o de
+   * vuelta a ejecución), la suspensión vigente y el resumen. Si el contrato entra o sale de la
+   * suspensión, o con `forzar`, se aplica completo (el formulario se habilita o deshabilita); si no,
+   * se actualizan esos datos sin tocar lo escrito.
+   */
+  protected actualizarEstado(forzar = false): void {
+    const actual = this.contrato();
+    if (!actual) {
+      return;
+    }
+    forkJoin({
+      contrato: this.servicio.consultar(actual.id),
+      suspensiones: this.suspensionesServicio.listar(actual.id),
+    }).subscribe({
+      next: ({ contrato, suspensiones }) => {
+        this.suspensiones.set(suspensiones);
+        const cambiaBloqueo = (contrato.estado === 'SUSPENDIDO') !== (actual.estado === 'SUSPENDIDO');
+        if (forzar || cambiaBloqueo || !this.formulario.dirty) {
+          this.aplicarContrato(contrato);
+        } else {
+          this.contrato.update((c) =>
+            c ? { ...c, estado: contrato.estado, suspensionVigente: contrato.suspensionVigente, resumen: contrato.resumen } : c,
+          );
+        }
+      },
+      error: () =>
+        this.notificaciones.advertencia(
+          'No se pudo actualizar el contrato',
+          'La suspensión quedó guardada. Recargue la página para ver el estado del contrato.',
+        ),
+    });
   }
 
   private codigoItem(items: CatalogoItem[], id: number | null | undefined): string | null {
@@ -550,7 +652,7 @@ export class ContratoExpedienteComponent implements OnInit, ConCambiosSinGuardar
     const v = this.formulario.getRawValue();
     const sinEmitir = { emitEvent: false };
 
-    if (!this.contrato() || this.anulado()) {
+    if (!this.contrato() || this.soloLectura()) {
       this.valores.set(v);
       return;
     }
@@ -625,7 +727,7 @@ export class ContratoExpedienteComponent implements OnInit, ConCambiosSinGuardar
   // ------------------------------------------------------------------ guardar
 
   tieneCambiosSinGuardar(): boolean {
-    return this.formulario.dirty && !this.anulado();
+    return this.formulario.dirty && !this.soloLectura();
   }
 
   @HostListener('window:beforeunload', ['$event'])
@@ -663,7 +765,7 @@ export class ContratoExpedienteComponent implements OnInit, ConCambiosSinGuardar
 
   protected guardar(opciones: { diferirFechas?: boolean; despues?: () => void } = {}): void {
     const contrato = this.contrato();
-    if (!contrato || this.anulado() || this.guardando()) {
+    if (!contrato || this.soloLectura() || this.guardando()) {
       return;
     }
     this.intentos.update((n) => n + 1);

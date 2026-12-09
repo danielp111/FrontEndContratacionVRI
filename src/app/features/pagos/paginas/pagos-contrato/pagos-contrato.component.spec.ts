@@ -5,9 +5,10 @@ import { provideRouter, withComponentInputBinding } from '@angular/router';
 import { RouterTestingHarness } from '@angular/router/testing';
 
 import { UsuarioActualService } from '@core/autenticacion/usuario-actual.service';
+import { ContratoSuspendidoService } from '@core/eventos/contrato-suspendido.service';
 import { NotificacionService } from '@core/notificaciones/notificacion.service';
 import { environment } from '@env/environment';
-import { USUARIO_ABOGADO, USUARIO_ADMIN, contrato } from '@features/contratos/datos-prueba';
+import { USUARIO_ABOGADO, USUARIO_ADMIN, contrato, suspension } from '@features/contratos/datos-prueba';
 import { Contrato, ResumenContrato } from '@features/contratos/modelos/contrato';
 
 import { Pago } from '../../modelos/pago';
@@ -199,4 +200,24 @@ describe('PagosContratoComponent', () => {
     expect(raiz().querySelector('.registro')).toBeNull();
     expect(raiz().querySelector('tbody button')).toBeNull();
   });
+
+  it('con el contrato suspendido muestra el aviso y no ofrece registrar, corregir ni borrar pagos', async () => {
+    await responder(
+      enEjecucion({ estado: 'SUSPENDIDO', suspensionVigente: suspension(1, { vigente: true }) }),
+      [pago(1, 1, 100), pago(2, 2, 100)],
+    );
+    expect(raiz().querySelector('app-aviso-suspension')!.textContent).toContain('Contrato suspendido del 01/04/2026 al 10/04/2026');
+    expect(raiz().querySelectorAll('tbody tr').length).toBe(2);
+    expect(raiz().querySelector('.registro')).toBeNull();
+    expect(raiz().querySelector('tbody button')).toBeNull();
+  });
+
+  it('si el backend rechaza el pago porque el contrato se suspendió, recarga la pantalla', async () => {
+    await responder(enEjecucion(), []);
+    TestBed.inject(ContratoSuspendidoService).avisar(7);
+    await responder(enEjecucion({ estado: 'SUSPENDIDO', suspensionVigente: suspension(1, { vigente: true }) }), []);
+    expect(raiz().querySelector('app-aviso-suspension')).not.toBeNull();
+    expect(raiz().querySelector('.registro')).toBeNull();
+  });
 });
+

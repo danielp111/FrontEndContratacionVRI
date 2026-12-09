@@ -4,12 +4,22 @@
  * son los del backend.
  */
 
-export type EstadoContrato = 'EN_TRAMITE' | 'SUSCRITO' | 'EN_EJECUCION' | 'TERMINADO' | 'LIQUIDADO' | 'ANULADO';
+import type { Suspension } from './suspension';
+
+export type EstadoContrato =
+  | 'EN_TRAMITE'
+  | 'SUSCRITO'
+  | 'EN_EJECUCION'
+  | 'SUSPENDIDO'
+  | 'TERMINADO'
+  | 'LIQUIDADO'
+  | 'ANULADO';
 
 export const ESTADOS_CONTRATO: readonly EstadoContrato[] = [
   'EN_TRAMITE',
   'SUSCRITO',
   'EN_EJECUCION',
+  'SUSPENDIDO',
   'TERMINADO',
   'LIQUIDADO',
   'ANULADO',
@@ -20,6 +30,7 @@ export const ETIQUETAS_ESTADO: Readonly<Record<EstadoContrato, string>> = {
   EN_TRAMITE: 'En trámite',
   SUSCRITO: 'Suscrito',
   EN_EJECUCION: 'En ejecución',
+  SUSPENDIDO: 'Suspendido',
   TERMINADO: 'Terminado',
   LIQUIDADO: 'Liquidado',
   ANULADO: 'Anulado',
@@ -139,6 +150,8 @@ export interface Contrato {
   fechaActaFinal: string | null;
   motivoAnulacion: string | null;
   fechaAnulacion: string | null;
+  /** La suspensión que cubre la fecha de hoy (el contrato está SUSPENDIDO), o null. */
+  suspensionVigente: Suspension | null;
   presupuesto: PresupuestoContrato;
   resumen: ResumenContrato | null;
   observacionesPendientes: number;

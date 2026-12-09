@@ -67,13 +67,15 @@ Cómo lo hace el frontend (`core/autenticacion`, `core/guardias`, `core/intercep
 
 ## Ciclo de vida del contrato
 
-Estados: `EN_TRAMITE` → `SUSCRITO` → `EN_EJECUCION` → `TERMINADO` → `LIQUIDADO`, y `ANULADO` para un número asignado que no se usó.
+Estados: `EN_TRAMITE` → `SUSCRITO` → `EN_EJECUCION` → `TERMINADO` → `LIQUIDADO`; `SUSPENDIDO` mientras una suspensión cubre la fecha de hoy (sale de EN_EJECUCION y vuelve a él), y `ANULADO` para un número asignado que no se usó.
 
 - El estado se guarda en `contrato.estado`, pero nadie lo escribe: el sistema lo recalcula al guardar a partir de las fechas (`ContratoEntity.recalcularEstado()`). Sin suscripción = EN_TRAMITE; con suscripción = SUSCRITO; con inicio = EN_EJECUCION; con terminación = TERMINADO; con acta final = LIQUIDADO.
 - ANULADO es la única acción explícita (`PATCH /api/contratos/{id}/anular` con motivo): solo desde EN_TRAMITE, irreversible, el contrato queda de solo lectura (no admite cambios ni observaciones nuevas) y su número no se reutiliza.
 - Mientras está EN_TRAMITE el contrato se guarda incompleto. Registrar la fecha de suscripción exige: clase, contratista, ordenador, tipo de seguimiento, valor sin IVA, IVA, plazo, rubro, fuente de financiación, tipo de anticipo, dependencia solicitante, al menos un CDP y al menos un código UNSPSC (el 400 dice cuáles faltan). Registrar la fecha de inicio exige al menos un RP. No se borra el único CDP ni el único código UNSPSC de un contrato suscrito, ni el único RP de uno con fecha de inicio.
 - El abogado lo lleva desde el número hasta el acta de inicio (`PUT /api/contratos/{id}`); el financiero registra el cierre (`PATCH /{id}/cierre`: terminación, acta final y certificación de pago). La fecha de terminación la pueden registrar los dos.
 - Desde la suscripción, el contrato entra al reporte trimestral SIRECI y se reporta cada trimestre mientras esté vivo, incluso en años siguientes.
+- **Suspensiones** (`/api/contratos/{id}/suspensiones`, sección «Suspensiones» del expediente, `SuspensionService` y `SeccionSuspensionesComponent`): las registran, corrigen y borran el ADMIN y el abogado responsable, solo con el contrato en ejecución o suspendido: desde el día de inicio y antes de que lleguen la terminación o el acta final (una terminación futura no lo impide). El formulario valida las fechas obligatorias, fin ≥ inicio, inicio no anterior al del contrato y, si hay fecha de terminación, fin anterior a ella; los cruces (409) y los pagos dentro del periodo (400) los valida el backend y se muestra su mensaje. `GET /api/contratos/{id}` trae `suspensionVigente`, que se muestra en un aviso en la cabecera del expediente y de los pagos (`AvisoSuspensionComponent`).
+- Con el contrato SUSPENDIDO, el expediente queda de solo lectura (sin «Guardar contrato», ni CDP, RP, UNSPSC, supervisión, pólizas ni pagos); siguen las adiciones (otrosíes), las suspensiones y las observaciones. Si el backend responde 409 `GC-0013` (la suspensión empezó con la pantalla abierta), `contratoSuspendidoInterceptor` avisa y emite el id en `ContratoSuspendidoService`, y el expediente o los pagos recargan el contrato.
 
 ## Reglas de negocio
 

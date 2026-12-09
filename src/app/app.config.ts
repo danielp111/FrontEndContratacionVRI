@@ -5,6 +5,7 @@ import { ApplicationConfig, LOCALE_ID, provideBrowserGlobalErrorListeners } from
 import { provideRouter, withComponentInputBinding } from '@angular/router';
 
 import { autenticacionInterceptor } from '@core/interceptores/autenticacion.interceptor';
+import { contratoSuspendidoInterceptor } from '@core/interceptores/contrato-suspendido.interceptor';
 
 import { routes } from './app.routes';
 
@@ -15,7 +16,7 @@ export const appConfig: ApplicationConfig = {
   providers: [
     provideBrowserGlobalErrorListeners(),
     provideRouter(routes, withComponentInputBinding()),
-    provideHttpClient(withFetch(), withInterceptors([autenticacionInterceptor])),
+    provideHttpClient(withFetch(), withInterceptors([autenticacionInterceptor, contratoSuspendidoInterceptor])),
     { provide: LOCALE_ID, useValue: 'es-CO' },
   ],
 };

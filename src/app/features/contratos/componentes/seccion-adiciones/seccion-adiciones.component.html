@@ -103,7 +103,7 @@
     </div>
   }
 
-  @if (editando() !== null) {
+  @if (editable() && editando() !== null) {
     <div class="adiciones__formulario" [formGroup]="formulario" (keydown.enter)="evitarEnvio($event)">
       <h3 class="adiciones__subtitulo">{{ editando() === 0 ? 'Registrar adición' : 'Corregir adición' }}</h3>
       <div class="row g-3">

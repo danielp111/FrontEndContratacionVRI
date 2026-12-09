@@ -62,7 +62,7 @@
     <p class="sin-registros">{{ editable() ? 'El contrato no tiene pólizas registradas.' : 'No se registraron pólizas.' }}</p>
   }
 
-  @if (editando() !== null) {
+  @if (editable() && editando() !== null) {
     <div class="polizas__formulario" [formGroup]="formulario" (keydown.enter)="evitarEnvio($event)">
       <h3 class="polizas__subtitulo">{{ editando() === 0 ? 'Registrar póliza' : 'Corregir póliza' }}</h3>
       <div class="row g-3">

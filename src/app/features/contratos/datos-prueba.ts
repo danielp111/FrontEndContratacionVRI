@@ -4,6 +4,7 @@ import { ClaseContrato } from '@features/maestros/clases-contrato/modelos/clase-
 
 import { Contrato, ContratoFila, DocumentoPresupuestal, Modificacion, Poliza } from './modelos/contrato';
 import { CampoContrato } from './modelos/observacion';
+import { Suspension } from './modelos/suspension';
 
 /** Datos de prueba compartidos por las pruebas de contratos. */
 
@@ -62,6 +63,7 @@ export function contrato(cambios: Partial<Contrato> = {}): Contrato {
     fechaActaFinal: null,
     motivoAnulacion: null,
     fechaAnulacion: null,
+    suspensionVigente: null,
     presupuesto: {
       rubroId: null,
       rubroCodigo: null,
@@ -191,6 +193,22 @@ export function poliza(id: number, cambios: Partial<Poliza> = {}): Poliza {
     aseguradoraId: 71,
     aseguradoraNombre: 'SEGUROS MUNDIAL',
     vigenciaHasta: '2099-12-31',
+    ...cambios,
+  };
+}
+
+export function suspension(id: number, cambios: Partial<Suspension> = {}): Suspension {
+  return {
+    id,
+    contratoId: 7,
+    fechaInicio: '2026-04-01',
+    fechaFin: '2026-04-10',
+    dias: 10,
+    motivo: 'Cierre del laboratorio',
+    estadoAnterior: null,
+    vigente: false,
+    registradaEn: '2026-03-25T10:30:00',
+    registradaPor: 1,
     ...cambios,
   };
 }
