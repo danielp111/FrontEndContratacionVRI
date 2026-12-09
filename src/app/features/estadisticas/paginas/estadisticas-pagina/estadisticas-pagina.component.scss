@@ -1,0 +1,148 @@
+:host {
+  display: block;
+}
+
+// Filtros en una sola fila, encima de lo que filtran.
+.filtros {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 8px 24px;
+  margin: 16px 0 24px;
+
+  &__campo {
+    flex: 0 1 220px;
+    min-width: 180px;
+    margin: 0;
+    padding: 0;
+    border: 0;
+  }
+
+  fieldset.filtros__campo {
+    flex-basis: auto;
+  }
+
+  &__ayuda {
+    flex: 1 1 280px;
+    margin: 0;
+    font-size: 12px;
+    line-height: 21px;
+    color: var(--vri-texto-secundario);
+  }
+}
+
+// Títulos de sección: H3 del sistema de diseño (Titillium 600, 18 px), en azul y con ícono.
+.titulo-seccion {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0 0 4px;
+  font-family: var(--vri-fuente-titulos);
+  font-size: 18px;
+  line-height: 22.5px;
+  font-weight: 600;
+  color: var(--vri-primario);
+
+  .material-symbols-outlined {
+    font-size: 22px;
+    color: var(--vri-terciario);
+  }
+}
+
+.ayuda {
+  margin-bottom: 12px;
+  font-size: 12px;
+  line-height: 21px;
+  color: var(--vri-texto-secundario);
+}
+
+.sin-datos {
+  margin: 8px 0 0;
+  color: var(--vri-texto-secundario);
+}
+
+.estado-carga {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 24px 0;
+}
+
+// Mientras llega otra vigencia, lo anterior se atenúa en lugar de desaparecer.
+.conteos {
+  transition: opacity 0.15s;
+
+  &--actualizando {
+    opacity: 0.6;
+  }
+}
+
+// Cifras del resumen: paneles azules claros (tono 90 del terciario, texto en tono 10: contraste AA).
+.cifras {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+  gap: 16px;
+  margin: 0 0 24px;
+  padding: 0;
+  list-style: none;
+}
+
+.cifra {
+  display: flex;
+  flex-direction: column;
+  padding: 16px 20px;
+  border-radius: var(--vri-radio-md);
+  background: var(--vri-terciario-90);
+  color: var(--vri-terciario-10);
+
+  &__valor {
+    font-family: var(--vri-fuente-titulos);
+    font-size: 32px;
+    line-height: 41px;
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+  }
+
+  &__texto {
+    font-size: 14px;
+    line-height: 20px;
+    font-weight: 600;
+  }
+
+  &__detalle {
+    margin-top: 4px;
+    font-size: 12px;
+    line-height: 18px;
+  }
+}
+
+.terminaciones {
+  margin-top: 40px;
+}
+
+.resultado {
+  font-weight: 600;
+}
+
+.tabla-terminaciones {
+  .anio {
+    display: block;
+    font-size: 12px;
+    line-height: 18px;
+    color: var(--vri-texto-secundario);
+  }
+
+  .objeto {
+    min-width: 240px;
+  }
+}
+
+.buscar-proyecto {
+  max-width: 420px;
+  margin-bottom: 1rem;
+}
+
+app-paginador {
+  display: block;
+  margin-top: 1rem;
+}

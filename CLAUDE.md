@@ -540,6 +540,13 @@ Paquete raíz `co.edu.unicauca.contratacionvri`. Dominios actuales: `abogado`, `
 - Llaves asignadas a mano (`proyecto`, `consecutivo`): la entidad implementa `Persistable` para que crear haga INSERT y no merge (un merge sobrescribiría el registro existente).
 - Lo que dependa de bloqueos o concurrencia se prueba también contra MySQL real: H2 no reproduce los bloqueos de InnoDB. Se puede correr una prueba apuntando a una base temporal con `-Dspring.datasource.url=jdbc:mysql://…/contratacion_vri_prueba` (y usuario/clave/driver de MySQL).
 
+## Estadísticas
+
+Pantalla `/estadisticas` (`features/estadisticas`, ítem «Estadísticas» del menú para los tres roles, sin guardia de rol): consume `GET /api/estadisticas/contratos/…` del backend (rama `feature-estadisticas`). No cuentan los anulados.
+- Filtro de vigencia (año actual por defecto, los 5 anteriores o «Todas»): cuatro cifras de resumen y los conteos por estado (contratos suscritos en la vigencia, `por-estado`), por fuente de financiación (`por-fuente-financiacion`, con la fila «Sin fuente registrada») y por proyecto (`por-proyecto`: solo los proyectos con contratos, de más a menos, con buscador por código o nombre sin tildes y paginación en el navegador de 10 o 20 filas; la barra se mide contra el proyecto mayor de toda la lista, así no cambia de escala entre páginas).
+- Cada conteo es una tabla con barras (`TablaBarrasComponent`): una sola serie en azul terciario, la cantidad y el porcentaje en texto; la tabla es la vista accesible.
+- «Contratos que terminan en un mes»: mes (`type="month"`) y terminación pactada o real (`por-terminacion-pactada` / `por-terminacion`), con la lista paginada en el navegador (10 o 20 filas, vuelve a la primera página al cambiar el mes o el tipo); el número enlaza al expediente solo para el ADMIN.
+
 ## Convenciones
 
 - Código, comentarios y mensajes de error en español, con los nombres de tablas y campos de este documento.

@@ -1,0 +1,284 @@
+<h1 class="vri-titulo-pagina"><span>Estadísticas</span> de contratos</h1>
+
+<!-- Filtro de los conteos: una sola fila, encima de las gráficas -->
+<div class="filtros">
+  <div class="filtros__campo">
+    <label class="form-label" for="est-vigencia">Vigencia</label>
+    <select id="est-vigencia" class="form-select" [formControl]="vigencia">
+      @for (anio of vigencias; track anio) {
+        <option [value]="anio">{{ anio }}</option>
+      }
+      <option value="">Todos los años</option>
+    </select>
+  </div>
+</div>
+
+@if (cargando() && !conteos()) {
+  <div class="estado-carga" role="status">
+    <span class="spinner-border spinner-border-sm" aria-hidden="true"></span>
+    Cargando las estadísticas…
+  </div>
+} @else if (errorCarga(); as error) {
+  <div class="vri-alerta vri-alerta--error" role="alert">
+    <span class="material-symbols-outlined vri-alerta__icono" aria-hidden="true">error</span>
+    <div class="vri-alerta__cuerpo">
+      <p class="vri-alerta__titulo">No se pudieron cargar las estadísticas</p>
+      <p class="vri-alerta__texto">{{ error.mensaje }}</p>
+    </div>
+  </div>
+  <button type="button" class="btn btn-secundario" (click)="reintentar()">Intentar de nuevo</button>
+}
+
+@if (conteos(); as c) {
+  <div class="conteos" [class.conteos--actualizando]="cargando()" [attr.aria-busy]="cargando()">
+    <!-- Resumen -->
+    <section aria-labelledby="titulo-resumen">
+      <h2 class="visually-hidden" id="titulo-resumen">Resumen de {{ textoVigencia() }}</h2>
+      <ul class="cifras">
+        @for (cifra of cifras(); track $index) {
+          <li class="cifra">
+            <span class="cifra__valor">{{ formatearNumero(cifra.valor) }}</span>
+            <span class="cifra__texto">{{ cifra.texto }}</span>
+            <span class="cifra__detalle">{{ cifra.detalle }}</span>
+          </li>
+        }
+      </ul>
+    </section>
+
+    <div class="row g-4">
+      <!-- Por estado -->
+      <section class="col-xl-6" aria-labelledby="titulo-estado">
+        <div class="card h-100">
+          <div class="card-body">
+            <h2 class="titulo-seccion" id="titulo-estado">
+              <span class="material-symbols-outlined" aria-hidden="true">conversion_path</span>Por
+              estado
+            </h2>
+            <p class="ayuda">
+              Contratos suscritos en {{ textoVigencia() }}, según su estado de hoy.
+            </p>
+            @if (c.estados.total > 0) {
+              <app-tabla-barras
+                columna="Estado"
+                [descripcion]="'Contratos suscritos en ' + textoVigencia() + ', por estado'"
+                [filas]="filasEstado()"
+                [total]="c.estados.total"
+              />
+            } @else {
+              <p class="sin-datos">No hay contratos suscritos en {{ textoVigencia() }}.</p>
+            }
+          </div>
+        </div>
+      </section>
+
+      <!-- Por fuente de financiación -->
+      <section class="col-xl-6" aria-labelledby="titulo-fuente">
+        <div class="card h-100">
+          <div class="card-body">
+            <h2 class="titulo-seccion" id="titulo-fuente">
+              <span class="material-symbols-outlined" aria-hidden="true">account_balance</span>Por
+              fuente de financiación
+            </h2>
+            <p class="ayuda">
+              Contratos de {{ textoVigencia() }}, con todas las fuentes del catálogo.
+            </p>
+            @if (c.fuentes.totalContratos > 0) {
+              <app-tabla-barras
+                columna="Fuente"
+                [descripcion]="'Contratos de ' + textoVigencia() + ', por fuente de financiación'"
+                [filas]="filasFuente()"
+                [total]="c.fuentes.totalContratos"
+              />
+            } @else {
+              <p class="sin-datos">No hay contratos en {{ textoVigencia() }}.</p>
+            }
+          </div>
+        </div>
+      </section>
+
+      <!-- Por proyecto -->
+      <section class="col-12" aria-labelledby="titulo-proyecto">
+        <div class="card">
+          <div class="card-body">
+            <h2 class="titulo-seccion" id="titulo-proyecto">
+              <span class="material-symbols-outlined" aria-hidden="true">science</span>Por proyecto
+            </h2>
+            <p class="ayuda">
+              Proyectos con contratos en {{ textoVigencia() }}, de más a menos contratos. El
+              porcentaje es sobre los {{ formatearNumero(c.proyectos.totalContratos) }} contratos de
+              la vigencia.
+            </p>
+            @if (c.proyectos.proyectos.length > 0) {
+              <div class="buscar-proyecto">
+                <label class="form-label" for="buscar-proyecto">Buscar proyecto</label>
+                <div class="input-group">
+                  <span class="input-group-text" aria-hidden="true">
+                    <span class="material-symbols-outlined">search</span>
+                  </span>
+                  <input
+                    id="buscar-proyecto"
+                    type="search"
+                    class="form-control"
+                    placeholder="Código o nombre del proyecto"
+                    autocomplete="off"
+                    [formControl]="buscarProyecto"
+                  />
+                </div>
+              </div>
+              @if (proyectosFiltrados().length > 0) {
+                <app-tabla-barras
+                  columna="Proyecto"
+                  [descripcion]="'Contratos de ' + textoVigencia() + ', por proyecto'"
+                  [filas]="filasProyecto()"
+                  [total]="c.proyectos.totalContratos"
+                  [maximo]="mayorProyecto()"
+                />
+              } @else {
+                <p class="sin-datos" role="status">
+                  Ningún proyecto coincide con «{{ buscarProyecto.value }}». Revise el código o el
+                  nombre.
+                  <button
+                    type="button"
+                    class="btn btn-terciario"
+                    (click)="limpiarBusquedaProyecto()"
+                  >
+                    Limpiar búsqueda
+                  </button>
+                </p>
+              }
+              <app-paginador
+                etiqueta="proyectos"
+                [pagina]="paginacionProyectos.paginaVisible()"
+                [tamanio]="paginacionProyectos.tamanio()"
+                [totalElementos]="paginacionProyectos.total()"
+                [tamanios]="tamaniosPagina"
+                (paginaCambiada)="paginacionProyectos.irA($event)"
+                (tamanioCambiado)="paginacionProyectos.cambiarTamanio($event)"
+              />
+            } @else {
+              <p class="sin-datos">No hay contratos con proyecto en {{ textoVigencia() }}.</p>
+            }
+          </div>
+        </div>
+      </section>
+    </div>
+  </div>
+}
+
+<!-- Contratos que terminan en un mes -->
+<section class="terminaciones" aria-labelledby="titulo-terminaciones">
+  <h2 class="titulo-seccion" id="titulo-terminaciones">
+    <span class="material-symbols-outlined" aria-hidden="true">event_busy</span>Contratos que
+    terminan en un mes
+  </h2>
+  <div class="filtros">
+    <div class="filtros__campo">
+      <label class="form-label" for="est-mes">Mes</label>
+      <input id="est-mes" class="form-control" type="month" [formControl]="mes" />
+    </div>
+    <fieldset class="filtros__campo">
+      <legend class="form-label">Fecha</legend>
+      <div class="d-flex flex-wrap gap-3">
+        <div class="form-check">
+          <input
+            class="form-check-input"
+            type="radio"
+            id="est-tipo-pactada"
+            value="pactada"
+            [formControl]="tipo"
+          />
+          <label class="form-check-label" for="est-tipo-pactada">Terminación pactada</label>
+        </div>
+        <div class="form-check">
+          <input
+            class="form-check-input"
+            type="radio"
+            id="est-tipo-real"
+            value="real"
+            [formControl]="tipo"
+          />
+          <label class="form-check-label" for="est-tipo-real">Terminación real</label>
+        </div>
+      </div>
+    </fieldset>
+    <p class="filtros__ayuda">
+      La pactada es la del acta de inicio y las prórrogas; la real, la del día en que el contrato
+      terminó.
+    </p>
+  </div>
+
+  @if (cargandoTerminaciones()) {
+    <div class="estado-carga" role="status">
+      <span class="spinner-border spinner-border-sm" aria-hidden="true"></span>
+      Buscando los contratos…
+    </div>
+  } @else if (errorTerminaciones(); as error) {
+    <div class="vri-alerta vri-alerta--error" role="alert">
+      <span class="material-symbols-outlined vri-alerta__icono" aria-hidden="true">error</span>
+      <div class="vri-alerta__cuerpo">
+        <p class="vri-alerta__titulo">No se pudieron buscar los contratos</p>
+        <p class="vri-alerta__texto">{{ error.mensaje }}</p>
+      </div>
+    </div>
+    <button type="button" class="btn btn-secundario" (click)="reintentarTerminaciones()">
+      Intentar de nuevo
+    </button>
+  } @else if (terminaciones(); as t) {
+    <p class="resultado" role="status">{{ textoTerminaciones() }}.</p>
+    @if (t.contratos.length) {
+      <div class="table-responsive">
+        <table class="table vri-tabla table-hover tabla-terminaciones">
+          <caption class="visually-hidden">
+            {{
+              textoTerminaciones()
+            }}, por fecha
+          </caption>
+          <thead>
+            <tr>
+              <th scope="col">Fecha</th>
+              <th scope="col">Número</th>
+              <th scope="col">Contratista</th>
+              <th scope="col">Objeto</th>
+              <th scope="col">Estado</th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (contrato of paginacionTerminaciones.visibles(); track contrato.id) {
+              <tr>
+                <td class="text-nowrap">{{ formatearFecha(contrato.fecha) }}</td>
+                <td class="text-nowrap">
+                  @if (esAdmin()) {
+                    <a class="numero-contrato" [routerLink]="['/contratos', contrato.id]">{{
+                      contrato.numero
+                    }}</a>
+                  } @else {
+                    <span class="numero-contrato">{{ contrato.numero }}</span>
+                  }
+                  <span class="anio">{{ contrato.anio }}</span>
+                </td>
+                <td>{{ contrato.contratista ?? 'Sin contratista' }}</td>
+                <td class="objeto">{{ contrato.objeto }}</td>
+                <td>
+                  <span [class]="'vri-estado ' + claseEstado(contrato.estado)">{{
+                    etiquetasEstado[contrato.estado]
+                  }}</span>
+                </td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+      <app-paginador
+        etiqueta="contratos"
+        [pagina]="paginacionTerminaciones.paginaVisible()"
+        [tamanio]="paginacionTerminaciones.tamanio()"
+        [totalElementos]="paginacionTerminaciones.total()"
+        [tamanios]="tamaniosPagina"
+        (paginaCambiada)="paginacionTerminaciones.irA($event)"
+        (tamanioCambiado)="paginacionTerminaciones.cambiarTamanio($event)"
+      />
+    }
+  } @else {
+    <p class="sin-datos">Elija un mes para ver los contratos que terminan en él.</p>
+  }
+</section>

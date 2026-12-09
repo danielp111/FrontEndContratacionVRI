@@ -1,0 +1,39 @@
+<div class="table-responsive">
+  <table class="table vri-tabla tabla-barras">
+    <caption class="visually-hidden">
+      {{
+        descripcion()
+      }}
+    </caption>
+    <thead>
+      <tr>
+        <th scope="col">{{ columna() }}</th>
+        <th scope="col" class="col-barra"><span class="visually-hidden">Proporción</span></th>
+        <th scope="col" class="text-end col-cifra">Contratos</th>
+        <th scope="col" class="text-end col-cifra">%</th>
+      </tr>
+    </thead>
+    <tbody>
+      @for (f of filas(); track f.etiqueta) {
+        <tr [class.fila-atenuada]="f.atenuada" [attr.title]="resumen(f)">
+          <th scope="row" class="etiqueta">
+            @if (f.insignia) {
+              <span [class]="'vri-estado ' + f.insignia">{{ f.etiqueta }}</span>
+            } @else {
+              {{ f.etiqueta }}
+            }
+          </th>
+          <td class="col-barra">
+            <div class="barra" aria-hidden="true">
+              @if (f.cantidad > 0) {
+                <span class="barra__relleno" [style.width.%]="ancho(f.cantidad)"></span>
+              }
+            </div>
+          </td>
+          <td class="text-end numero">{{ formatearNumero(f.cantidad) }}</td>
+          <td class="text-end numero texto-porcentaje">{{ porcentaje(f.cantidad, total()) }} %</td>
+        </tr>
+      }
+    </tbody>
+  </table>
+</div>
