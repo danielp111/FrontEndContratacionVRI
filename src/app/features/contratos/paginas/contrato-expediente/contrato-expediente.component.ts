@@ -579,9 +579,11 @@ export class ContratoExpedienteComponent implements OnInit, ConCambiosSinGuardar
       // Al salir de una suspensión el formulario estaba deshabilitado.
       this.formulario.enable({ emitEvent: false });
       if (!this.esAdmin()) {
-        // Solo el ADMIN reasigna el responsable y registra el cierre.
+        // Solo el ADMIN reasigna el responsable y registra la terminación (real y pactada) y el cierre.
         const c = this.formulario.controls;
-        [c.responsableId, c.fechaActaFinal, c.fechaCertificacionPago].forEach((control) => control.disable({ emitEvent: false }));
+        [c.responsableId, c.fechaTerminacionPactada, c.fechaTerminacion, c.fechaActaFinal, c.fechaCertificacionPago].forEach(
+          (control) => control.disable({ emitEvent: false }),
+        );
       }
     }
     this.ajustarDependientes();
@@ -688,9 +690,10 @@ export class ContratoExpedienteComponent implements OnInit, ConCambiosSinGuardar
       }
     };
     habilitar(c.fechaInicio, v.fechaSuscripcion);
-    habilitar(c.fechaTerminacionPactada, c.fechaInicio.value);
-    habilitar(c.fechaTerminacion, c.fechaInicio.value);
+    // Las terminaciones y el acta final solo las escribe el ADMIN: para los demás quedan deshabilitadas.
     if (this.esAdmin()) {
+      habilitar(c.fechaTerminacionPactada, c.fechaInicio.value);
+      habilitar(c.fechaTerminacion, c.fechaInicio.value);
       habilitar(c.fechaActaFinal, c.fechaTerminacion.value);
     }
 

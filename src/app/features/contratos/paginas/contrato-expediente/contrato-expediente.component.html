@@ -817,7 +817,9 @@
                   aria-describedby="c-terminacion-pactada-ayuda c-terminacion-pactada-error"
                 />
                 <div id="c-terminacion-pactada-ayuda" class="form-text">
-                  @if (pactadaSugerida(); as sugerida) {
+                  @if (!esAdmin()) {
+                    La registra el administrador. Es la del acta de inicio y las prórrogas, la que se reporta al SIRECI.
+                  } @else if (pactadaSugerida(); as sugerida) {
                     Actualícela con cada prórroga: es la que se reporta al SIRECI. Sugerida con meses de 30 días:
                     {{ formatearFecha(sugerida) }}.
                   } @else {
@@ -857,7 +859,12 @@
                   aria-describedby="c-terminacion-ayuda c-terminacion-error"
                 />
                 <div id="c-terminacion-ayuda" class="form-text">
-                  @if (c.resumen?.fechaTerminacionEstimada; as estimada) {
+                  @if (!esAdmin()) {
+                    La real; la registra el administrador.
+                    @if (c.resumen?.fechaTerminacionEstimada; as estimada) {
+                      Estimada: {{ formatearFecha(estimada) }}.
+                    }
+                  } @else if (c.resumen?.fechaTerminacionEstimada; as estimada) {
                     La real. Estimada: {{ formatearFecha(estimada) }}.
                   } @else {
                     Se habilita con la fecha de inicio.
