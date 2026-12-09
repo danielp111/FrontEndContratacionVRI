@@ -80,8 +80,6 @@
         @if (formulario.controls.ambito.disabled) {
           <span class="material-symbols-outlined icono-ayuda" aria-hidden="true">info</span>
           El ámbito y el código no se pueden cambiar. Si cambiaron en el SIRECI, cree una clase nueva e inactive esta.
-        } @else {
-          Cada ámbito tiene su propia numeración: las clases de convenio empiezan de nuevo en 1.
         }
       </div>
       <div id="ambito-clase-error" class="invalid-feedback" [class.d-block]="mensajeError('ambito')">
