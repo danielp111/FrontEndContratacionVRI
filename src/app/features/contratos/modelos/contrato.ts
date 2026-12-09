@@ -357,7 +357,23 @@ export function limpiarUnspsc(codigo: string): string {
 
 export const PATRON_UNSPSC = /^\d{8}$/;
 
-/** Póliza (garantía) del contrato. La aseguradora es del catálogo ASEGURADORA. */
+/**
+ * Elemento de una lista oficial del SIRECI de solo lectura (tipos de garantía, riesgos asegurados).
+ * `etiqueta` = código + nombre ("1 PÓLIZA"). Los textos se muestran exactamente como llegan: el
+ * SIRECI los compara letra por letra (abreviaturas, errores y espacios dobles a propósito), y dos
+ * elementos pueden tener el mismo nombre: se identifican siempre por `id`.
+ */
+export interface OpcionSireci {
+  id: number;
+  codigo: number;
+  nombre: string;
+  etiqueta: string;
+}
+
+/**
+ * Póliza (garantía) del contrato. La aseguradora es del catálogo ASEGURADORA. El tipo de garantía y
+ * los riesgos asegurados (listas del SIRECI) son opcionales: null en las pólizas que no los tienen.
+ */
 export interface Poliza {
   id: number;
   /** Único por contrato; el backend lo guarda en mayúsculas. */
@@ -366,12 +382,19 @@ export interface Poliza {
   aseguradoraNombre: string;
   /** Opcional (AAAA-MM-DD). */
   vigenciaHasta: string | null;
+  tipoGarantiaId: number | null;
+  tipoGarantiaEtiqueta: string | null;
+  riesgoAseguradoId: number | null;
+  riesgoAseguradoEtiqueta: string | null;
 }
 
+/** Formulario completo (PUT): lo que no se envía queda vacío. */
 export interface PolizaPeticion {
   numero: string;
   aseguradoraId: number;
   vigenciaHasta: string | null;
+  tipoGarantiaId: number | null;
+  riesgoAseguradoId: number | null;
 }
 
 export const LIMITES_POLIZA = { numero: 40 } as const;

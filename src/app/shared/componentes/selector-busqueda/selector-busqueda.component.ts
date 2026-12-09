@@ -28,7 +28,7 @@ export interface OpcionBusqueda {
 
 /** Espera tras la última tecla antes de buscar. */
 export const ESPERA_BUSQUEDA_SELECTOR_MS = 300;
-/** Opciones que se muestran; si no aparece, se escribe más. */
+/** Opciones que se muestran por defecto; si no aparece, se escribe más. */
 export const RESULTADOS_BUSQUEDA = 8;
 
 /**
@@ -58,6 +58,8 @@ export class SelectorBusquedaComponent implements ControlValueAccessor {
   readonly icono = input('search');
   /** Mínimo de caracteres para buscar (1 sirve para códigos numéricos). */
   readonly minimo = input(2);
+  /** Opciones que se muestran; null = todas (listas locales cortas, con desplazamiento). */
+  readonly maxResultados = input<number | null>(RESULTADOS_BUSQUEDA);
 
   private readonly injector = inject(Injector);
 
@@ -88,7 +90,10 @@ export class SelectorBusquedaComponent implements ControlValueAccessor {
           texto.length < this.minimo()
             ? of(null)
             : this.buscar()(texto).pipe(
-                map((opciones) => opciones.slice(0, RESULTADOS_BUSQUEDA)),
+                map((opciones) => {
+                  const max = this.maxResultados();
+                  return max === null ? opciones : opciones.slice(0, max);
+                }),
                 catchError((error: unknown) => {
                   this.errorBusqueda.set(aErrorRespuesta(error).mensaje);
                   return of([]);

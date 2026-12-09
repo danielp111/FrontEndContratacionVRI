@@ -14,6 +14,7 @@
         <thead>
           <tr>
             <th scope="col">Número y aseguradora</th>
+            <th scope="col">Garantía SIRECI</th>
             <th scope="col" class="col-vigencia">Vigente hasta</th>
             @if (editable()) {
               <th scope="col" class="col-acciones text-end"><span class="visually-hidden">Acciones</span></th>
@@ -26,6 +27,14 @@
               <td>
                 <span class="numero">{{ p.numero }}</span>
                 <span class="detalle">{{ p.aseguradoraNombre }}</span>
+              </td>
+              <td class="celda-sireci">
+                <span class="sireci">
+                  <span class="sireci__rotulo">Tipo: </span><span class="texto-sireci">{{ p.tipoGarantiaEtiqueta ?? '—' }}</span>
+                </span>
+                <span class="sireci">
+                  <span class="sireci__rotulo">Riesgos: </span><span class="texto-sireci">{{ p.riesgoAseguradoEtiqueta ?? '—' }}</span>
+                </span>
               </td>
               <td>
                 {{ p.vigenciaHasta ? formatearFecha(p.vigenciaHasta) : '—' }}
@@ -116,6 +125,74 @@
           <div id="poliza-vigencia-ayuda" class="form-text">Opcional.</div>
           <div id="poliza-vigencia-error" class="invalid-feedback" [class.d-block]="mensajeError('vigenciaHasta')">
             {{ mensajeError('vigenciaHasta') }}
+          </div>
+        </div>
+
+        @if (cargandoListas()) {
+          <div class="col-12">
+            <p class="estado-listas" role="status">
+              <span class="spinner-border spinner-border-sm" aria-hidden="true"></span>
+              Cargando los tipos de garantía y los riesgos asegurados…
+            </p>
+          </div>
+        } @else if (errorListas(); as mensaje) {
+          <div class="col-12">
+            <p class="mensaje-error" role="alert">
+              <span class="material-symbols-outlined" aria-hidden="true">error</span>
+              No se pudieron cargar los tipos de garantía y los riesgos asegurados: {{ mensaje }}
+            </p>
+            <button type="button" class="btn btn-terciario btn-sm" (click)="cargarListas()">Intentar de nuevo</button>
+          </div>
+        }
+
+        <div class="col-md-5">
+          <label class="form-label" for="poliza-tipo-garantia">Tipo de garantía</label>
+          <select
+            id="poliza-tipo-garantia"
+            class="form-select"
+            formControlName="tipoGarantiaId"
+            [class.is-invalid]="mensajeError('tipoGarantiaId')"
+            [attr.aria-invalid]="mensajeError('tipoGarantiaId') ? true : null"
+            aria-describedby="poliza-tipo-garantia-ayuda poliza-tipo-garantia-error"
+          >
+            <option [ngValue]="null">Sin especificar</option>
+            @for (tipo of tiposGarantia() ?? []; track tipo.id) {
+              <option [ngValue]="tipo.id">{{ conEspaciosVisibles(tipo.etiqueta) }}</option>
+            }
+          </select>
+          <div id="poliza-tipo-garantia-ayuda" class="form-text">Opcional. Lo pide el reporte SIRECI.</div>
+          <div
+            id="poliza-tipo-garantia-error"
+            class="invalid-feedback"
+            [class.d-block]="mensajeError('tipoGarantiaId')"
+          >
+            {{ mensajeError('tipoGarantiaId') }}
+          </div>
+        </div>
+        <div class="col-md-7">
+          <label class="form-label" for="poliza-riesgos">Riesgos asegurados</label>
+          <app-selector-busqueda
+            idCampo="poliza-riesgos"
+            formControlName="riesgoAsegurado"
+            icono="shield"
+            placeholder="Código o parte del texto, por ejemplo 2 o CUMPLIM"
+            sinResultados="Ningún riesgo coincide. Revise el código o el texto."
+            describedBy="poliza-riesgos-ayuda poliza-riesgos-error"
+            [buscar]="buscarRiesgo"
+            [minimo]="1"
+            [maxResultados]="null"
+            [invalido]="!!mensajeError('riesgoAsegurado')"
+          />
+          @if (formulario.controls.riesgoAsegurado.value && formulario.controls.riesgoAsegurado.enabled) {
+            <button type="button" class="btn btn-terciario btn-sm mt-1" (click)="dejarRiesgoSinEspecificar()">
+              Dejar sin especificar
+            </button>
+          }
+          <div id="poliza-riesgos-ayuda" class="form-text">
+            Opcional. Escriba el código o parte del texto y elija la combinación de riesgos que cubre la póliza.
+          </div>
+          <div id="poliza-riesgos-error" class="invalid-feedback" [class.d-block]="mensajeError('riesgoAsegurado')">
+            {{ mensajeError('riesgoAsegurado') }}
           </div>
         </div>
       </div>
