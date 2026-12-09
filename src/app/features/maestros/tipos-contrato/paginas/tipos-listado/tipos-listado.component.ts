@@ -1,12 +1,14 @@
 import { Component, computed, inject, signal } from '@angular/core';
-import { toSignal } from '@angular/core/rxjs-interop';
+import { takeUntilDestroyed, toSignal } from '@angular/core/rxjs-interop';
 import { FormControl, FormGroup, ReactiveFormsModule } from '@angular/forms';
 import { RouterLink } from '@angular/router';
 import { forkJoin } from 'rxjs';
 
 import { ErrorRespuesta, aErrorRespuesta } from '@core/modelos/error-respuesta';
 import { NotificacionService } from '@core/notificaciones/notificacion.service';
+import { PaginadorComponent } from '@shared/componentes/paginador/paginador.component';
 import { TooltipDirective } from '@shared/directivas/tooltip.directive';
+import { PaginacionLocal } from '@shared/utilidades/paginacion-local';
 import { normalizarParaBusqueda } from '@shared/utilidades/texto';
 import { OcupaFilaDirective } from '@shared/directivas/ocupa-fila.directive';
 
@@ -17,12 +19,12 @@ export type FiltroEstado = 'todos' | 'activos' | 'inactivos';
 
 /**
  * Listado de tipos de contrato con su serie documental. Tipos y series llegan completos (son pocos):
- * la búsqueda y el filtro se hacen en el navegador. Las series sirven para avisar si un tipo activo
+ * la búsqueda, el filtro y la paginación se hacen en el navegador. Las series sirven para avisar si un tipo activo
  * no se ofrece porque su serie está inactiva.
  */
 @Component({
   selector: 'app-tipos-listado',
-  imports: [OcupaFilaDirective, ReactiveFormsModule, RouterLink, TooltipDirective],
+  imports: [OcupaFilaDirective, PaginadorComponent, ReactiveFormsModule, RouterLink, TooltipDirective],
   templateUrl: './tipos-listado.component.html',
   styleUrl: './tipos-listado.component.scss',
 })
@@ -57,11 +59,15 @@ export class TiposListadoComponent {
     );
   });
 
+  /** 10 filas por página; un filtro nuevo vuelve a la primera. */
+  protected readonly paginacion = new PaginacionLocal(this.filtrados);
+
   protected readonly hayFiltros = computed(
     () => (this.valoresFiltro().texto ?? '').trim() !== '' || this.valoresFiltro().estado !== 'todos',
   );
 
   constructor() {
+    this.filtros.valueChanges.pipe(takeUntilDestroyed()).subscribe(() => this.paginacion.reiniciar());
     this.cargar();
   }
 

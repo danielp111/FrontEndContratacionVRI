@@ -1,11 +1,13 @@
 import { Component, computed, inject, signal } from '@angular/core';
-import { toSignal } from '@angular/core/rxjs-interop';
+import { takeUntilDestroyed, toSignal } from '@angular/core/rxjs-interop';
 import { FormControl, FormGroup, ReactiveFormsModule } from '@angular/forms';
 import { RouterLink } from '@angular/router';
 
 import { ErrorRespuesta, aErrorRespuesta } from '@core/modelos/error-respuesta';
 import { NotificacionService } from '@core/notificaciones/notificacion.service';
+import { PaginadorComponent } from '@shared/componentes/paginador/paginador.component';
 import { TooltipDirective } from '@shared/directivas/tooltip.directive';
+import { PaginacionLocal } from '@shared/utilidades/paginacion-local';
 import { normalizarParaBusqueda } from '@shared/utilidades/texto';
 import { OcupaFilaDirective } from '@shared/directivas/ocupa-fila.directive';
 
@@ -17,11 +19,11 @@ export type FiltroEstado = 'todos' | 'activos' | 'inactivos';
 
 /**
  * Listado de clases de contrato y de convenio del SIRECI. Son pocas y llegan completas (ordenadas
- * por ámbito y código), así que el filtro por ámbito, la búsqueda y el estado se aplican en el navegador.
+ * por ámbito y código), así que el filtro por ámbito, la búsqueda, el estado y la paginación se aplican en el navegador.
  */
 @Component({
   selector: 'app-clases-listado',
-  imports: [OcupaFilaDirective, ReactiveFormsModule, RouterLink, TooltipDirective],
+  imports: [OcupaFilaDirective, PaginadorComponent, ReactiveFormsModule, RouterLink, TooltipDirective],
   templateUrl: './clases-listado.component.html',
   styleUrl: './clases-listado.component.scss',
 })
@@ -61,12 +63,16 @@ export class ClasesListadoComponent {
     );
   });
 
+  /** 10 filas por página; cambiar el ámbito, la búsqueda o el estado vuelve a la primera. */
+  protected readonly paginacion = new PaginacionLocal(this.filtradas);
+
   /** El ámbito no cuenta: es la vista elegida, no un filtro que haya que limpiar. */
   protected readonly hayFiltros = computed(
     () => (this.valoresFiltro().texto ?? '').trim() !== '' || this.valoresFiltro().estado !== 'todos',
   );
 
   constructor() {
+    this.filtros.valueChanges.pipe(takeUntilDestroyed()).subscribe(() => this.paginacion.reiniciar());
     this.cargar();
   }
 

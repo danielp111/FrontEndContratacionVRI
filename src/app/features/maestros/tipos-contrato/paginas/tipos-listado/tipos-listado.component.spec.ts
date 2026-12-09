@@ -87,4 +87,24 @@ describe('TiposListadoComponent', () => {
     expect(interruptor.checked).toBe(true);
     expect(TestBed.inject(NotificacionService).actual()?.titulo).toBe('No se pudo inactivar el tipo de contrato');
   });
+
+  it('muestra 10 tipos por página y al buscar vuelve a la primera', async () => {
+    fixture = TestBed.createComponent(TiposListadoComponent);
+    elemento = fixture.nativeElement;
+    http.expectOne(url).flush(Array.from({ length: 12 }, (_, i) => tipo(i + 1, `Tipo ${String(i + 1).padStart(2, '0')}`, OPS_SERIE)));
+    http.expectOne(`${environment.apiUrl}/series-documentales`).flush([OPS_SERIE]);
+    await fixture.whenStable();
+    expect(nombres().length).toBe(10);
+    expect(elemento.querySelector('.paginador__resumen')!.textContent).toContain('Mostrando 1 a 10 de 12 tipos de contrato');
+
+    elemento.querySelector<HTMLButtonElement>('.pagination li:last-child button')!.click();
+    await fixture.whenStable();
+    expect(nombres()).toEqual(['Tipo 11', 'Tipo 12']);
+
+    const buscar = elemento.querySelector<HTMLInputElement>('#buscar-tipo')!;
+    buscar.value = 'tipo';
+    buscar.dispatchEvent(new Event('input'));
+    await fixture.whenStable();
+    expect(nombres()[0]).toBe('Tipo 01');
+  });
 });

@@ -76,7 +76,7 @@
         </tr>
       </thead>
       <tbody>
-        @for (clase of filtradas(); track clase.id) {
+        @for (clase of paginacion.visibles(); track clase.id) {
           <tr>
             <td class="codigo-sireci">{{ clase.codigoSireci }}</td>
             <td>
@@ -131,4 +131,13 @@
       </tbody>
     </table>
   </div>
+
+  <app-paginador
+    etiqueta="clases"
+    [pagina]="paginacion.paginaVisible()"
+    [tamanio]="paginacion.tamanio()"
+    [totalElementos]="paginacion.total()"
+    (paginaCambiada)="paginacion.irA($event)"
+    (tamanioCambiado)="paginacion.cambiarTamanio($event)"
+  />
 }

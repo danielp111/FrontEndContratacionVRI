@@ -2,11 +2,13 @@ import { Component, computed, inject, signal } from '@angular/core';
 import { takeUntilDestroyed, toSignal } from '@angular/core/rxjs-interop';
 import { FormControl, FormGroup, ReactiveFormsModule } from '@angular/forms';
 import { RouterLink } from '@angular/router';
-import { catchError, forkJoin, map, of, startWith, switchMap, tap } from 'rxjs';
+import { catchError, forkJoin, map, merge, of, startWith, switchMap, tap } from 'rxjs';
 
 import { ErrorRespuesta, aErrorRespuesta } from '@core/modelos/error-respuesta';
 import { NotificacionService } from '@core/notificaciones/notificacion.service';
+import { PaginadorComponent } from '@shared/componentes/paginador/paginador.component';
 import { TooltipDirective } from '@shared/directivas/tooltip.directive';
+import { PaginacionLocal } from '@shared/utilidades/paginacion-local';
 import { normalizarParaBusqueda } from '@shared/utilidades/texto';
 import { OcupaFilaDirective } from '@shared/directivas/ocupa-fila.directive';
 
@@ -36,7 +38,7 @@ interface FilaSerie {
  */
 @Component({
   selector: 'app-series-listado',
-  imports: [OcupaFilaDirective, ReactiveFormsModule, RouterLink, TooltipDirective],
+  imports: [OcupaFilaDirective, PaginadorComponent, ReactiveFormsModule, RouterLink, TooltipDirective],
   templateUrl: './series-listado.component.html',
   styleUrl: './series-listado.component.scss',
 })
@@ -99,11 +101,17 @@ export class SeriesListadoComponent {
       );
   });
 
+  /** 10 filas por página; buscar o cambiar el estado vuelve a la primera (el año no cambia las filas). */
+  protected readonly paginacion = new PaginacionLocal(this.filas);
+
   protected readonly hayFiltros = computed(
     () => (this.valoresFiltro().texto ?? '').trim() !== '' || this.valoresFiltro().estado !== 'todos',
   );
 
   constructor() {
+    merge(this.filtros.controls.texto.valueChanges, this.filtros.controls.estado.valueChanges)
+      .pipe(takeUntilDestroyed())
+      .subscribe(() => this.paginacion.reiniciar());
     this.cargar();
   }
 

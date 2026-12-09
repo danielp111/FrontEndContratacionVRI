@@ -90,7 +90,7 @@
         </tr>
       </thead>
       <tbody>
-        @for (fila of filas(); track fila.serie.id) {
+        @for (fila of paginacion.visibles(); track fila.serie.id) {
           <tr>
             <td>
               <span class="codigo-serie">{{ fila.serie.codigo }}</span>
@@ -161,4 +161,13 @@
       </tbody>
     </table>
   </div>
+
+  <app-paginador
+    etiqueta="series documentales"
+    [pagina]="paginacion.paginaVisible()"
+    [tamanio]="paginacion.tamanio()"
+    [totalElementos]="paginacion.total()"
+    (paginaCambiada)="paginacion.irA($event)"
+    (tamanioCambiado)="paginacion.cambiarTamanio($event)"
+  />
 }
