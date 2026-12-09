@@ -11,7 +11,7 @@ $estados-contrato: (
   suspendido:   (mix($complementario-violeta, white, 12%), $complementario-violeta), // violeta (contraste 8.1:1)
   terminado:    (map-get($tonos-primario, 90), map-get($tonos-primario, 20)),   // azul institucional
   liquidado:    (map-get($tonos-neutro, 80), map-get($tonos-neutro, 20)),       // gris
-  anulado:      (map-get($tonos-neutro, 90), map-get($tonos-neutro, 30)),       // gris claro, tachado
+  anulado:      (map-get($tonos-neutro, 90), map-get($tonos-neutro, 30)),       // gris claro
 );
 
 .vri-estado {
@@ -28,7 +28,6 @@ $estados-contrato: (
     &--#{$nombre} { background: nth($colores, 1); color: nth($colores, 2); }
   }
 
-  &--anulado { text-decoration: line-through; }
 }
 
 // Estado de un registro maestro (dependencia, rubro, tercero…): activo o inactivo.

@@ -152,7 +152,7 @@ Solo cuando la ruta tiene más de tres niveles, por ejemplo Contratos > 6.1-17.1
 <span class="vri-estado vri-estado--en-ejecucion">En ejecución</span>
 ```
 
-Modificadores: `--en-tramite`, `--suscrito`, `--en-ejecucion`, `--suspendido` (violeta), `--terminado`, `--liquidado`, `--anulado` (este último sale tachado). Corresponden a los estados `EN_TRAMITE`, `SUSCRITO`, `EN_EJECUCION`, `SUSPENDIDO`, `TERMINADO`, `LIQUIDADO` y `ANULADO` del backend. El texto visible va en minúsculas con tilde, nunca el valor del enumerado.
+Modificadores: `--en-tramite`, `--suscrito`, `--en-ejecucion`, `--suspendido` (violeta), `--terminado`, `--liquidado`, `--anulado` (gris). Corresponden a los estados `EN_TRAMITE`, `SUSCRITO`, `EN_EJECUCION`, `SUSPENDIDO`, `TERMINADO`, `LIQUIDADO` y `ANULADO` del backend. El texto visible va en minúsculas con tilde, nunca el valor del enumerado.
 
 ### Tarjetas y modales
 

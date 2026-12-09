@@ -26,48 +26,48 @@ export const DESCRIPCION_ESTADOS: readonly DescripcionEstado[] = [
     estado: 'EN_TRAMITE',
     icono: 'edit_note',
     descripcion:
-      'Ya tiene número. El abogado llena los datos precontractuales y puede guardarlo incompleto. Para registrar la suscripción necesita los datos completos, un CDP y un código UNSPSC.',
-    paso: 'Pasa a suscrito al registrar la fecha de suscripción, que exige el contrato completo, un CDP y un código UNSPSC.',
+      'Ya tiene número. El abogado llena los datos precontractuales y puede guardarlo incompleto.',
+    paso: 'Pasa a suscrito el día de la fecha de suscripción. Registrarla exige el contrato completo, un CDP y un código UNSPSC.',
   },
   {
     estado: 'SUSCRITO',
     icono: 'draw',
     descripcion:
-      'Tiene fecha de suscripción y entra al reporte SIRECI de cada trimestre mientras esté vivo. Pasa a ejecución el día de su fecha de inicio, que exige un RP.',
-    paso: 'Pasa a en ejecución al registrar la fecha del acta de inicio, que exige al menos un RP.',
+      'Llegó su fecha de suscripción. Desde aquí entra al reporte SIRECI de cada trimestre mientras esté vivo.',
+    paso: 'Pasa a en ejecución el día de la fecha del acta de inicio. Registrarla exige al menos un RP.',
   },
   {
     estado: 'EN_EJECUCION',
     icono: 'play_circle',
     descripcion:
-      'Llegó su fecha de inicio. Se registran pagos, adiciones (otrosíes), pólizas, supervisión y suspensiones hasta la fecha de terminación.',
-    paso: 'Pasa a terminado al registrar la fecha de terminación.',
+      'Llegó su fecha de inicio. Se registran pagos, adiciones (otrosíes), pólizas, supervisión y suspensiones.',
+    paso: 'Pasa a terminado el día de la fecha de terminación: registrarla antes no lo termina.',
   },
   {
     estado: 'SUSPENDIDO',
     icono: 'pause_circle',
     descripcion:
-      'Una suspensión cubre la fecha de hoy. Sus datos no se editan: solo admite otrosíes, cambios en sus suspensiones y observaciones. Vuelve a ejecución cuando termina la suspensión.',
+      'Una suspensión cubre la fecha de hoy. Sus datos no se editan: solo admite otrosíes, cambios en sus suspensiones y observaciones.',
     paso: 'Vuelve a en ejecución, solo, al día siguiente del fin de la suspensión.',
   },
   {
     estado: 'TERMINADO',
     icono: 'event_available',
     descripcion:
-      'Llegó su fecha de terminación y ya no admite suspensiones. Falta el acta final o liquidación, que registra el administrador.',
-    paso: 'Pasa a liquidado cuando el administrador registra el acta final, con todos los pagos pactados.',
+      'Llegó su fecha de terminación y ya no admite suspensiones. Falta el acta final o liquidación.',
+    paso: 'Pasa a liquidado el día de la fecha del acta final, que registra el administrador con todos los pagos pactados.',
   },
   {
     estado: 'LIQUIDADO',
     icono: 'task_alt',
     descripcion: 'Llegó la fecha del acta final o liquidación: el ciclo del contrato está cerrado.',
-    paso: 'Se reporta al SIRECI por última vez en el mes de la liquidación.',
+    paso: 'Se reporta al SIRECI por última vez en el trimestre de la liquidación.',
   },
   {
     estado: 'ANULADO',
     icono: 'block',
     descripcion:
-      'Número asignado que no se usó. Solo se anula un contrato en trámite, con un motivo; queda de solo lectura y su número no se vuelve a usar.',
+      'Número asignado que no se usó. Solo se anula un contrato en trámite, con un motivo.',
     paso: 'Es irreversible: queda de solo lectura y el número no se vuelve a usar.',
   },
 ];
