@@ -118,4 +118,18 @@ describe('ClasesListadoComponent', () => {
     await fixture.whenStable();
     expect(codigos()).toEqual(['23', '30', '1']);
   });
+
+  it('muestra 10 clases por página y al cambiar el ámbito vuelve a la primera', async () => {
+    const contratos = Array.from({ length: 12 }, (_, i) => clase(i + 1, 'CONTRATO', i + 1, `CLASE ${i + 1}`));
+    await iniciar([...contratos, clase(31, 'CONVENIO', 1, 'CONVENIO')]);
+    expect(codigos().length).toBe(10);
+    expect(elemento.querySelector('.paginador__resumen')!.textContent).toContain('Mostrando 1 a 10 de 13 clases');
+
+    elemento.querySelector<HTMLButtonElement>('.pagination li:last-child button')!.click();
+    await fixture.whenStable();
+    expect(codigos()).toEqual(['11', '12', '1']);
+
+    await cambiar('#ambito-contrato');
+    expect(codigos()).toEqual(['1', '2', '3', '4', '5', '6', '7', '8', '9', '10']);
+  });
 });

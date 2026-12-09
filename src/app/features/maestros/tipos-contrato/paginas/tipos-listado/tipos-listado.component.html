@@ -64,7 +64,7 @@
         </tr>
       </thead>
       <tbody>
-        @for (tipo of filtrados(); track tipo.id) {
+        @for (tipo of paginacion.visibles(); track tipo.id) {
           <tr>
             <td>
               <span class="nombre text-truncate" [appTooltip]="tipo.nombre" [soloSiCortado]="true">{{ tipo.nombre }}</span>
@@ -123,4 +123,13 @@
       </tbody>
     </table>
   </div>
+
+  <app-paginador
+    etiqueta="tipos de contrato"
+    [pagina]="paginacion.paginaVisible()"
+    [tamanio]="paginacion.tamanio()"
+    [totalElementos]="paginacion.total()"
+    (paginaCambiada)="paginacion.irA($event)"
+    (tamanioCambiado)="paginacion.cambiarTamanio($event)"
+  />
 }

@@ -88,4 +88,29 @@ describe('SeriesListadoComponent', () => {
     expect(aviso?.tipo).toBe('advertencia');
     expect(aviso?.texto).toContain('Aprendizaje, Pasantía dejan de ofrecerse');
   });
+
+  it('muestra 10 series por página; cambiar el año no cambia la página', async () => {
+    const series = Array.from({ length: 12 }, (_, i) => ({ ...OPS_SERIE, id: i + 1, codigo: `6.1-17.${i + 1}` }));
+    fixture = TestBed.createComponent(SeriesListadoComponent);
+    elemento = fixture.nativeElement;
+    await fixture.whenStable();
+    http.expectOne(url).flush(series);
+    http.expectOne(`${environment.apiUrl}/tipos-contrato`).flush([]);
+    http.expectOne(`${url}/consecutivos/${anio}`).flush([]);
+    await fixture.whenStable();
+    expect(texto('.codigo-serie').length).toBe(10);
+    expect(elemento.querySelector('.paginador__resumen')!.textContent).toContain('de 12 series documentales');
+
+    elemento.querySelector<HTMLButtonElement>('.pagination li:last-child button')!.click();
+    await fixture.whenStable();
+    expect(texto('.codigo-serie')).toEqual(['6.1-17.11', '6.1-17.12']);
+
+    const selector = elemento.querySelector<HTMLSelectElement>('#anio-serie')!;
+    selector.value = selector.options[1].value;
+    selector.dispatchEvent(new Event('change'));
+    await fixture.whenStable();
+    http.expectOne(`${url}/consecutivos/${anio - 1}`).flush([]);
+    await fixture.whenStable();
+    expect(texto('.codigo-serie')).toEqual(['6.1-17.11', '6.1-17.12']);
+  });
 });
