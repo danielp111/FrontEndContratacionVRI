@@ -181,6 +181,8 @@ export interface ContextoReglas {
   faltaRp(): boolean;
   /** ¿Falta registrar el código UNSPSC? La suscripción exige al menos uno. */
   faltaUnspsc(): boolean;
+  /** Pagos ya registrados: el número de pagos pactados no puede quedar por debajo. Sin el dato, no se valida. */
+  pagosRegistrados?(): number;
 }
 
 /** Requisitos para registrar la suscripción (`validarSuscripcionCompleta` del backend). */
@@ -267,6 +269,11 @@ export function evaluarReglas(v: ValoresContrato, ctx: ContextoReglas): ErroresR
       errores.fechaSuscripcion = documentos;
     }
   }
+  const pagos = ctx.pagosRegistrados?.() ?? 0;
+  if (pagos > 0 && (vacio(v.numeroPagos) || v.numeroPagos! < pagos)) {
+    errores.numeroPagos = `Ya hay ${pagos} ${pagos === 1 ? 'pago registrado' : 'pagos registrados'}: el número de pagos pactados no puede ser menor que ${pagos}.`;
+  }
+
   if (v.fechaInicio && ctx.faltaRp() && !errores.fechaInicio) {
     errores.fechaInicio = 'El inicio exige al menos un RP: regístrelo en la sección Presupuesto.';
   }

@@ -37,6 +37,18 @@ describe('formulario del contrato', () => {
     expect(evaluarReglas({ ...v, tipoAnticipoId: 43, valorAnticipo: 0 }, contexto()).valorAnticipo).toBeUndefined();
   });
 
+  it('el número de pagos pactados no baja de los pagos registrados', () => {
+    const v = { ...base(), numeroPagos: 2 };
+    expect(evaluarReglas(v, contexto()).numeroPagos).toBeUndefined();
+    expect(evaluarReglas(v, contexto({ pagosRegistrados: () => 2 })).numeroPagos).toBeUndefined();
+    expect(evaluarReglas(v, contexto({ pagosRegistrados: () => 3 })).numeroPagos).toBe(
+      'Ya hay 3 pagos registrados: el número de pagos pactados no puede ser menor que 3.',
+    );
+    expect(evaluarReglas({ ...v, numeroPagos: null }, contexto({ pagosRegistrados: () => 1 })).numeroPagos).toBe(
+      'Ya hay 1 pago registrado: el número de pagos pactados no puede ser menor que 1.',
+    );
+  });
+
   it('las fechas van en orden y la suscripción dentro de la vigencia', () => {
     const r = evaluarReglas({ ...base(), fechaSuscripcion: '2025-12-31', fechaInicio: '2025-12-01' }, contexto());
     expect(r.fechaSuscripcion).toContain('vigencia 2026');

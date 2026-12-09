@@ -186,6 +186,59 @@ describe('PagosContratoComponent', () => {
     await responder(enEjecucion(), [pago(1, 1, 100)]);
   });
 
+  it('con todos los pagos pactados no ofrece registrar otro, pero sí corregir el último', async () => {
+    await responder(enEjecucion(), [pago(1, 1, 100), pago(2, 2, 100), pago(3, 3, 100)]);
+    expect(raiz().querySelector('.sin-pago-nuevo')!.textContent).toContain(
+      'Ya se registraron los 3 pagos pactados: el contrato no admite más pagos.',
+    );
+    expect(raiz().querySelector('.registro')).toBeNull();
+
+    raiz().querySelector<HTMLButtonElement>('button[aria-label="Corregir el pago 3"]')!.click();
+    await estable();
+    expect(raiz().querySelector('#titulo-registro')!.textContent).toContain('Corregir el pago 3');
+    expect(raiz().querySelector('.sin-pago-nuevo')).toBeNull();
+    expect(raiz().querySelector('button[aria-label="Borrar el pago 3"]')).not.toBeNull();
+  });
+
+  it('con un único pago pactado ya registrado lo dice en singular', async () => {
+    await responder(enEjecucion({ numeroPagos: 1 }), [pago(1, 1, 100)]);
+    expect(raiz().querySelector('.sin-pago-nuevo')!.textContent).toContain('Ya se registró el único pago pactado');
+  });
+
+  it('sin número de pagos pactados (nulo o 0) no ofrece registrar pagos', async () => {
+    await responder(enEjecucion({ numeroPagos: null }), []);
+    expect(raiz().querySelector('.sin-pago-nuevo')!.textContent).toContain(
+      'Registre el número de pagos pactados en el contrato',
+    );
+    expect(raiz().querySelector('.registro')).toBeNull();
+
+    TestBed.inject(ContratoSuspendidoService).avisar(7);
+    await responder(enEjecucion({ numeroPagos: 0 }), []);
+    expect(raiz().querySelector('.sin-pago-nuevo')!.textContent).toContain('Registre el número de pagos pactados');
+    expect(raiz().querySelector('.registro')).toBeNull();
+  });
+
+  it('con el contrato liquidado no ofrece registrar, corregir ni borrar pagos', async () => {
+    await responder(
+      enEjecucion({ estado: 'LIQUIDADO', fechaTerminacion: '2026-05-30', fechaActaFinal: '2026-06-15' }),
+      [pago(1, 1, 100), pago(2, 2, 100)],
+    );
+    expect(raiz().textContent).toContain('El contrato está liquidado');
+    expect(raiz().querySelectorAll('tbody tr').length).toBe(2);
+    expect(raiz().querySelector('.registro')).toBeNull();
+    expect(raiz().querySelector('.sin-pago-nuevo')).toBeNull();
+    expect(raiz().querySelector('tbody button')).toBeNull();
+  });
+
+  it('con el acta final registrada pero aún por llegar corrige el último pago y no lo borra', async () => {
+    await responder(
+      enEjecucion({ estado: 'TERMINADO', fechaTerminacion: '2026-05-30', fechaActaFinal: '2099-01-15' }),
+      [pago(1, 1, 100), pago(2, 2, 100), pago(3, 3, 100)],
+    );
+    expect(raiz().querySelector('button[aria-label="Corregir el pago 3"]')).not.toBeNull();
+    expect(raiz().querySelector('button[aria-label="Borrar el pago 3"]')).toBeNull();
+  });
+
   it('sin fecha de inicio no ofrece registrar pagos', async () => {
     await responder(contrato({ resumen: null }), []);
     expect(raiz().textContent).toContain('El contrato aún no tiene fecha de inicio');

@@ -40,7 +40,8 @@ function hoyIso(): string {
 /**
  * Pagos de un contrato: resumen financiero y tabla con acumulado y saldo. El ADMIN además registra un
  * pago y corrige o borra el último; el abogado solo consulta (el backend responde 403 si escribe).
- * El backend vuelve a validar la fecha y el saldo.
+ * No se registran más pagos de los pactados (ni ninguno sin número de pagos pactados) y un contrato
+ * liquidado no admite cambios en sus pagos. El backend vuelve a validar todo: es la fuente de verdad.
  */
 @Component({
   selector: 'app-pagos-contrato',
@@ -75,7 +76,6 @@ export class PagosContratoComponent implements OnInit {
   protected readonly guardando = signal(false);
   protected readonly intento = signal(false);
   protected readonly errorGeneral = signal<string | null>(null);
-  protected readonly advertencias = signal<string[]>([]);
   protected readonly borrando = signal(false);
   protected readonly errorBorrar = signal<string | null>(null);
 
@@ -102,9 +102,11 @@ export class PagosContratoComponent implements OnInit {
   protected readonly anulado = computed(() => this.contrato()?.estado === 'ANULADO');
   /** Con el contrato suspendido no se registran, corrigen ni borran pagos (el backend responde 409). */
   protected readonly suspendido = computed(() => this.contrato()?.estado === 'SUSPENDIDO');
+  /** Liquidado (el acta final ya llegó): sus pagos solo se consultan (el backend responde 400). */
+  protected readonly liquidado = computed(() => this.contrato()?.estado === 'LIQUIDADO');
   /** Los pagos exigen fecha de inicio. */
   protected readonly admitePagos = computed(
-    () => !!this.contrato()?.fechaInicio && !this.anulado() && !this.suspendido(),
+    () => !!this.contrato()?.fechaInicio && !this.anulado() && !this.suspendido() && !this.liquidado(),
   );
   /** El usuario puede registrar, corregir y borrar pagos en este contrato. */
   protected readonly registra = computed(() => this.admitePagos() && this.esAdmin());
@@ -120,12 +122,29 @@ export class PagosContratoComponent implements OnInit {
     const fin = this.finEjecucion();
     return !!fin && fin < hoyIso();
   });
-  /** Con acta final, los pagos pactados ya no se borran. */
-  protected readonly puedeBorrarUltimo = computed(() => {
-    const c = this.contrato();
-    const ultimo = this.ultimo();
-    return !!ultimo && !(c?.fechaActaFinal && c.numeroPagos !== null && ultimo.numero <= c.numeroPagos);
+  /**
+   * Por qué no se puede registrar un pago nuevo (null si se puede): sin número de pagos pactados, o
+   * con todos los pactados ya registrados. Corregir el último sí se puede.
+   */
+  protected readonly motivoSinPagoNuevo = computed<string | null>(() => {
+    const pactados = this.contrato()?.numeroPagos ?? null;
+    if (!pactados) {
+      return 'Registre el número de pagos pactados en el contrato: sin él no se registran pagos.';
+    }
+    if (this.filas().length >= pactados) {
+      return pactados === 1
+        ? 'Ya se registró el único pago pactado: el contrato no admite más pagos.'
+        : `Ya se registraron los ${pactados} pagos pactados: el contrato no admite más pagos.`;
+    }
+    return null;
   });
+  /** Se puede registrar un pago nuevo. */
+  protected readonly puedeRegistrarNuevo = computed(() => this.registra() && !this.motivoSinPagoNuevo());
+  /**
+   * Con el acta final registrada (aunque aún no llegue) el último pago no se borra: el acta exige los
+   * pagos pactados. Liquidado, ni siquiera se muestra la columna de acciones.
+   */
+  protected readonly puedeBorrarUltimo = computed(() => !!this.ultimo() && !this.contrato()?.fechaActaFinal);
   /** Lo que se puede pagar sin dejar el saldo negativo (al corregir, cuenta el valor anterior del pago). */
   protected readonly disponible = computed(() => {
     const saldo = this.resumen()?.saldo;
@@ -257,7 +276,6 @@ export class PagosContratoComponent implements OnInit {
     solicitud.subscribe({
       next: (pago) => {
         this.guardando.set(false);
-        this.advertencias.set(pago.advertencias ?? []);
         this.editando.set(null);
         this.limpiarFormulario();
         this.notificaciones.exito(
@@ -331,7 +349,6 @@ export class PagosContratoComponent implements OnInit {
         if (this.editando()?.id === ultimo.id) {
           this.cancelarCorreccion();
         }
-        this.advertencias.set([]);
         this.notificaciones.exito(`Se borró el pago ${ultimo.numero}`, 'El saldo del contrato se recalculó.');
         this.recargar();
       },
