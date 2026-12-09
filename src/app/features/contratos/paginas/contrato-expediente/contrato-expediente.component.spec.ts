@@ -347,6 +347,19 @@ describe('ContratoExpedienteComponent', () => {
       expect(raiz().textContent).toContain('El acta final y la certificación de pago las registra el administrador');
     });
 
+    it('no modifica la fecha de terminación ni la pactada, aunque tenga fecha de inicio', async () => {
+      await abrir(contrato({ estado: 'EN_EJECUCION', fechaSuscripcion: '2026-03-05', fechaInicio: '2026-03-10', plazoDias: 90 }));
+      expect(campo('c-inicio').disabled).toBe(false);
+      expect(campo('c-terminacion').disabled).toBe(true);
+      expect(campo('c-terminacion-pactada').disabled).toBe(true);
+      expect(raiz().querySelector('#c-terminacion-ayuda')!.textContent).toContain('la registra el administrador');
+      expect(raiz().querySelector('#c-terminacion-pactada-ayuda')!.textContent).toContain('La registra el administrador');
+      const sugerida = [...raiz().querySelectorAll('#seccion-fechas button')].some((b) =>
+        b.textContent!.includes('Usar la fecha sugerida'),
+      );
+      expect(sugerida).toBe(false);
+    });
+
     it('guarda solo con PUT: el cierre es del administrador', async () => {
       await abrir();
       await escribir('c-objeto', 'Objeto corregido');
