@@ -105,7 +105,9 @@ Estados: `EN_TRAMITE` → `SUSCRITO` → `EN_EJECUCION` → `TERMINADO` → `LIQ
 - Anticipo "No pactados" exige valor 0; "Anticipo" o "Pago anticipado" exige valor.
 - Adición en valor exige valor; en tiempo exige días; en valor y tiempo exige ambos.
 - Fecha de terminación exige fecha de inicio; inicio exige suscripción y al menos un RP; acta final exige terminación. La suscripción exige al menos un CDP y un código UNSPSC.
-- Si el número de pagos es N, los pagos 1 a N son obligatorios.
+- Si el número de pagos es N, los pagos 1 a N son obligatorios y **no se registran más de N**; sin número de pagos pactados (nulo o 0) no se registra ninguno. El número de pagos pactados no puede quedar por debajo de los pagos ya registrados: el formulario del contrato lo valida con `pagosRegistrados` del resumen (`ContextoReglas.pagosRegistrados`) y, si no, muestra junto al campo el error del backend (`errores.numeroPagos`).
+- Un contrato **LIQUIDADO** no admite crear, corregir ni borrar pagos (el estado empieza el día del acta final). Con el acta final registrada pero aún por llegar, el último pago se corrige pero no se borra.
+- Pantalla de pagos (`pagos-contrato.component`): sin «Registrar pago» cuando ya están los N pagos pactados o no hay número de pagos pactados (mensaje en `.sin-pago-nuevo`; corregir el último sigue disponible), y sin registrar, corregir ni borrar con el contrato liquidado (aviso «El contrato está liquidado»). Los pagos ya no traen el aviso de «pago más allá de los pactados»: el backend lo bloquea.
 
 ### Límites
 - Objeto y observaciones: máximo 390 caracteres.
@@ -336,7 +338,7 @@ El dominio de contratos se construye por fases: **1** `contrato`, `contrato_pres
 | valor_sin_iva | DECIMAL(18,2) | ≥ 0 |
 | iva | DECIMAL(18,2) | ≥ 0 |
 | plazo_dias | INT | > 0 |
-| numero_pagos | INT | 0 a 999. Los pagos 1 a N serán obligatorios (fase 2) |
+| numero_pagos | INT | 0 a 999. Tope de pagos: no se registran más de N, y con nulo o 0 ninguno; no baja de los pagos ya registrados. El acta final exige los N |
 | fecha_suscripcion | DATE | Dentro del año del contrato. Exige el contrato completo |
 | fecha_inicio | DATE | Exige fecha de suscripción y no es anterior a ella |
 | fecha_terminacion | DATE | Exige fecha de inicio y no es anterior a ella |
@@ -422,7 +424,7 @@ Todas tienen `id BIGINT` PK y `contrato_id BIGINT` FK `contrato`.
 | `contrato_unspsc` | codigo_unspsc VARCHAR(10) | 8 dígitos, único por contrato. La suscripción exige al menos uno |
 | `contrato_seguimiento` | rol VARCHAR(15) (SUPERVISOR, INTERVENTOR), tercero_id BIGINT FK `tercero`, desde DATE, hasta DATE | Debe cuadrar con el tipo de seguimiento; `hasta` nulo = vigente |
 | `modificacion` | tipo_adicion_id BIGINT FK `catalogo_item` (TIPO_ADICION), valor DECIMAL(18,2), dias INT, fecha DATE, documento VARCHAR(200), observacion VARCHAR(390) | En valor exige valor; en tiempo exige días; ambos exige los dos |
-| `pago` | numero SMALLINT, valor DECIMAL(18,2), fecha DATE, registrado_por BIGINT FK `usuario` | Número único por contrato, consecutivo desde 1; sin límite |
+| `pago` | numero SMALLINT, valor DECIMAL(18,2), fecha DATE, registrado_por BIGINT FK `usuario` | Número único por contrato, consecutivo desde 1, hasta `numero_pagos`. Con el contrato LIQUIDADO no se crean, corrigen ni borran |
 | `poliza` | numero VARCHAR(40), aseguradora_id BIGINT FK `catalogo_item` (ASEGURADORA), vigencia_hasta DATE | |
 
 ### 5. Expediente, reportes y auditoría

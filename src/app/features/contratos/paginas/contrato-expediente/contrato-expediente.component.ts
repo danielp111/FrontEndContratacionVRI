@@ -449,6 +449,7 @@ export class ContratoExpedienteComponent implements OnInit, ConCambiosSinGuardar
     faltaCdp: () => this.cdps().length === 0,
     faltaRp: () => this.rps().length === 0,
     faltaUnspsc: () => this.codigosUnspsc().length === 0,
+    pagosRegistrados: () => this.contrato()?.resumen?.pagosRegistrados ?? 0,
   };
 
   protected readonly reglas = computed<ErroresReglas>(() =>

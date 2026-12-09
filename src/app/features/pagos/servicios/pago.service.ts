@@ -27,7 +27,7 @@ export class PagoService {
     return this.http.put<Pago>(`${this.url}/${contratoId}/pagos/${id}`, peticion);
   }
 
-  /** Solo el último pago, y no si ya hay acta final y es de los pactados. */
+  /** Solo el último pago, y no si el contrato tiene acta final (registrada o ya liquidado). */
   eliminar(contratoId: number, id: number): Observable<void> {
     return this.http.delete<void>(`${this.url}/${contratoId}/pagos/${id}`);
   }
