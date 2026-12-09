@@ -61,6 +61,11 @@ export const routes: Routes = [
         loadChildren: () => import('@features/maestros/maestros.routes').then((m) => m.RUTAS_MAESTROS),
       },
       {
+        path: 'estadisticas',
+        title: 'Estadísticas' + sufijo,
+        loadChildren: () => import('@features/estadisticas/estadisticas.routes').then((m) => m.RUTAS_ESTADISTICAS),
+      },
+      {
         path: 'reportes',
         title: 'Reportes' + sufijo,
         canActivate: [rolGuard('ADMIN', 'VICERRECTOR')],

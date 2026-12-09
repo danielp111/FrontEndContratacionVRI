@@ -1,0 +1,72 @@
+:host {
+  display: block;
+}
+
+.tabla-barras {
+  margin-bottom: 0;
+
+  .etiqueta {
+    font-weight: 400;
+    min-width: 160px;
+  }
+
+  .col-barra {
+    width: 45%;
+    min-width: 120px;
+    vertical-align: middle;
+  }
+
+  .col-cifra {
+    width: 1%;
+    white-space: nowrap;
+  }
+
+  .numero {
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+  }
+
+  .texto-porcentaje {
+    color: var(--vri-texto-secundario);
+  }
+
+  // En el celular la tabla cabe completa: la etiqueta se ajusta y la barra se acorta.
+  @media (max-width: 575.98px) {
+    .etiqueta {
+      min-width: 0;
+      overflow-wrap: break-word;
+    }
+
+    .col-barra {
+      width: 25%;
+      min-width: 40px;
+    }
+  }
+}
+
+// Barra delgada anclada a la izquierda, con el extremo de datos redondeado (4 px). Una sola serie:
+// azul terciario (contraste 4,6:1 sobre blanco), sin pista de fondo para que el ojo lea solo el dato.
+.barra {
+  display: flex;
+  height: 12px;
+
+  &__relleno {
+    display: block;
+    height: 100%;
+    min-width: 4px;
+    border-radius: 0 4px 4px 0;
+    background: var(--vri-terciario);
+  }
+}
+
+// Filas aparte ("Sin fuente", "Sin proyecto"): texto secundario y barra gris.
+.fila-atenuada {
+  .etiqueta {
+    font-style: italic;
+    color: var(--vri-texto-secundario);
+  }
+
+  .barra__relleno {
+    background: var(--vri-neutro-50);
+  }
+}

@@ -39,6 +39,7 @@ export const MENU_PRINCIPAL: readonly OpcionMenu[] = [
       { etiqueta: 'Listas', ruta: '/catalogos/listas' },
     ],
   },
+  { etiqueta: 'Estadísticas', icono: 'monitoring', ruta: '/estadisticas' },
   { etiqueta: 'Reportes', icono: 'bar_chart', ruta: '/reportes', roles: ['ADMIN', 'VICERRECTOR'] },
   { etiqueta: 'Configuración', icono: 'settings', ruta: '/configuracion' },
 ];
