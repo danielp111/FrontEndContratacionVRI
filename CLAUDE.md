@@ -233,7 +233,7 @@ Naturaleza para el SIRECI (catálogo `NATURALEZA`): sale del tercero, sin guarda
 | es_delegado | BOOLEAN | Verdadero si firma por delegación |
 | acto_delegacion | VARCHAR(200) | Número y fecha de la resolución. Obligatorio si es_delegado; vacío si no |
 | fecha_desde | DATE | Obligatoria |
-| fecha_hasta | DATE | Opcional (nula = periodo abierto). Si viene, ≥ fecha_desde |
+| fecha_hasta | DATE | Obligatoria al crear y al actualizar (400 si falta), ≥ fecha_desde. La columna admite nulo solo por los periodos abiertos de la carga inicial: se leen como abiertos y al editarlos hay que ponerle fecha |
 | activo | BOOLEAN | |
 
 - Único por (tercero_id, cargo, fecha_desde) (`uk_ordenador_gasto_periodo`), que además hace idempotente la carga inicial.

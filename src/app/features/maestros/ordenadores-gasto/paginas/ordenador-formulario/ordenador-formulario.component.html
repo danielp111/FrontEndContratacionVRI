@@ -173,11 +173,12 @@
           </div>
         </div>
         <div class="col-sm-6 col-md-4">
-          <label class="form-label" for="ordenador-hasta">Hasta</label>
+          <label class="form-label" for="ordenador-hasta">Hasta<span class="obligatorio" aria-hidden="true">*</span></label>
           <input
             id="ordenador-hasta"
             class="form-control"
             type="date"
+            required
             formControlName="fechaHasta"
             [attr.min]="valores().fechaDesde || null"
             [class.is-invalid]="mensajeError('fechaHasta')"
@@ -190,8 +191,7 @@
         </div>
       </div>
       <div id="ordenador-hasta-ayuda" class="form-text">
-        Último día en que puede firmar. Déjela vacía mientras el periodo siga abierto. La fecha de suscripción de cada
-        contrato debe caer dentro del periodo.
+        Último día en que puede firmar. La fecha de suscripción de cada contrato debe caer dentro del periodo.
       </div>
     </fieldset>
 
