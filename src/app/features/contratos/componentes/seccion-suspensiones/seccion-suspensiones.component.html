@@ -1,0 +1,205 @@
+<div class="suspensiones">
+  <p class="form-text mt-0">
+    Periodos en que la ejecución se detiene; ambas fechas cuentan. Mientras uno cubre la fecha de hoy, el contrato queda
+    suspendido y solo admite adiciones (otrosíes), cambios en sus suspensiones y observaciones. Se guardan al momento,
+    aparte del botón «Guardar contrato».
+  </p>
+
+  @if (suspensiones().length) {
+    <div class="table-responsive">
+      <table class="table vri-tabla tabla-suspensiones">
+        <caption class="visually-hidden">Suspensiones del contrato, la más reciente primero</caption>
+        <thead>
+          <tr>
+            <th scope="col">Periodo</th>
+            <th scope="col" class="col-dias text-end">Días</th>
+            <th scope="col">Motivo</th>
+            <th scope="col" class="col-vigente">Vigente</th>
+            <th scope="col" class="col-registrada">Registrada</th>
+            @if (editable()) {
+              <th scope="col" class="col-acciones text-end"><span class="visually-hidden">Acciones</span></th>
+            }
+          </tr>
+        </thead>
+        <tbody>
+          @for (s of suspensiones(); track s.id) {
+            <tr [class.fila-editando]="editando() === s.id">
+              <td class="periodo">
+                <span class="visually-hidden">Del </span>{{ formatearFecha(s.fechaInicio) }}
+                <span aria-hidden="true">–</span><span class="visually-hidden"> al </span>
+                {{ formatearFecha(s.fechaFin) }}
+              </td>
+              <td class="text-end">{{ s.dias }}</td>
+              <td class="motivo">{{ s.motivo ?? '—' }}</td>
+              <td>
+                @if (s.vigente) {
+                  <span class="vri-estado vri-estado--suspendido">Vigente</span>
+                } @else {
+                  <span class="texto-secundario">No</span>
+                }
+              </td>
+              <td class="texto-secundario">{{ s.registradaEn ? formatearFechaHora(s.registradaEn) : '—' }}</td>
+              @if (editable()) {
+                <td class="text-end celda-acciones">
+                  <button
+                    type="button"
+                    class="btn btn-terciario btn-sm"
+                    [attr.aria-label]="'Corregir la suspensión del ' + formatearFecha(s.fechaInicio)"
+                    (click)="editar(s)"
+                  >
+                    Corregir
+                  </button>
+                  <button
+                    type="button"
+                    class="btn btn-terciario btn-sm"
+                    [attr.aria-label]="'Borrar la suspensión del ' + formatearFecha(s.fechaInicio)"
+                    (click)="abrirBorrar(s)"
+                  >
+                    Borrar
+                  </button>
+                </td>
+              }
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+  } @else {
+    <p class="sin-registros">El contrato no tiene suspensiones registradas.</p>
+  }
+
+  @if (editable() && editando() !== null) {
+    <div class="suspensiones__formulario" [formGroup]="formulario" (keydown.enter)="evitarEnvio($event)">
+      <h3 class="suspensiones__subtitulo">{{ editando() === 0 ? 'Registrar suspensión' : 'Corregir suspensión' }}</h3>
+      <div class="row g-3">
+        <div class="col-sm-6 col-lg-4">
+          <label class="form-label" for="suspension-inicio">Fecha de inicio <span class="obligatorio">*</span></label>
+          <input
+            id="suspension-inicio"
+            class="form-control"
+            type="date"
+            formControlName="fechaInicio"
+            [attr.min]="fechaInicioContrato()"
+            [attr.max]="ultimoDia()"
+            [class.is-invalid]="mensajeError('fechaInicio')"
+            [attr.aria-invalid]="mensajeError('fechaInicio') ? true : null"
+            aria-describedby="suspension-inicio-error"
+          />
+          <div id="suspension-inicio-error" class="invalid-feedback" [class.d-block]="mensajeError('fechaInicio')">
+            {{ mensajeError('fechaInicio') }}
+          </div>
+        </div>
+        <div class="col-sm-6 col-lg-4">
+          <label class="form-label" for="suspension-fin">Fecha de fin <span class="obligatorio">*</span></label>
+          <input
+            id="suspension-fin"
+            class="form-control"
+            type="date"
+            formControlName="fechaFin"
+            [attr.min]="formulario.controls.fechaInicio.value || fechaInicioContrato()"
+            [attr.max]="ultimoDia()"
+            [class.is-invalid]="mensajeError('fechaFin')"
+            [attr.aria-invalid]="mensajeError('fechaFin') ? true : null"
+            aria-describedby="suspension-fin-ayuda suspension-fin-error"
+          />
+          <div id="suspension-fin-ayuda" class="form-text">
+            @if (diasEscritos(); as dias) {
+              {{ dias }} {{ dias === 1 ? 'día' : 'días' }} de suspensión.
+            } @else if (ultimoDia(); as ultimo) {
+              Último día de la suspensión; a más tardar el {{ formatearFecha(ultimo) }}.
+            } @else {
+              Último día de la suspensión.
+            }
+          </div>
+          <div id="suspension-fin-error" class="invalid-feedback" [class.d-block]="mensajeError('fechaFin')">
+            {{ mensajeError('fechaFin') }}
+          </div>
+        </div>
+        <div class="col-12">
+          <label class="form-label" for="suspension-motivo">Motivo</label>
+          <textarea
+            id="suspension-motivo"
+            class="form-control"
+            rows="2"
+            formControlName="motivo"
+            [attr.maxlength]="limites.motivo"
+            [class.is-invalid]="mensajeError('motivo')"
+            [attr.aria-invalid]="mensajeError('motivo') ? true : null"
+            aria-describedby="suspension-motivo-ayuda suspension-motivo-error"
+          ></textarea>
+          <div id="suspension-motivo-ayuda" class="form-text">
+            Opcional. {{ formulario.controls.motivo.value.length }} de {{ limites.motivo }} caracteres.
+          </div>
+          <div id="suspension-motivo-error" class="invalid-feedback" [class.d-block]="mensajeError('motivo')">
+            {{ mensajeError('motivo') }}
+          </div>
+        </div>
+      </div>
+      @if (errorServidor(); as mensaje) {
+        <p class="mensaje-error" role="alert">
+          <span class="material-symbols-outlined" aria-hidden="true">error</span>{{ mensaje }}
+        </p>
+      }
+      <div class="d-flex flex-wrap gap-2 mt-3">
+        <button type="button" class="btn btn-secundario" [disabled]="guardando()" (click)="guardar()">
+          @if (guardando()) {
+            <span class="spinner-border spinner-border-sm me-2" aria-hidden="true"></span>
+          }
+          {{ editando() === 0 ? 'Registrar suspensión' : 'Guardar corrección' }}
+        </button>
+        <button type="button" class="btn btn-terciario" (click)="cancelar()">Cancelar</button>
+      </div>
+    </div>
+  } @else if (editable()) {
+    <button type="button" class="btn btn-secundario" (click)="agregar()">
+      <span class="material-symbols-outlined" aria-hidden="true">pause_circle</span>
+      Registrar suspensión
+    </button>
+  } @else if (motivoSoloLectura(); as motivo) {
+    <p class="form-text mb-0">{{ motivo }}</p>
+  }
+</div>
+
+<!-- Confirmación del borrado: no se puede deshacer -->
+<div
+  #modalBorrar
+  class="modal fade"
+  id="modal-borrar-suspension"
+  tabindex="-1"
+  aria-labelledby="modal-borrar-suspension-titulo"
+  aria-hidden="true"
+>
+  <div class="modal-dialog modal-dialog-centered">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h2 class="modal-title" id="modal-borrar-suspension-titulo">Borrar la suspensión</h2>
+        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Cerrar sin borrar"></button>
+      </div>
+      <div class="modal-body">
+        @if (porBorrar(); as s) {
+          <p class="mb-0">
+            Se borrará la suspensión del <strong>{{ formatearFecha(s.fechaInicio) }}</strong> al
+            <strong>{{ formatearFecha(s.fechaFin) }}</strong> ({{ s.dias }} {{ s.dias === 1 ? 'día' : 'días' }}).
+            @if (s.vigente) {
+              El contrato vuelve a quedar en ejecución.
+            }
+          </p>
+        }
+        @if (errorBorrar(); as mensaje) {
+          <p class="mensaje-error" role="alert">
+            <span class="material-symbols-outlined" aria-hidden="true">error</span>{{ mensaje }}
+          </p>
+        }
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-terciario" data-bs-dismiss="modal">Cancelar</button>
+        <button type="button" class="btn btn-primary" [disabled]="borrando()" (click)="borrar()">
+          @if (borrando()) {
+            <span class="spinner-border spinner-border-sm me-2" aria-hidden="true"></span>
+          }
+          Borrar la suspensión
+        </button>
+      </div>
+    </div>
+  </div>
+</div>

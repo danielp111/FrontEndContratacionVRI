@@ -38,7 +38,7 @@ describe('InicioPaginaComponent', () => {
 
   afterEach(() => http.verify());
 
-  it('al administrador le explica el sistema y describe los seis estados en orden', async () => {
+  it('al administrador le explica el sistema y describe los siete estados en orden', async () => {
     await iniciar();
     http.expectOne(url).flush([]);
     await fixture.whenStable();
@@ -49,10 +49,11 @@ describe('InicioPaginaComponent', () => {
     expect(elemento.querySelector('.proposito')!.textContent).toContain('Información confiable');
     expect(elemento.querySelector('.proposito')!.textContent).not.toMatch(/libro|excel|hoja de cálculo/i);
     const estados = [...elemento.querySelectorAll('.estado .vri-estado')].map((e) => e.textContent!.trim());
-    expect(estados).toEqual(['En trámite', 'Suscrito', 'En ejecución', 'Terminado', 'Liquidado', 'Anulado']);
+    expect(estados).toEqual(['En trámite', 'Suscrito', 'En ejecución', 'Suspendido', 'Terminado', 'Liquidado', 'Anulado']);
     expect(elemento.querySelector('.estado .vri-estado')!.className).toContain('vri-estado--en-tramite');
     expect(elemento.querySelectorAll('.estado')[0].textContent).toContain('un CDP y un código UNSPSC');
-    expect(elemento.querySelectorAll('.estado')[5].textContent).toContain('el número no se vuelve a usar');
+    expect(elemento.querySelectorAll('.estado')[3].textContent).toContain('Solo admite otrosíes y observaciones');
+    expect(elemento.querySelectorAll('.estado')[6].textContent).toContain('el número no se vuelve a usar');
   });
 
   it('muestra una tarjeta por tipo de contrato con sus observaciones pendientes y el total', async () => {

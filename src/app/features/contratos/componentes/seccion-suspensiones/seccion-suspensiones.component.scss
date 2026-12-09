@@ -1,0 +1,82 @@
+:host {
+  display: block;
+}
+
+.suspensiones {
+  &__subtitulo {
+    margin-bottom: 12px;
+    font-family: var(--vri-fuente-titulos);
+    font-size: 14px;
+    font-weight: 600;
+    color: var(--vri-primario);
+  }
+
+  &__formulario {
+    margin-top: 12px;
+    padding: 16px;
+    border: 1px solid var(--vri-neutro-80);
+    border-radius: var(--vri-radio-xs);
+    background: var(--vri-primario-98);
+  }
+}
+
+.tabla-suspensiones {
+  min-width: 560px;
+}
+
+.periodo {
+  white-space: nowrap;
+}
+
+.motivo {
+  overflow-wrap: anywhere;
+}
+
+.col-dias {
+  width: 64px;
+}
+
+.col-vigente {
+  width: 96px;
+}
+
+.col-registrada {
+  width: 150px;
+}
+
+.col-acciones {
+  width: 170px;
+}
+
+.celda-acciones {
+  white-space: nowrap;
+}
+
+.fila-editando > td {
+  background: var(--vri-primario-95);
+}
+
+.texto-secundario,
+.sin-registros {
+  color: var(--vri-texto-secundario);
+}
+
+.mensaje-error {
+  display: flex;
+  align-items: flex-start;
+  gap: 4px;
+  margin: 8px 0;
+  font-size: 12px;
+  line-height: 18px;
+  color: var(--vri-error-acento);
+
+  .material-symbols-outlined {
+    font-size: 16px;
+  }
+}
+
+.btn .material-symbols-outlined {
+  font-size: 18px;
+  vertical-align: -4px;
+  margin-right: 4px;
+}

@@ -47,6 +47,10 @@
       </div>
     </header>
 
+    @if (c.suspensionVigente; as suspension) {
+      <app-aviso-suspension [suspension]="suspension" />
+    }
+
     @if (anulado()) {
       <div class="vri-alerta vri-alerta--info" role="status">
         <span class="material-symbols-outlined vri-alerta__icono" aria-hidden="true">block</span>
@@ -262,7 +266,7 @@
                 </div>
               </div>
               <div class="col-12">
-                <app-seccion-unspsc [contratoId]="c.id" [editable]="!anulado()" [(codigos)]="codigosUnspsc" />
+                <app-seccion-unspsc [contratoId]="c.id" [editable]="!soloLectura()" [(codigos)]="codigosUnspsc" />
               </div>
             </div>
           </section>
@@ -689,10 +693,10 @@
             </div>
 
             <h3 class="seccion__subtitulo">Certificados de disponibilidad presupuestal (CDP)</h3>
-            <app-seccion-documentos-presupuestales tipo="cdp" [contratoId]="c.id" [editable]="!anulado()" [(documentos)]="cdps" />
+            <app-seccion-documentos-presupuestales tipo="cdp" [contratoId]="c.id" [editable]="!soloLectura()" [(documentos)]="cdps" />
 
             <h3 class="seccion__subtitulo">Registros presupuestales (RP)</h3>
-            <app-seccion-documentos-presupuestales tipo="rp" [contratoId]="c.id" [editable]="!anulado()" [(documentos)]="rps" />
+            <app-seccion-documentos-presupuestales tipo="rp" [contratoId]="c.id" [editable]="!soloLectura()" [(documentos)]="rps" />
           </section>
 
           <!-- 5. Supervisión -->
@@ -729,7 +733,7 @@
               [tipoSinGuardar]="tipoSeguimientoSinGuardar()"
               [tipoFormulario]="tipoSeguimientoFormulario()"
               [guardandoContrato]="guardando()"
-              [editable]="!anulado()"
+              [editable]="!soloLectura()"
               [fechaSuscripcion]="c.fechaSuscripcion"
               [error]="errorSeguimiento()"
               [(seguimientos)]="seguimientos"
@@ -743,7 +747,7 @@
             <app-seccion-polizas
               [contratoId]="c.id"
               [aseguradoras]="listas().aseguradoras"
-              [editable]="!anulado()"
+              [editable]="!soloLectura()"
               [(polizas)]="polizas"
             />
           </section>
@@ -875,7 +879,7 @@
                 } @else {
                   registrados.
                 }
-                @if (c.fechaInicio && !anulado() && esAdmin()) {
+                @if (c.fechaInicio && !soloLectura() && esAdmin()) {
                   <a [routerLink]="['/pagos', c.id]">Ver y registrar pagos</a>
                 } @else if (c.fechaInicio) {
                   <a [routerLink]="['/pagos', c.id]">Ver pagos</a>
@@ -942,14 +946,28 @@
             />
           </section>
 
-          <!-- 9. Resumen calculado -->
+          <!-- 9. Suspensiones: se guardan al momento, aparte del contrato -->
+          <section class="seccion" id="seccion-suspensiones" tabindex="-1" aria-labelledby="titulo-suspensiones">
+            <h2 class="seccion__titulo" id="titulo-suspensiones">Suspensiones</h2>
+            <app-seccion-suspensiones
+              [contratoId]="c.id"
+              [fechaInicioContrato]="c.fechaInicio"
+              [fechaTerminacionContrato]="c.fechaTerminacion"
+              [editable]="editaSuspensiones()"
+              [motivoSoloLectura]="motivoSuspensionesSoloLectura()"
+              [(suspensiones)]="suspensiones"
+              (cambio)="actualizarEstado()"
+            />
+          </section>
+
+          <!-- 10. Resumen calculado -->
           <section class="seccion" id="seccion-resumen" tabindex="-1" aria-labelledby="titulo-resumen">
             <h2 class="seccion__titulo" id="titulo-resumen">Resumen calculado</h2>
             <p class="form-text mt-0">Lo calcula el sistema con los datos guardados; se actualiza al guardar el contrato o una adición.</p>
             <app-resumen-contrato [resumen]="c.resumen" />
           </section>
 
-          @if (!anulado()) {
+          @if (!soloLectura()) {
             <div class="barra-acciones">
               <span class="barra-acciones__estado" aria-live="polite">
                 @if (formulario.dirty) {
@@ -969,6 +987,12 @@
               </button>
             </div>
           } @else {
+            @if (suspendido()) {
+              <p class="form-text">
+                Con el contrato suspendido los datos no se editan. Las adiciones, las suspensiones y las observaciones sí
+                se registran.
+              </p>
+            }
             <a class="btn btn-terciario" routerLink="..">Volver a contratos</a>
           }
         </form>

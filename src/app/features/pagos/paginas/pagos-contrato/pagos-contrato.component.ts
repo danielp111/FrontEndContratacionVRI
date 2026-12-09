@@ -11,14 +11,17 @@ import {
   signal,
   viewChild,
 } from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { FormControl, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
 import { RouterLink } from '@angular/router';
 import { Modal } from 'bootstrap';
 import { forkJoin } from 'rxjs';
 
 import { UsuarioActualService } from '@core/autenticacion/usuario-actual.service';
+import { ContratoSuspendidoService } from '@core/eventos/contrato-suspendido.service';
 import { ErrorRespuesta, aErrorRespuesta } from '@core/modelos/error-respuesta';
 import { NotificacionService } from '@core/notificaciones/notificacion.service';
+import { AvisoSuspensionComponent } from '@features/contratos/componentes/aviso-suspension/aviso-suspension.component';
 import { Contrato, ETIQUETAS_ESTADO, claseEstado } from '@features/contratos/modelos/contrato';
 import { ContratoService } from '@features/contratos/servicios/contrato.service';
 import { formatearFecha, formatearPesos, formatearPorcentaje } from '@shared/utilidades/formato';
@@ -41,7 +44,7 @@ function hoyIso(): string {
  */
 @Component({
   selector: 'app-pagos-contrato',
-  imports: [OcupaFilaDirective, ReactiveFormsModule, RouterLink],
+  imports: [AvisoSuspensionComponent, OcupaFilaDirective, ReactiveFormsModule, RouterLink],
   templateUrl: './pagos-contrato.component.html',
   styleUrl: './pagos-contrato.component.scss',
 })
@@ -97,8 +100,12 @@ export class PagosContratoComponent implements OnInit {
   protected readonly ultimo = computed(() => this.filas().at(-1) ?? null);
   protected readonly siguienteNumero = computed(() => (this.ultimo()?.numero ?? 0) + 1);
   protected readonly anulado = computed(() => this.contrato()?.estado === 'ANULADO');
+  /** Con el contrato suspendido no se registran, corrigen ni borran pagos (el backend responde 409). */
+  protected readonly suspendido = computed(() => this.contrato()?.estado === 'SUSPENDIDO');
   /** Los pagos exigen fecha de inicio. */
-  protected readonly admitePagos = computed(() => !!this.contrato()?.fechaInicio && !this.anulado());
+  protected readonly admitePagos = computed(
+    () => !!this.contrato()?.fechaInicio && !this.anulado() && !this.suspendido(),
+  );
   /** El usuario puede registrar, corregir y borrar pagos en este contrato. */
   protected readonly registra = computed(() => this.admitePagos() && this.esAdmin());
   /**
@@ -129,6 +136,17 @@ export class PagosContratoComponent implements OnInit {
   });
 
   constructor() {
+    // El backend rechazó el pago porque el contrato se suspendió con la pantalla abierta.
+    inject(ContratoSuspendidoService)
+      .rechazado$.pipe(takeUntilDestroyed())
+      .subscribe((id) => {
+        if (id === this.contrato()?.id) {
+          this.editando.set(null);
+          this.limpiarFormulario();
+          this.modal?.hide();
+          this.recargar();
+        }
+      });
     this.destroyRef.onDestroy(() => {
       const elemento = this.modalBorrar()?.nativeElement;
       if (this.modal && elemento && this.modalCerrando) {

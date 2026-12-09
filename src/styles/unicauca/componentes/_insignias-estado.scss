@@ -8,6 +8,7 @@ $estados-contrato: (
   en-tramite:   (#fef1d3, #4a3300),                       // amarillo
   suscrito:     (map-get($tonos-terciario, 90), map-get($tonos-terciario, 20)), // azul
   en-ejecucion: ($exito-fondo, $exito-texto),             // verde
+  suspendido:   (mix($complementario-violeta, white, 12%), $complementario-violeta), // violeta (contraste 8.1:1)
   terminado:    (map-get($tonos-primario, 90), map-get($tonos-primario, 20)),   // azul institucional
   liquidado:    (map-get($tonos-neutro, 80), map-get($tonos-neutro, 20)),       // gris
   anulado:      (map-get($tonos-neutro, 90), map-get($tonos-neutro, 30)),       // gris claro, tachado

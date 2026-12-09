@@ -109,7 +109,7 @@
     }
   }
 
-  @if (editando() !== null) {
+  @if (editable() && editando() !== null) {
     <!-- Está dentro del formulario del contrato: Enter no debe guardar el contrato. -->
     <div class="seguimiento__formulario" [formGroup]="formulario" (keydown.enter)="$event.preventDefault()">
       <h4 class="seguimiento__subtitulo">{{ editando() === 0 ? 'Registrar' : 'Editar periodo' }}</h4>

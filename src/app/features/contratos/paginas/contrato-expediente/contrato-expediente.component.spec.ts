@@ -5,6 +5,7 @@ import { provideRouter, withComponentInputBinding } from '@angular/router';
 import { RouterTestingHarness } from '@angular/router/testing';
 
 import { UsuarioActualService } from '@core/autenticacion/usuario-actual.service';
+import { ContratoSuspendidoService } from '@core/eventos/contrato-suspendido.service';
 import { NotificacionService } from '@core/notificaciones/notificacion.service';
 import { environment } from '@env/environment';
 import { abogado } from '@features/abogados/paginas/datos-prueba';
@@ -24,8 +25,10 @@ import {
   documento,
   modificacion,
   poliza,
+  suspension,
 } from '../../datos-prueba';
 import { CodigoUnspsc, Contrato, DocumentoPresupuestal, Modificacion, Poliza, ResumenContrato } from '../../modelos/contrato';
+import { Suspension } from '../../modelos/suspension';
 import { ContratoExpedienteComponent } from './contrato-expediente.component';
 
 describe('ContratoExpedienteComponent', () => {
@@ -59,7 +62,13 @@ describe('ContratoExpedienteComponent', () => {
   async function abrir(
     datos: Contrato = contrato(),
     modificaciones: Modificacion[] = [],
-    documentos: { cdp?: DocumentoPresupuestal[]; rp?: DocumentoPresupuestal[]; unspsc?: CodigoUnspsc[]; polizas?: Poliza[] } = {},
+    documentos: {
+      cdp?: DocumentoPresupuestal[];
+      rp?: DocumentoPresupuestal[];
+      unspsc?: CodigoUnspsc[];
+      polizas?: Poliza[];
+      suspensiones?: Suspension[];
+    } = {},
   ): Promise<void> {
     await harness.navigateByUrl('/contratos/7');
     http.expectOne(url).flush(datos);
@@ -69,6 +78,7 @@ describe('ContratoExpedienteComponent', () => {
     http.expectOne(`${url}/rp`).flush(documentos.rp ?? []);
     http.expectOne(`${url}/unspsc`).flush(documentos.unspsc ?? []);
     http.expectOne(`${url}/polizas`).flush(documentos.polizas ?? []);
+    http.expectOne(`${url}/suspensiones`).flush(documentos.suspensiones ?? []);
     http.expectOne(`${url}/observaciones/conteo`).flush({
       total: 1,
       pendientes: 1,
@@ -112,7 +122,7 @@ describe('ContratoExpedienteComponent', () => {
   it('muestra el número, el índice, lo que falta para suscribir y las observaciones pendientes', async () => {
     await abrir();
     expect(raiz().querySelector('h1')!.textContent).toContain('6.1-17.13/024');
-    expect(raiz().querySelectorAll('.indice__enlace').length).toBe(9);
+    expect(raiz().querySelectorAll('.indice__enlace').length).toBe(10);
     expect(raiz().textContent).toContain('Para registrar la suscripción faltan');
     expect(raiz().textContent).toContain('contratista');
     // El botón del objeto muestra su observación pendiente.
@@ -926,6 +936,144 @@ describe('ContratoExpedienteComponent', () => {
       expect(seccion('cdp').querySelector('.celda-acciones')).toBeNull();
       expect(boton('cdp', 'Registrar CDP')).toBeUndefined();
       expect(seccion('rp').textContent).toContain('No se registraron RP.');
+    });
+  });
+
+  describe('suspensiones', () => {
+    const enEjecucion = (cambios: Partial<Contrato> = {}) =>
+      contrato({ estado: 'EN_EJECUCION', fechaSuscripcion: '2026-02-20', fechaInicio: '2026-03-01', ...cambios });
+    const suspendido = () =>
+      enEjecucion({ estado: 'SUSPENDIDO', suspensionVigente: suspension(1, { vigente: true, estadoAnterior: 'EN_EJECUCION' }) });
+    const seccion = (selector: string) => raiz().querySelector(selector)!;
+    const boton = (selector: string, texto: string) =>
+      [...seccion(selector).querySelectorAll<HTMLButtonElement>('button')].find((b) => b.textContent!.includes(texto));
+    const aviso = () => raiz().querySelector('app-aviso-suspension');
+
+    it('con el contrato suspendido muestra el aviso y solo deja otrosíes, suspensiones y observaciones', async () => {
+      await abrir(suspendido(), [], { suspensiones: [suspension(1, { vigente: true })] });
+      const estado = raiz().querySelector('.cabecera .vri-estado')!;
+      expect(estado.textContent!.trim()).toBe('Suspendido');
+      expect(estado.className).toContain('vri-estado--suspendido');
+      expect(aviso()!.textContent).toContain('Contrato suspendido del 01/04/2026 al 10/04/2026');
+      expect(aviso()!.textContent).toContain('Motivo: Cierre del laboratorio');
+
+      expect(campo<HTMLTextAreaElement>('c-objeto').disabled).toBe(true);
+      expect(raiz().querySelector('.barra-acciones')).toBeNull();
+      expect(raiz().textContent).toContain('Con el contrato suspendido los datos no se editan');
+      expect(boton('app-seccion-polizas', 'Registrar póliza')).toBeUndefined();
+      expect(boton('app-seccion-documentos-presupuestales', 'Registrar')).toBeUndefined();
+      expect(boton('app-seccion-adiciones', 'Registrar adición')).toBeDefined();
+      expect(boton('app-seccion-suspensiones', 'Registrar suspensión')).toBeDefined();
+      expect(raiz().querySelector('.cabecera')!.textContent).toContain('Observaciones');
+    });
+
+    it('en ejecución no muestra aviso y el detalle sigue editable', async () => {
+      await abrir(enEjecucion());
+      expect(aviso()).toBeNull();
+      expect(campo<HTMLTextAreaElement>('c-objeto').disabled).toBe(false);
+      expect(boton('app-seccion-polizas', 'Registrar póliza')).toBeDefined();
+      expect(boton('app-seccion-suspensiones', 'Registrar suspensión')).toBeDefined();
+    });
+
+    it('en trámite (sin fecha de inicio) no ofrece registrar suspensiones', async () => {
+      await abrir();
+      expect(boton('app-seccion-suspensiones', 'Registrar suspensión')).toBeUndefined();
+      expect(seccion('app-seccion-suspensiones').textContent).toContain('Se puede suspender desde la fecha de inicio');
+    });
+
+    it('con la fecha de inicio aún por llegar dice desde cuándo se puede suspender', async () => {
+      await abrir(enEjecucion({ estado: 'SUSCRITO', fechaInicio: '2099-01-15' }));
+      expect(boton('app-seccion-suspensiones', 'Registrar suspensión')).toBeUndefined();
+      expect(seccion('app-seccion-suspensiones').textContent).toContain('La ejecución empieza el 15/01/2099');
+    });
+
+    it('con la terminación por llegar se suspende, pero la suspensión termina antes', async () => {
+      await abrir(enEjecucion({ fechaTerminacion: '2099-01-01' }));
+      boton('app-seccion-suspensiones', 'Registrar suspensión')!.click();
+      await estable();
+      expect(campo<HTMLInputElement>('suspension-fin').getAttribute('max')).toBe('2098-12-31');
+      await escribir('suspension-inicio', '2098-12-20');
+      await escribir('suspension-fin', '2099-01-01');
+      seccion('.suspensiones__formulario .btn-secundario').dispatchEvent(new Event('click'));
+      await estable();
+      expect(seccion('app-seccion-suspensiones').textContent).toContain(
+        'Debe terminar antes de la terminación del contrato (01/01/2099).',
+      );
+      http.expectNone((r) => r.method === 'POST');
+    });
+
+    it('con la terminación ya cumplida no admite suspensiones', async () => {
+      await abrir(enEjecucion({ estado: 'TERMINADO', fechaTerminacion: '2026-06-30' }));
+      expect(boton('app-seccion-suspensiones', 'Registrar suspensión')).toBeUndefined();
+      expect(seccion('app-seccion-suspensiones').textContent).toContain('El contrato terminó el 30/06/2026');
+    });
+
+    it('el abogado responsable registra suspensiones; otro abogado solo las consulta', async () => {
+      TestBed.inject(UsuarioActualService).establecer(USUARIO_ABOGADO);
+      await abrir(enEjecucion());
+      expect(boton('app-seccion-suspensiones', 'Registrar suspensión')).toBeDefined();
+    });
+
+    it('un abogado que no es el responsable solo consulta', async () => {
+      TestBed.inject(UsuarioActualService).establecer({ ...USUARIO_ABOGADO, abogadoId: 99 });
+      await abrir(enEjecucion());
+      expect(boton('app-seccion-suspensiones', 'Registrar suspensión')).toBeUndefined();
+      expect(seccion('app-seccion-suspensiones').textContent).toContain(
+        'Las suspensiones las registran el administrador y el abogado responsable',
+      );
+    });
+
+    it('al registrar una suspensión que empieza hoy recarga el contrato y lo bloquea', async () => {
+      await abrir(enEjecucion());
+      boton('app-seccion-suspensiones', 'Registrar suspensión')!.click();
+      await estable();
+      await escribir('suspension-inicio', '2026-04-01');
+      await escribir('suspension-fin', '2026-04-10');
+      seccion('.suspensiones__formulario .btn-secundario').dispatchEvent(new Event('click'));
+      await estable();
+      http.expectOne((r) => r.method === 'POST' && r.url === `${url}/suspensiones`).flush(suspension(1, { vigente: true }));
+      await estable();
+      http.expectOne(url).flush(suspendido());
+      http.expectOne(`${url}/suspensiones`).flush([suspension(1, { vigente: true })]);
+      await estable();
+      expect(aviso()!.textContent).toContain('Contrato suspendido del 01/04/2026 al 10/04/2026');
+      expect(campo<HTMLTextAreaElement>('c-objeto').disabled).toBe(true);
+    });
+
+    it('si el backend responde que el contrato se suspendió (409 GC-0013), lo recarga', async () => {
+      await abrir(enEjecucion());
+      // Una póliza a medio registrar cuando llega el rechazo.
+      boton('app-seccion-polizas', 'Registrar póliza')!.click();
+      await estable();
+      expect(raiz().querySelector('.polizas__formulario')).not.toBeNull();
+      TestBed.inject(ContratoSuspendidoService).avisar(7);
+      http.expectOne(url).flush(suspendido());
+      http.expectOne(`${url}/suspensiones`).flush([suspension(1, { vigente: true })]);
+      await estable();
+      expect(aviso()).not.toBeNull();
+      expect(raiz().querySelector('.barra-acciones')).toBeNull();
+      // El formulario abierto se cierra: el detalle ya no admite cambios.
+      expect(raiz().querySelector('.polizas__formulario')).toBeNull();
+      expect(boton('app-seccion-polizas', 'Registrar póliza')).toBeUndefined();
+      // Otro contrato no lo recarga.
+      TestBed.inject(ContratoSuspendidoService).avisar(8);
+      http.expectNone(url);
+    });
+
+    it('al terminar la suspensión (borrarla) vuelve a habilitar el formulario', async () => {
+      await abrir(suspendido(), [], { suspensiones: [suspension(1, { vigente: true })] });
+      boton('app-seccion-suspensiones', 'Borrar')!.click();
+      await estable();
+      seccion('#modal-borrar-suspension .btn-primary').dispatchEvent(new Event('click'));
+      await estable();
+      http.expectOne((r) => r.method === 'DELETE' && r.url === `${url}/suspensiones/1`).flush(null);
+      await estable();
+      http.expectOne(url).flush(enEjecucion());
+      http.expectOne(`${url}/suspensiones`).flush([]);
+      await estable();
+      expect(aviso()).toBeNull();
+      expect(campo<HTMLTextAreaElement>('c-objeto').disabled).toBe(false);
+      expect(raiz().querySelector('.barra-acciones')).not.toBeNull();
     });
   });
 });

@@ -26,7 +26,7 @@ export const ESPERA_BUSQUEDA_MS = 300;
 const TAMANIO_INICIAL = 10;
 
 /** Estados en los que un contrato tiene fecha de inicio y, por tanto, pagos. */
-export const ESTADOS_CON_PAGOS: readonly EstadoContrato[] = ['EN_EJECUCION', 'TERMINADO', 'LIQUIDADO'];
+export const ESTADOS_CON_PAGOS: readonly EstadoContrato[] = ['EN_EJECUCION', 'SUSPENDIDO', 'TERMINADO', 'LIQUIDADO'];
 
 type Resultado = { pagina: PaginaRespuesta<ContratoFila> } | { error: ErrorRespuesta };
 

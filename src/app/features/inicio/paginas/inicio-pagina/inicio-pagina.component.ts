@@ -37,6 +37,12 @@ export const DESCRIPCION_ESTADOS: readonly DescripcionEstado[] = [
     paso: 'Pasa a terminado al registrar la fecha de terminación.',
   },
   {
+    estado: 'SUSPENDIDO',
+    icono: 'pause_circle',
+    descripcion: 'La ejecución está detenida por una suspensión que cubre la fecha de hoy. Solo admite otrosíes y observaciones.',
+    paso: 'Vuelve a en ejecución, solo, al día siguiente del fin de la suspensión.',
+  },
+  {
     estado: 'TERMINADO',
     icono: 'event_available',
     descripcion: 'La ejecución terminó. Falta el acta final o liquidación.',
