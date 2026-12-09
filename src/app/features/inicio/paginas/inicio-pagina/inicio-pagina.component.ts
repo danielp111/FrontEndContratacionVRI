@@ -3,7 +3,11 @@ import { RouterLink } from '@angular/router';
 
 import { UsuarioActualService } from '@core/autenticacion/usuario-actual.service';
 import { ErrorRespuesta, aErrorRespuesta } from '@core/modelos/error-respuesta';
-import { ETIQUETAS_ESTADO, EstadoContrato, claseEstado } from '@features/contratos/modelos/contrato';
+import {
+  ETIQUETAS_ESTADO,
+  EstadoContrato,
+  claseEstado,
+} from '@features/contratos/modelos/contrato';
 import { PendientesPorTipo } from '@features/contratos/modelos/observacion';
 import { ObservacionService } from '@features/contratos/servicios/observacion.service';
 import { formatearNumero } from '@shared/utilidades/formato';
@@ -21,43 +25,49 @@ export const DESCRIPCION_ESTADOS: readonly DescripcionEstado[] = [
   {
     estado: 'EN_TRAMITE',
     icono: 'edit_note',
-    descripcion: 'Ya tiene número. El abogado completa los datos precontractuales; se puede guardar incompleto.',
+    descripcion:
+      'Ya tiene número. El abogado llena los datos precontractuales y puede guardarlo incompleto. Para registrar la suscripción necesita los datos completos, un CDP y un código UNSPSC.',
     paso: 'Pasa a suscrito al registrar la fecha de suscripción, que exige el contrato completo, un CDP y un código UNSPSC.',
   },
   {
     estado: 'SUSCRITO',
     icono: 'draw',
-    descripcion: 'El contrato está firmado. Desde aquí entra al reporte SIRECI cada mes mientras esté vivo.',
+    descripcion:
+      'Tiene fecha de suscripción y entra al reporte SIRECI de cada trimestre mientras esté vivo. Pasa a ejecución el día de su fecha de inicio, que exige un RP.',
     paso: 'Pasa a en ejecución al registrar la fecha del acta de inicio, que exige al menos un RP.',
   },
   {
     estado: 'EN_EJECUCION',
     icono: 'play_circle',
-    descripcion: 'Tiene acta de inicio. Se registran los pagos y las adiciones (otrosíes).',
+    descripcion:
+      'Llegó su fecha de inicio. Se registran pagos, adiciones (otrosíes), pólizas, supervisión y suspensiones hasta la fecha de terminación.',
     paso: 'Pasa a terminado al registrar la fecha de terminación.',
   },
   {
     estado: 'SUSPENDIDO',
     icono: 'pause_circle',
-    descripcion: 'La ejecución está detenida por una suspensión que cubre la fecha de hoy. Solo admite otrosíes y observaciones.',
+    descripcion:
+      'Una suspensión cubre la fecha de hoy. Sus datos no se editan: solo admite otrosíes, cambios en sus suspensiones y observaciones. Vuelve a ejecución cuando termina la suspensión.',
     paso: 'Vuelve a en ejecución, solo, al día siguiente del fin de la suspensión.',
   },
   {
     estado: 'TERMINADO',
     icono: 'event_available',
-    descripcion: 'La ejecución terminó. Falta el acta final o liquidación.',
+    descripcion:
+      'Llegó su fecha de terminación y ya no admite suspensiones. Falta el acta final o liquidación, que registra el administrador.',
     paso: 'Pasa a liquidado cuando el administrador registra el acta final, con todos los pagos pactados.',
   },
   {
     estado: 'LIQUIDADO',
     icono: 'task_alt',
-    descripcion: 'Tiene acta final o liquidación: el ciclo del contrato está cerrado.',
+    descripcion: 'Llegó la fecha del acta final o liquidación: el ciclo del contrato está cerrado.',
     paso: 'Se reporta al SIRECI por última vez en el mes de la liquidación.',
   },
   {
     estado: 'ANULADO',
     icono: 'block',
-    descripcion: 'Número asignado que no se usó. Solo se anula un contrato en trámite, con un motivo.',
+    descripcion:
+      'Número asignado que no se usó. Solo se anula un contrato en trámite, con un motivo; queda de solo lectura y su número no se vuelve a usar.',
     paso: 'Es irreversible: queda de solo lectura y el número no se vuelve a usar.',
   },
 ];
@@ -85,7 +95,9 @@ export class InicioPaginaComponent {
   protected readonly cargando = signal(false);
   protected readonly errorCarga = signal<ErrorRespuesta | null>(null);
 
-  protected readonly totalPendientes = computed(() => this.pendientes().reduce((suma, p) => suma + p.pendientes, 0));
+  protected readonly totalPendientes = computed(() =>
+    this.pendientes().reduce((suma, p) => suma + p.pendientes, 0),
+  );
 
   constructor() {
     // Solo el administrador consulta las pendientes (la sesión puede llegar después de crear la página).

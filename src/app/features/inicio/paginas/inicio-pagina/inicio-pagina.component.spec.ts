@@ -52,7 +52,7 @@ describe('InicioPaginaComponent', () => {
     expect(estados).toEqual(['En trámite', 'Suscrito', 'En ejecución', 'Suspendido', 'Terminado', 'Liquidado', 'Anulado']);
     expect(elemento.querySelector('.estado .vri-estado')!.className).toContain('vri-estado--en-tramite');
     expect(elemento.querySelectorAll('.estado')[0].textContent).toContain('un CDP y un código UNSPSC');
-    expect(elemento.querySelectorAll('.estado')[3].textContent).toContain('Solo admite otrosíes y observaciones');
+    expect(elemento.querySelectorAll('.estado')[3].textContent).toContain('solo admite otrosíes, cambios en sus suspensiones y observaciones');
     expect(elemento.querySelectorAll('.estado')[6].textContent).toContain('el número no se vuelve a usar');
   });
 
