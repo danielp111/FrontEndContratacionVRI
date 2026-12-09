@@ -425,7 +425,14 @@ Todas tienen `id BIGINT` PK y `contrato_id BIGINT` FK `contrato`.
 | `contrato_seguimiento` | rol VARCHAR(15) (SUPERVISOR, INTERVENTOR), tercero_id BIGINT FK `tercero`, desde DATE, hasta DATE | Debe cuadrar con el tipo de seguimiento; `hasta` nulo = vigente |
 | `modificacion` | tipo_adicion_id BIGINT FK `catalogo_item` (TIPO_ADICION), valor DECIMAL(18,2), dias INT, fecha DATE, documento VARCHAR(200), observacion VARCHAR(390) | En valor exige valor; en tiempo exige días; ambos exige los dos |
 | `pago` | numero SMALLINT, valor DECIMAL(18,2), fecha DATE, registrado_por BIGINT FK `usuario` | Número único por contrato, consecutivo desde 1, hasta `numero_pagos`. Con el contrato LIQUIDADO no se crean, corrigen ni borran |
-| `poliza` | numero VARCHAR(40), aseguradora_id BIGINT FK `catalogo_item` (ASEGURADORA), vigencia_hasta DATE | |
+| `poliza` | numero VARCHAR(40), aseguradora_id BIGINT FK `catalogo_item` (ASEGURADORA), vigencia_hasta DATE, tipo_garantia_id BIGINT FK `tipo_garantia`, riesgo_asegurado_id BIGINT FK `riesgo_asegurado` | Tipo de garantía y riesgos asegurados opcionales (listas del SIRECI) |
+
+**Tipo de garantía y riesgos asegurados de la póliza** (sección «Pólizas» del expediente, `SeccionPolizasComponent`):
+- Dos listas oficiales del SIRECI de solo lectura, sin pantallas para administrarlas: `GET /api/tipos-garantia` (6) y `GET /api/riesgos-asegurados` (54), con `{ id, codigo, nombre, etiqueta }` ordenadas por código. `GarantiaService` pide cada una una sola vez y la reutiliza (si falla, la vuelve a pedir); el formulario las pide al abrirse, no el expediente.
+- La póliza trae `tipoGarantiaId`, `tipoGarantiaEtiqueta`, `riesgoAseguradoId` y `riesgoAseguradoEtiqueta` (null si no se registraron) y la petición lleva `tipoGarantiaId` y `riesgoAseguradoId`, opcionales. El PUT es formulario completo: se reenvían los valores que no cambiaron.
+- Formulario: «Tipo de garantía» es un select con «Sin especificar»; «Riesgos asegurados» usa `app-selector-busqueda` con búsqueda local (prefijo del código o parte del texto, sin tildes; todas las coincidencias, `[maxResultados]="null"`) y el botón «Dejar sin especificar». La tabla muestra la columna «Garantía SIRECI» («—» si no hay valor).
+- Los textos se muestran **exactamente** como llegan (el SIRECI los compara letra por letra: "SUMISTRADOS", "INVER  DL" con dos espacios): `white-space: pre-wrap` en texto y, en los `<option>`, espacios no separables (`conEspaciosVisibles`). Dos riesgos pueden tener el mismo nombre (49 y 50, 64 y 65): se identifican por id y se muestra la etiqueta con el código.
+- Los 400 del backend (`errores.tipoGarantiaId`, `errores.riesgoAseguradoId`) se muestran junto al campo. Los permisos son los de las pólizas (ADMIN y abogado responsable; nada con el contrato anulado o suspendido).
 
 ### 5. Expediente, reportes y auditoría
 

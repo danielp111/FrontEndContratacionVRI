@@ -2,7 +2,14 @@ import { UsuarioActual } from '@core/modelos/usuario-actual';
 import { CatalogoItem } from '@features/maestros/catalogos/modelos/catalogo';
 import { ClaseContrato } from '@features/maestros/clases-contrato/modelos/clase-contrato';
 
-import { Contrato, ContratoFila, DocumentoPresupuestal, Modificacion, Poliza } from './modelos/contrato';
+import {
+  Contrato,
+  ContratoFila,
+  DocumentoPresupuestal,
+  Modificacion,
+  OpcionSireci,
+  Poliza,
+} from './modelos/contrato';
 import { CampoContrato } from './modelos/observacion';
 import { Suspension } from './modelos/suspension';
 
@@ -193,9 +200,37 @@ export function poliza(id: number, cambios: Partial<Poliza> = {}): Poliza {
     aseguradoraId: 71,
     aseguradoraNombre: 'SEGUROS MUNDIAL',
     vigenciaHasta: '2099-12-31',
+    tipoGarantiaId: null,
+    tipoGarantiaEtiqueta: null,
+    riesgoAseguradoId: null,
+    riesgoAseguradoEtiqueta: null,
     ...cambios,
   };
 }
+
+function opcionSireci(id: number, codigo: number, nombre: string): OpcionSireci {
+  return { id, codigo, nombre, etiqueta: `${codigo} ${nombre}` };
+}
+
+/** Tipos de garantía del SIRECI (`/api/tipos-garantia`), una muestra. */
+export const TIPOS_GARANTIA: OpcionSireci[] = [
+  opcionSireci(1, 1, 'PÓLIZA'),
+  opcionSireci(2, 2, 'FIDUCIA MERCANTIL EN GARANTÍA'),
+  opcionSireci(6, 6, 'NO CONSTITUYÓ GARANTÍAS'),
+];
+
+/**
+ * Riesgos asegurados del SIRECI (`/api/riesgos-asegurados`), una muestra con los casos difíciles:
+ * textos con abreviaturas y espacios dobles a propósito (43) y dos códigos con el mismo nombre (49 y 50).
+ */
+export const RIESGOS_ASEGURADOS: OpcionSireci[] = [
+  opcionSireci(101, 1, 'SERIEDAD DE LA OFERTA'),
+  opcionSireci(102, 2, 'CUMPLIMIENTO'),
+  opcionSireci(107, 7, 'CALIDAD_CORRECTO FUNCIONAMIENTO DE LOS BIENES SUMISTRADOS'),
+  opcionSireci(143, 43, 'CUMPLIM+ BUEN MANEJO_CORRECTA INVER  DL ANTICIPO'),
+  opcionSireci(149, 49, 'CUMPLIM+ ESTABIL_CALIDAD D OBRA+ CALIDAD_CORRECTO FUNCIONAM D LOS BIENES SUMIN'),
+  opcionSireci(150, 50, 'CUMPLIM+ ESTABIL_CALIDAD D OBRA+ CALIDAD_CORRECTO FUNCIONAM D LOS BIENES SUMIN'),
+];
 
 export function suspension(id: number, cambios: Partial<Suspension> = {}): Suspension {
   return {

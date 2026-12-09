@@ -16,8 +16,10 @@ import {
   CAMPOS,
   CLASES,
   FUENTES,
+  RIESGOS_ASEGURADOS,
   TIPOS_ADICION,
   TIPOS_ANTICIPO,
+  TIPOS_GARANTIA,
   TIPOS_SEGUIMIENTO,
   USUARIO_ABOGADO,
   USUARIO_ADMIN,
@@ -589,12 +591,19 @@ describe('ContratoExpedienteComponent', () => {
       await estable();
     };
     const icono = () => raiz().querySelector('.indice__enlace[href="#seccion-polizas"] .indice__icono')!;
+    /** El formulario pide las listas del SIRECI al abrirse. */
+    const responderListas = async () => {
+      http.expectOne(`${api}/tipos-garantia`).flush(TIPOS_GARANTIA);
+      http.expectOne(`${api}/riesgos-asegurados`).flush(RIESGOS_ASEGURADOS);
+      await estable();
+    };
 
     it('registra una póliza con aseguradora activa y el índice la marca', async () => {
       await abrir();
       expect(seccion().textContent).toContain('El contrato no tiene pólizas registradas.');
       expect(icono().textContent!.trim()).toBe('remove');
       await clic(boton('Registrar póliza'));
+      await responderListas();
       // La aseguradora inactiva no se ofrece para una póliza nueva.
       expect([...campo<HTMLSelectElement>('poliza-aseguradora').options].map((o) => o.textContent!.trim())).not.toContain(
         'ASEGURADORA ANTIGUA (inactiva)',
@@ -605,7 +614,13 @@ describe('ContratoExpedienteComponent', () => {
       await clic(boton('Registrar póliza'));
 
       const peticion = http.expectOne((r) => r.method === 'POST' && r.url === `${url}/polizas`);
-      expect(peticion.request.body).toEqual({ numero: 'cu-994-1', aseguradoraId: 72, vigenciaHasta: '2026-12-31' });
+      expect(peticion.request.body).toEqual({
+        numero: 'cu-994-1',
+        aseguradoraId: 72,
+        vigenciaHasta: '2026-12-31',
+        tipoGarantiaId: null,
+        riesgoAseguradoId: null,
+      });
       peticion.flush(poliza(1, { numero: 'CU-994-1', aseguradoraId: 72, aseguradoraNombre: 'SEGUROS DEL ESTADO' }));
       await estable();
       expect(TestBed.inject(NotificacionService).actual()?.titulo).toBe('Póliza registrada');
@@ -617,6 +632,7 @@ describe('ContratoExpedienteComponent', () => {
     it('no envía sin número ni aseguradora, ni con un número repetido', async () => {
       await abrir(contrato(), [], { polizas: [poliza(1, { numero: 'CU-1' })] });
       await clic(boton('Registrar póliza'));
+      await responderListas();
       await clic(boton('Registrar póliza'));
       expect(error('poliza-numero')).toBe('Escriba el número de la póliza.');
       expect(error('poliza-aseguradora')).toBe('Elija la aseguradora.');
@@ -630,13 +646,20 @@ describe('ContratoExpedienteComponent', () => {
         polizas: [poliza(5, { aseguradoraId: 73, aseguradoraNombre: 'ASEGURADORA ANTIGUA', vigenciaHasta: null })],
       });
       await clic(seccion().querySelector<HTMLButtonElement>('button[aria-label="Corregir la póliza POL-5"]')!);
+      await responderListas();
       expect(campo<HTMLSelectElement>('poliza-aseguradora').selectedOptions[0].textContent).toContain(
         'ASEGURADORA ANTIGUA (inactiva)',
       );
       await escribir('poliza-vigencia', '2027-01-31');
       await clic(boton('Guardar corrección'));
       const peticion = http.expectOne((r) => r.method === 'PUT' && r.url === `${url}/polizas/5`);
-      expect(peticion.request.body).toEqual({ numero: 'POL-5', aseguradoraId: 73, vigenciaHasta: '2027-01-31' });
+      expect(peticion.request.body).toEqual({
+        numero: 'POL-5',
+        aseguradoraId: 73,
+        vigenciaHasta: '2027-01-31',
+        tipoGarantiaId: null,
+        riesgoAseguradoId: null,
+      });
       peticion.flush(poliza(5, { aseguradoraId: 73, aseguradoraNombre: 'ASEGURADORA ANTIGUA', vigenciaHasta: '2027-01-31' }));
       await estable();
       expect(seccion().querySelector('tbody')!.textContent).toContain('31/01/2027');
@@ -1057,6 +1080,9 @@ describe('ContratoExpedienteComponent', () => {
       await abrir(enEjecucion());
       // Una póliza a medio registrar cuando llega el rechazo.
       boton('app-seccion-polizas', 'Registrar póliza')!.click();
+      await estable();
+      http.expectOne(`${api}/tipos-garantia`).flush(TIPOS_GARANTIA);
+      http.expectOne(`${api}/riesgos-asegurados`).flush(RIESGOS_ASEGURADOS);
       await estable();
       expect(raiz().querySelector('.polizas__formulario')).not.toBeNull();
       TestBed.inject(ContratoSuspendidoService).avisar(7);

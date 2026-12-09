@@ -24,10 +24,12 @@
     min-width: 0;
   }
 
+  // Texto tal como viene del backend: los del SIRECI llevan espacios dobles a propósito.
   &__nombre {
     display: block;
     font-weight: 600;
     color: var(--vri-primario);
+    white-space: pre-wrap;
     overflow-wrap: anywhere;
   }
 
@@ -78,6 +80,7 @@
   &__nombre {
     display: block;
     font-weight: 600;
+    white-space: pre-wrap;
     overflow-wrap: anywhere;
   }
 

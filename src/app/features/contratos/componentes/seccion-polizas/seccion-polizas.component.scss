@@ -28,6 +28,12 @@
   }
 }
 
+// Los textos ocultos (.visually-hidden, posición absoluta) se quedan dentro del desplazamiento de la
+// tabla: sin esto ensanchan la página en el celular cuando la tabla no cabe.
+.table-responsive {
+  position: relative;
+}
+
 .tabla-polizas {
   min-width: 280px;
 }
@@ -88,6 +94,37 @@
   line-height: 18px;
   font-weight: 600;
   color: var(--vri-error-acento);
+}
+
+// Textos del SIRECI tal como llegan: el reporte los compara letra por letra, espacios dobles incluidos.
+.texto-sireci {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.celda-sireci {
+  min-width: 200px;
+}
+
+.sireci {
+  display: block;
+  font-size: 12px;
+  line-height: 18px;
+
+  &__rotulo {
+    font-weight: 600;
+    color: var(--vri-texto-secundario);
+  }
+}
+
+.estado-listas {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0;
+  font-size: 12px;
+  line-height: 21px;
+  color: var(--vri-texto-secundario);
 }
 
 .sin-registros {
