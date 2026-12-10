@@ -5,7 +5,7 @@ import { Observable, map } from 'rxjs';
 import { environment } from '@env/environment';
 import { guardarArchivo } from '@shared/utilidades/archivos';
 
-import { FormularioSireci, PeriodoSireci, nombreExcel } from '../modelos/reporte-sireci';
+import { FormularioSireci, PeriodoSireci, VistaPreviaSireci, nombreExcel } from '../modelos/reporte-sireci';
 
 /**
  * Llamadas a `/api/reportes-sireci`. Generar: solo ADMIN. Consultar y descargar: ADMIN y VICERRECTOR
@@ -27,6 +27,14 @@ export class ReporteSireciService {
    */
   consultar(anio: number, mes: number, formulario: FormularioSireci = 'F5_2'): Observable<PeriodoSireci> {
     return this.http.get<PeriodoSireci>(`${this.url}/${anio}/${mes}`, { params: { formulario } });
+  }
+
+  /**
+   * Qué contratos entrarían en el mes con los datos de hoy y cuáles no, con el motivo. Solo lee: sirve
+   * para un mes generado o no. 400 si es un mes futuro.
+   */
+  vistaPrevia(anio: number, mes: number): Observable<VistaPreviaSireci> {
+    return this.http.get<VistaPreviaSireci>(`${this.url}/${anio}/${mes}/vista-previa`);
   }
 
   /**

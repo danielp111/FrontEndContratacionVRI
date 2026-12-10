@@ -1,6 +1,12 @@
 // Encabezado, filtros, carga y "sin resultados": los mismos de los listados.
 @use '../../../maestros/estilos/listado';
 
+.encabezado__acciones {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
 .btn .material-symbols-outlined {
   font-size: 18px;
   vertical-align: -4px;

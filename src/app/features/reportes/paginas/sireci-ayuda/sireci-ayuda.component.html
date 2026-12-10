@@ -1,0 +1,311 @@
+<div class="encabezado">
+  <h1 class="vri-titulo-pagina"><span>¿Qué contratos van al</span> SIRECI?</h1>
+  <a class="btn btn-terciario" routerLink="..">
+    <span class="material-symbols-outlined" aria-hidden="true">arrow_back</span>Volver a los reportes
+  </a>
+</div>
+
+<div class="texto">
+  <section aria-labelledby="que-es">
+    <h2 id="que-es">Qué es el reporte</h2>
+    <p>
+      Es la rendición de la «Gestión contractual» a la Contraloría por el SIRECI. Se presenta <strong>cada mes</strong> y
+      tiene dos formularios: el <strong>424 F5.2</strong>, con los contratos, y el <strong>426 F5.4</strong>, con los
+      convenios y contratos interadministrativos. Cada mes se genera con los contratos <strong>tal como estaban el último
+      día del mes</strong> (la fecha de corte): solo cuentan los pagos, adiciones y fechas registrados hasta ese día.
+    </p>
+  </section>
+
+  <section aria-labelledby="cuales-entran">
+    <h2 id="cuales-entran">Cuáles entran</h2>
+    <ul>
+      <li>Los contratos <strong>suscritos hasta la fecha de corte</strong>: un contrato entra el mes en que se suscribe.</li>
+      <li>
+        Después se reporta <strong>todos los meses mientras siga vivo</strong>, incluso en los años siguientes: en
+        ejecución, suspendido o terminado sin liquidar.
+      </li>
+      <li>
+        El contrato <strong>liquidado</strong> se reporta por última vez el mes de su acta final (la fecha del acta de
+        liquidación).
+      </li>
+    </ul>
+  </section>
+
+  <section aria-labelledby="cuales-no">
+    <h2 id="cuales-no">Cuáles no</h2>
+    <ul>
+      <li>Los que están <strong>en trámite</strong>: aún no tienen fecha de suscripción.</li>
+      <li>Los suscritos <strong>después del corte</strong>: entran el mes en que se suscriben.</li>
+      <li>Los <strong>anulados</strong>: el número se asignó pero no se usó.</li>
+      <li>Los <strong>liquidados antes del mes</strong>: ya se reportaron por última vez.</li>
+    </ul>
+    <div class="table-responsive">
+      <table class="table vri-tabla tabla-estados">
+        <caption>Estado del contrato y si entra al reporte del mes</caption>
+        <thead>
+          <tr>
+            <th scope="col">Estado</th>
+            <th scope="col">¿Entra?</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><span class="vri-estado vri-estado--en-tramite">En trámite</span></td>
+            <td>No</td>
+          </tr>
+          <tr>
+            <td><span class="vri-estado vri-estado--suscrito">Suscrito</span></td>
+            <td>Sí, desde el mes de la suscripción</td>
+          </tr>
+          <tr>
+            <td><span class="vri-estado vri-estado--en-ejecucion">En ejecución</span></td>
+            <td>Sí</td>
+          </tr>
+          <tr>
+            <td><span class="vri-estado vri-estado--suspendido">Suspendido</span></td>
+            <td>Sí: la suspensión no lo saca del reporte</td>
+          </tr>
+          <tr>
+            <td><span class="vri-estado vri-estado--terminado">Terminado</span></td>
+            <td>Sí, hasta que se liquide</td>
+          </tr>
+          <tr>
+            <td><span class="vri-estado vri-estado--liquidado">Liquidado</span></td>
+            <td>Solo el mes del acta final, por última vez</td>
+          </tr>
+          <tr>
+            <td><span class="vri-estado vri-estado--anulado">Anulado</span></td>
+            <td>No, nunca</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section aria-labelledby="formulario">
+    <h2 id="formulario">F5.2 o F5.4</h2>
+    <p>
+      Lo decide la <strong>clase del contrato</strong>: las clases de contrato («23 PRESTACIÓN DE SERVICIOS»…) van al
+      F5.2 y las de convenio («1 CONTRATO / CONVENIO INTERADMINISTRATIVO» y «2 CONVENIO DE COOPERACIÓN») al F5.4.
+    </p>
+    <ul>
+      <li>Los convenios (series 6.1-18.x) solo admiten clases de convenio y van al F5.4.</li>
+      <li>
+        El <strong>contrato interadministrativo</strong> (serie 6.1-17.17) lleva la clase «1 CONTRATO / CONVENIO
+        INTERADMINISTRATIVO» y también va al F5.4.
+      </li>
+      <li>Los demás contratos solo admiten clases de contrato y van al F5.2.</li>
+    </ul>
+    <p>El sistema no deja guardar una clase que no corresponda a la serie del contrato.</p>
+  </section>
+
+  <section aria-labelledby="estado">
+    <h2 id="estado">El estado del contrato en el reporte</h2>
+    <p>
+      El formulario no tiene una columna de estado. El estado se deduce de las fechas (suscripción, inicio, terminación y
+      liquidación) y de los avances físico y presupuestal, todos a la fecha de corte.
+    </p>
+  </section>
+
+  <section aria-labelledby="detalles">
+    <h2 id="detalles">Otros detalles</h2>
+    <ul>
+      <li>
+        Un contrato de una vigencia anterior se reporta con el prefijo del año: <code>AN25-6.1-17.13/023</code>. Un
+        contrato migrado con número de otro formato se reporta con ese número, tal cual.
+      </li>
+      <li>
+        La columna «veces reportado» cuenta los meses en que el contrato se ha reportado, con un máximo de «50 CINCUENTA
+        VECES», como la lista del SIRECI.
+      </li>
+      <li>Un formulario sin contratos en el mes se rinde igual, con una fila «2 NO».</li>
+      <li>
+        Un objeto de más de 390 caracteres (lo que admite el SIRECI) se reporta completo, con un aviso al generar.
+      </li>
+      <li>
+        Solo se puede volver a generar el último mes: generar uno anterior cambiaría las veces reportado de los meses
+        siguientes.
+      </li>
+    </ul>
+  </section>
+</div>
+
+<section class="card vista-previa" aria-labelledby="vista-previa">
+  <div class="card-body">
+    <h2 id="vista-previa" class="vista-previa__titulo">Vista previa de un mes</h2>
+    <p class="form-text mt-0">
+      Muestra qué contratos entrarían en el reporte del mes y cuáles no, con el motivo, usando los datos registrados hoy.
+      No genera ni cambia nada.
+    </p>
+
+    <form class="vista-previa__formulario" [formGroup]="formulario" (ngSubmit)="consultar()" novalidate>
+      <div class="vista-previa__mes">
+        <label class="form-label" for="previa-mes">Mes</label>
+        <select id="previa-mes" class="form-select" formControlName="mes">
+          @for (nombre of meses; track nombre; let i = $index) {
+            <option [ngValue]="i + 1">{{ nombre.charAt(0).toUpperCase() + nombre.slice(1) }}</option>
+          }
+        </select>
+      </div>
+      <div class="vista-previa__anio">
+        <label class="form-label" for="previa-anio">Año</label>
+        <input
+          id="previa-anio"
+          class="form-control"
+          type="number"
+          inputmode="numeric"
+          min="2000"
+          max="2100"
+          formControlName="anio"
+          [class.is-invalid]="mensajeAnio()"
+          [attr.aria-invalid]="mensajeAnio() ? true : null"
+          aria-describedby="previa-anio-error"
+        />
+      </div>
+      <button type="submit" class="btn btn-primary vista-previa__boton" [disabled]="cargando()">
+        @if (cargando()) {
+          <span class="spinner-border spinner-border-sm me-2" aria-hidden="true"></span>Consultando…
+        } @else {
+          <span class="material-symbols-outlined" aria-hidden="true">preview</span>Ver vista previa
+        }
+      </button>
+    </form>
+    <div id="previa-anio-error" class="invalid-feedback" [class.d-block]="mensajeAnio()">{{ mensajeAnio() }}</div>
+
+    @if (errorPeriodo(); as e) {
+      <p class="aviso-error mt-2 mb-0" role="alert">
+        <span class="material-symbols-outlined" aria-hidden="true">error</span>{{ e }}
+      </p>
+    }
+
+    @if (error(); as e) {
+      <div class="vri-alerta vri-alerta--error mt-3 mb-0" role="alert">
+        <span class="material-symbols-outlined vri-alerta__icono" aria-hidden="true">error</span>
+        <div class="vri-alerta__cuerpo">
+          <p class="vri-alerta__titulo">No se pudo consultar la vista previa</p>
+          <p class="vri-alerta__texto">{{ e.mensaje }}</p>
+        </div>
+      </div>
+    }
+
+    @if (previa(); as p) {
+      <div class="vri-alerta vri-alerta--info mt-3 mb-0 resumen" role="status">
+        <span class="material-symbols-outlined vri-alerta__icono" aria-hidden="true">info</span>
+        <div class="vri-alerta__cuerpo">
+          <p class="vri-alerta__titulo">
+            {{ tituloPeriodo(p.anio, p.mes) }} (corte {{ formatearFecha(p.fechaCorte) }}): entrarían
+            {{ cantidad(p.contratos, 'contrato', 'contratos') }} (F5.2) y {{ cantidad(p.convenios, 'convenio', 'convenios') }}
+            (F5.4); no entrarían {{ p.noEntran.length }}.
+          </p>
+          <p class="vri-alerta__texto">
+            Con los datos de hoy: si el mes ya se generó, lo guardado puede ser distinto si después se registraron
+            cambios.
+          </p>
+        </div>
+      </div>
+
+      <div class="filtros">
+        <div class="filtros__buscar">
+          <label class="form-label" for="previa-buscar">Buscar</label>
+          <input
+            id="previa-buscar"
+            class="form-control"
+            type="search"
+            [formControl]="busqueda"
+            aria-describedby="previa-buscar-ayuda"
+          />
+          <div id="previa-buscar-ayuda" class="form-text">Número, contratista o motivo.</div>
+        </div>
+      </div>
+
+      <h3 class="subtitulo">Entran ({{ entran().length }})</h3>
+      <div class="table-responsive">
+        <table class="table vri-tabla table-hover tabla-previa tabla-entran">
+          <caption class="visually-hidden">Contratos que entrarían en el reporte de {{ textoPeriodo(p.anio, p.mes) }}</caption>
+          <thead>
+            <tr>
+              <th scope="col">Número</th>
+              <th scope="col">Formulario</th>
+              <th scope="col">Estado</th>
+              <th scope="col" class="d-none d-md-table-cell">Contratista</th>
+              <th scope="col">Motivo</th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (c of paginacionEntran.visibles(); track c.contratoId) {
+              <tr>
+                <td><a class="numero-contrato" [routerLink]="['/contratos', c.contratoId]">{{ c.numero }}</a></td>
+                <td>{{ c.formulario ? nombreFormulario(c.formulario) : '' }}</td>
+                <td><span [class]="'vri-estado ' + claseEstado(c.estado)">{{ etiquetaEstado[c.estado] }}</span></td>
+                <td class="d-none d-md-table-cell">{{ c.contratista ?? '—' }}</td>
+                <td>{{ c.motivo }}</td>
+              </tr>
+            } @empty {
+              <tr>
+                <td colspan="5" class="sin-resultados">
+                  {{ buscando() ? 'Ningún contrato que entra coincide con la búsqueda.' : 'Ningún contrato entraría este mes.' }}
+                </td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+      @if (paginacionEntran.total() > 0) {
+        <app-paginador
+          class="paginador-entran"
+          etiqueta="contratos"
+          [pagina]="paginacionEntran.paginaVisible()"
+          [tamanio]="paginacionEntran.tamanio()"
+          [totalElementos]="paginacionEntran.total()"
+          (paginaCambiada)="paginacionEntran.irA($event)"
+          (tamanioCambiado)="paginacionEntran.cambiarTamanio($event)"
+        />
+      }
+
+      <h3 class="subtitulo">No entran ({{ noEntran().length }})</h3>
+      <div class="table-responsive">
+        <table class="table vri-tabla table-hover tabla-previa tabla-no-entran">
+          <caption class="visually-hidden">Contratos que no entrarían en el reporte de {{ textoPeriodo(p.anio, p.mes) }}</caption>
+          <thead>
+            <tr>
+              <th scope="col">Número</th>
+              <th scope="col">Estado</th>
+              <th scope="col" class="d-none d-md-table-cell">Contratista</th>
+              <th scope="col">Motivo</th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (c of paginacionNoEntran.visibles(); track c.contratoId) {
+              <tr>
+                <td><a class="numero-contrato" [routerLink]="['/contratos', c.contratoId]">{{ c.numero }}</a></td>
+                <td><span [class]="'vri-estado ' + claseEstado(c.estado)">{{ etiquetaEstado[c.estado] }}</span></td>
+                <td class="d-none d-md-table-cell">{{ c.contratista ?? '—' }}</td>
+                <td>{{ c.motivo }}</td>
+              </tr>
+            } @empty {
+              <tr>
+                <td colspan="4" class="sin-resultados">
+                  {{ buscando() ? 'Ningún contrato que no entra coincide con la búsqueda.' : 'Todos los contratos de la vigencia entrarían.' }}
+                </td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+      @if (paginacionNoEntran.total() > 0) {
+        <app-paginador
+          class="paginador-no-entran"
+          etiqueta="contratos"
+          [pagina]="paginacionNoEntran.paginaVisible()"
+          [tamanio]="paginacionNoEntran.tamanio()"
+          [totalElementos]="paginacionNoEntran.total()"
+          (paginaCambiada)="paginacionNoEntran.irA($event)"
+          (tamanioCambiado)="paginacionNoEntran.cambiarTamanio($event)"
+        />
+      }
+      <p class="form-text">
+        «No entran» muestra los contratos de la vigencia {{ p.anio }} y los de vigencias anteriores liquidados ese año.
+      </p>
+    }
+  </div>
+</section>

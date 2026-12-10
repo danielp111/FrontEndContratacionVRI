@@ -5,6 +5,8 @@
  * Excel sale de lo guardado.
  */
 
+import type { EstadoContrato } from '@features/contratos/modelos/contrato';
+
 /** `FormularioSireci` del backend. */
 export type FormularioSireci = 'F5_2' | 'F5_4';
 
@@ -106,6 +108,37 @@ export interface FilaSireci {
   garantiaTipo: string | null;
   /** F5.4: "2 CUMPLIMIENTO", o "99999998 NO SE DILIGENCIA…". */
   garantiaRiesgos: string | null;
+}
+
+/** Un contrato de la vista previa (`VistaPreviaSireciDTORespuesta.Contrato`). */
+export interface ContratoVistaPrevia {
+  contratoId: number;
+  /** Si entra, como se reportaría ("AN25-6.1-17.13/023", o el número heredado); si no, el del sistema. */
+  numero: string;
+  anio: number;
+  estado: EstadoContrato;
+  contratista: string | null;
+  /** Solo si entra. */
+  formulario: FormularioSireci | null;
+  /** Por qué entra o por qué no: "Suscrito en el mes: se reporta por primera vez". */
+  motivo: string;
+}
+
+/**
+ * `VistaPreviaSireciDTORespuesta`: qué contratos entrarían en el periodo con los datos de hoy y
+ * cuáles no. No genera nada. `noEntran` trae los contratos de la vigencia del periodo y los de
+ * vigencias anteriores liquidados ese año.
+ */
+export interface VistaPreviaSireci {
+  anio: number;
+  mes: number;
+  fechaCorte: string;
+  /** Cuántos irían al F5.2. */
+  contratos: number;
+  /** Cuántos irían al F5.4. */
+  convenios: number;
+  entran: ContratoVistaPrevia[];
+  noEntran: ContratoVistaPrevia[];
 }
 
 export const MESES = [

@@ -1,8 +1,13 @@
 <div class="encabezado">
   <h1 class="vri-titulo-pagina"><span>SIRECI</span> {{ texto() }}</h1>
-  <a class="btn btn-terciario" routerLink="../..">
-    <span class="material-symbols-outlined" aria-hidden="true">arrow_back</span>Volver a los reportes
-  </a>
+  <div class="encabezado__acciones">
+    <a class="btn btn-terciario" routerLink="../../ayuda">
+      <span class="material-symbols-outlined" aria-hidden="true">help</span>¿Qué contratos entran?
+    </a>
+    <a class="btn btn-terciario" routerLink="../..">
+      <span class="material-symbols-outlined" aria-hidden="true">arrow_back</span>Volver a los reportes
+    </a>
+  </div>
 </div>
 
 @if (cargando()) {

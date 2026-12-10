@@ -64,6 +64,7 @@ describe('SireciPeriodosComponent', () => {
       periodoSireci(ANTEANTERIOR, { contratos: 1 }),
     ]);
     expect([...elemento.querySelectorAll('thead th')].map((th) => th.textContent!.trim())).toContain('Convenios');
+    expect(elemento.querySelector('.enlace-ayuda')!.getAttribute('href')).toBe('/ayuda');
     const filas = elemento.querySelectorAll('tbody tr');
     expect(filas.length).toBe(2);
     expect(filas[0].querySelector('.periodo')!.textContent).toBe(tituloPeriodo(ANTERIOR.anio, ANTERIOR.mes));

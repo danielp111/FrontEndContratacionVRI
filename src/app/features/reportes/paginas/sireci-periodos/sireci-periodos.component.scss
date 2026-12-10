@@ -32,6 +32,18 @@
   }
 }
 
+// "¿Qué contratos entran?", al final de la introducción.
+.enlace-ayuda {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  white-space: nowrap;
+
+  .material-symbols-outlined {
+    font-size: 18px;
+  }
+}
+
 .btn .material-symbols-outlined {
   font-size: 18px;
   vertical-align: -4px;
