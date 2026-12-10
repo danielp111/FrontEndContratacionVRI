@@ -1,7 +1,8 @@
 /**
  * Contrato (dominio `contrato` del backend, `/api/contratos`). El número (serie/consecutivo) lo
  * asigna el backend al crear; el estado lo calcula a partir de las fechas. Los nombres de campos
- * son los del backend.
+ * son los del backend. Los contratos migrados con un número de formato antiguo ("11 de 2015") traen
+ * `numeroHeredado` y no tienen consecutivo: ese número es el principal, de solo lectura.
  */
 
 import type { Suspension } from './suspension';
@@ -111,11 +112,14 @@ export interface PresupuestoContrato {
 /** `ContratoDTORespuesta`. */
 export interface Contrato {
   id: number;
-  /** "6.1-17.13/023". */
+  /** "6.1-17.13/023", o el número heredado de un contrato migrado ("11 de 2015"). */
   numero: string;
+  /** Número original de un contrato migrado con formato antiguo; null (o ausente) en los demás. */
+  numeroHeredado?: string | null;
   serieCodigo: string;
   anio: number;
-  consecutivo: number;
+  /** Null en los contratos migrados con número heredado. */
+  consecutivo: number | null;
   estado: EstadoContrato;
   tipoContratoId: number;
   tipoContratoNombre: string;
@@ -164,7 +168,10 @@ export interface Contrato {
 /** Fila de los listados (`ContratoResumenDTORespuesta`). */
 export interface ContratoFila {
   id: number;
+  /** "6.1-17.13/023", o el número heredado de un contrato migrado. */
   numero: string;
+  /** Número original de un contrato migrado con formato antiguo; null (o ausente) en los demás. */
+  numeroHeredado?: string | null;
   anio: number;
   estado: EstadoContrato;
   tipoContratoNombre: string;
@@ -237,7 +244,10 @@ export interface CierrePeticion {
 
 /** Filtros de `GET /api/contratos`. */
 export interface FiltroContratos {
-  /** Número completo ("6.1-17.13/023"), solo el consecutivo ("23") o solo la serie. */
+  /**
+   * Número completo ("6.1-17.13/023"), solo el consecutivo ("23"), solo la serie, o parte del número
+   * heredado de un contrato migrado ("11 de 2015"): el backend busca en los dos.
+   */
   numero?: string;
   anio?: number;
   estado?: EstadoContrato;
@@ -461,9 +471,18 @@ export function aniosParaCrear(actual = new Date().getFullYear(), aniosAtras = 1
   return Array.from({ length: aniosAtras + 1 }, (_, i) => actual - i);
 }
 
+/** Texto bajo el número principal de un contrato migrado: su número no lo asignó el sistema. */
+export const NOTA_NUMERO_HEREDADO = 'Número anterior al sistema';
+
+/** Número que se muestra: el heredado si lo tiene, si no el del sistema. */
+export function numeroPrincipal(c: { numero: string; numeroHeredado?: string | null }): string {
+  return c.numeroHeredado ?? c.numero;
+}
+
 /**
  * El buscador del listado usa un solo campo: si parece un número de contrato (empieza por dígito)
- * se busca por número; si no, por el objeto.
+ * se busca por número; si no, por texto. Los dos filtros del backend comparan también con el número
+ * anterior al sistema, así que "11 de 2015" y "CONV-37829953 de 2015" se encuentran igual.
  */
 export function separarBusquedaContrato(texto: string): { numero?: string; texto?: string } {
   const limpio = texto.trim();

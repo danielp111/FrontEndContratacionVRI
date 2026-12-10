@@ -20,7 +20,10 @@
     <!-- Cabecera: número, estado y acciones del contrato -->
     <header class="cabecera">
       <div>
-        <h1 class="vri-titulo-pagina"><span>Contrato</span> {{ c.numero }}</h1>
+        <h1 class="vri-titulo-pagina"><span>Contrato</span> {{ numeroPrincipal(c) }}</h1>
+        @if (c.numeroHeredado) {
+          <p class="cabecera__heredado">{{ notaNumeroHeredado }}</p>
+        }
         <p class="cabecera__datos">
           <span class="vri-estado" [class]="claseEstado(c.estado)">{{ etiquetasEstado[c.estado] }}</span>
           <span>{{ c.tipoContratoNombre }}</span>

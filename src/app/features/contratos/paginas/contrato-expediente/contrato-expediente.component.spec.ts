@@ -132,6 +132,30 @@ describe('ContratoExpedienteComponent', () => {
     expect(boton.getAttribute('aria-label')).toContain('1 pendiente');
   });
 
+  it('un contrato sin número heredado no muestra la nota del número anterior', async () => {
+    await abrir();
+    expect(raiz().querySelector('.cabecera__heredado')).toBeNull();
+  });
+
+  it('un contrato migrado muestra su número anterior al sistema, sin campo para editarlo', async () => {
+    const migrado = contrato({ numero: '6.1-18.1/001-2024', numeroHeredado: '6.1-18.1/001-2024', consecutivo: null });
+    await abrir(migrado);
+    expect(raiz().querySelector('h1')!.textContent!.replace(/\s+/g, ' ').trim()).toBe('Contrato 6.1-18.1/001-2024');
+    expect(raiz().querySelector('.cabecera__heredado')!.textContent!.trim()).toBe('Número anterior al sistema');
+    // Solo lectura: ningún campo del formulario lo contiene ni lo permite escribir.
+    const campos = [...raiz().querySelectorAll<HTMLInputElement>('input, textarea, select')];
+    expect(campos.some((c) => c.value === '6.1-18.1/001-2024')).toBe(false);
+    expect(raiz().querySelector('[id*="heredado"], [formcontrolname*="eredado"]')).toBeNull();
+
+    // El PUT no envía el número heredado.
+    await escribir('c-objeto', 'Convenio de cooperación');
+    await enviar();
+    const peticion = http.expectOne((r) => r.method === 'PUT' && r.url === url);
+    expect(Object.keys(peticion.request.body)).not.toContain('numeroHeredado');
+    peticion.flush(migrado);
+    await estable();
+  });
+
   it('marca «Fechas y cierre» como completa cuando tiene las cuatro fechas del ciclo de vida', async () => {
     const completaFechas = () => !!raiz().querySelector('.indice__enlace[href="#seccion-fechas"] .indice__icono--completa');
     await abrir(contrato({ estado: 'TERMINADO', fechaSuscripcion: '2026-03-10', fechaInicio: '2026-03-12', fechaTerminacion: '2026-12-11' }));

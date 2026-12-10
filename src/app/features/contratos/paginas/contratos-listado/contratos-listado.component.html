@@ -36,7 +36,7 @@
       formControlName="buscar"
       aria-describedby="buscar-contrato-ayuda"
     />
-    <div id="buscar-contrato-ayuda" class="form-text">Número (6.1-17.13/023 o solo 23) o parte del objeto.</div>
+    <div id="buscar-contrato-ayuda" class="form-text">Número (6.1-17.13/023 o solo 23), número anterior o parte del objeto.</div>
   </div>
   <div class="filtros__contratista">
     <label class="form-label" for="contratista-contrato">Contratista</label>
@@ -137,7 +137,7 @@
         @for (contrato of resultado().contenido; track contrato.id) {
           <tr>
             <td>
-              <span class="numero-contrato">{{ contrato.numero }}</span>
+              <app-numero-contrato [numero]="contrato.numero" [numeroHeredado]="contrato.numeroHeredado" />
               <span class="detalle">{{ contrato.tipoContratoNombre }} · {{ contrato.anio }}</span>
               <!-- En celulares la columna Estado se oculta: el estado va debajo del número. -->
               <div class="mt-1 d-sm-none">

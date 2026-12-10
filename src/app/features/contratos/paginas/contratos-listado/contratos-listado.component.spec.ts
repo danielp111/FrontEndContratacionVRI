@@ -64,6 +64,37 @@ describe('ContratosListadoComponent', () => {
     expect(filaTabla).toContain('2 observaciones');
   });
 
+  it('muestra el número anterior al sistema como principal y deja igual los demás', async () => {
+    await crear(USUARIO_ADMIN);
+    http.expectOne((r) => r.url === url).flush(
+      pagina(
+        [
+          fila(1, '11 de 2015', { numeroHeredado: '11 de 2015', anio: 2015 }),
+          fila(2, '6.1-17.13/024'),
+        ],
+        2,
+        10,
+      ),
+    );
+    await fixture.whenStable();
+    const numeros = [...elemento.querySelectorAll('tbody app-numero-contrato')].map((n) =>
+      [...n.querySelectorAll('span')].map((s) => s.textContent!.trim()),
+    );
+    expect(numeros).toEqual([['11 de 2015', 'Número anterior al sistema'], ['6.1-17.13/024']]);
+  });
+
+  it('busca por número anterior al sistema en el mismo campo, con el parámetro numero', async () => {
+    await crear(USUARIO_ADMIN);
+    http.expectOne((r) => r.url === url).flush(pagina([], 0, 10));
+    expect(elemento.querySelector('#buscar-contrato-ayuda')!.textContent).toContain('número anterior');
+    const buscar = elemento.querySelector<HTMLInputElement>('#buscar-contrato')!;
+    buscar.value = '11 de 2015';
+    buscar.dispatchEvent(new Event('input'));
+    const peticion = await esperarPeticion(http, (r) => r.url === url && r.params.get('numero') === '11 de 2015');
+    expect(peticion.request.params.has('texto')).toBe(false);
+    peticion.flush(pagina([], 0, 10));
+  });
+
   it('busca por número si el texto empieza por dígito y por objeto si no', async () => {
     await crear(USUARIO_ADMIN);
     http.expectOne((r) => r.url === url).flush(pagina([], 0, 10));
