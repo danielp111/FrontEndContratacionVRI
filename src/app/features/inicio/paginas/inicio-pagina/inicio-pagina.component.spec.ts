@@ -73,6 +73,26 @@ describe('InicioPaginaComponent', () => {
     expect(elemento.querySelector('.bloque__total')!.textContent).toContain('8 en total');
   });
 
+  it('cada tarjeta tiene «Ver contratos», que abre el modal con los contratos de su tipo', async () => {
+    await iniciar();
+    http.expectOne(url).flush(PENDIENTES);
+    await fixture.whenStable();
+
+    const botones = [...elemento.querySelectorAll<HTMLButtonElement>('.pendiente__ver')];
+    expect(botones.map((b) => b.textContent!.trim())).toEqual(['Ver contratos', 'Ver contratos']);
+    expect(botones[0].getAttribute('aria-label')).toBe('Ver los 4 contratos de Prestación de servicios con observaciones pendientes');
+    expect(botones[1].getAttribute('aria-label')).toBe('Ver el contrato de Suministro con observaciones pendientes');
+
+    botones[1].click();
+    await fixture.whenStable();
+    const busqueda = http.expectOne((r) => r.url === `${environment.apiUrl}/contratos`);
+    expect(busqueda.request.params.get('tipoContratoId')).toBe('2');
+    expect(busqueda.request.params.get('conObservaciones')).toBe('true');
+    busqueda.flush({ contenido: [], pagina: 0, tamanio: 10, totalElementos: 0, totalPaginas: 0, primera: true, ultima: true });
+    await fixture.whenStable();
+    expect(elemento.querySelector('#modal-contratos-pendientes .modal-title')!.textContent).toContain('Suministro');
+  });
+
   it('sin pendientes lo dice, y ante un error permite intentar de nuevo', async () => {
     await iniciar();
     http.expectOne(url).flush({ codigoError: 'GC-0001', mensaje: 'Error del servidor', codigoHttp: 500 }, { status: 500, statusText: 'Error' });
@@ -87,11 +107,16 @@ describe('InicioPaginaComponent', () => {
     expect(elemento.querySelector('.bloque__total')).toBeNull();
   });
 
-  it('a los demás roles les muestra la bienvenida sin consultar las observaciones', async () => {
-    await iniciar('ABOGADO');
-    http.expectNone(url);
-    expect(elemento.textContent).toContain('Aquí verá el resumen de sus contratos');
-    expect(elemento.querySelector('h1')!.textContent).toBe('Inicio');
-    expect(elemento.querySelector('.estado')).toBeNull();
-  });
+  for (const rol of ['ABOGADO', 'VICERRECTOR'] as Rol[]) {
+    it(`al rol ${rol} le muestra el propósito y los estados, sin consultar las observaciones`, async () => {
+      await iniciar(rol);
+      http.expectNone(url);
+      expect(elemento.querySelector('h1')!.classList).toContain('visually-hidden');
+      expect(elemento.querySelector('.proposito')!.textContent).toContain('Información confiable');
+      expect(elemento.querySelectorAll('.estado').length).toBe(7);
+      expect(elemento.querySelector('#titulo-observaciones')).toBeNull();
+      expect(elemento.querySelector('app-modal-contratos-pendientes')).toBeNull();
+      expect(elemento.textContent).not.toContain('Aquí verá el resumen de sus contratos');
+    });
+  }
 });

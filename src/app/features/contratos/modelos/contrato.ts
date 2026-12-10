@@ -256,8 +256,10 @@ export interface FiltroContratos {
   responsableId?: number;
   /** Prefijo del documento o parte del nombre. */
   contratista?: string;
-  /** Parte del objeto. */
+  /** Parte del objeto o del número heredado. */
   texto?: string;
+  /** true: solo los que tienen observaciones pendientes; false: solo los que no tienen. */
+  conObservaciones?: boolean;
   pagina: number;
   tamanio: number;
 }
