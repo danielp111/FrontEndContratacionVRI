@@ -760,7 +760,8 @@
             <h2 class="seccion__titulo" id="titulo-fechas">Fechas y cierre</h2>
             <p class="form-text mt-0">
               Se registran en orden: suscripción, inicio, terminación y acta final. El estado del contrato sale de estas fechas.
-              La terminación pactada es la del acta de inicio y las prórrogas; la terminación es la real.
+              El vencimiento del plazo incluye las prórrogas y se reporta al SIRECI; la terminación efectiva es la fecha real
+              de cierre.
             </p>
             <div class="row g-3">
               <div class="col-sm-6 col-lg-4">
@@ -806,7 +807,7 @@
               </div>
               <div class="col-sm-6 col-lg-4">
                 <div class="etiqueta-campo">
-                  <label class="form-label" for="c-terminacion-pactada">Fecha de terminación pactada</label>
+                  <label class="form-label" for="c-terminacion-pactada">Fecha de vencimiento del plazo</label>
                   <app-boton-observaciones campo="FECHA_TERMINACION_PACTADA" />
                 </div>
                 <input
@@ -821,12 +822,12 @@
                 />
                 <div id="c-terminacion-pactada-ayuda" class="form-text">
                   @if (!esAdmin()) {
-                    La registra el administrador. Es la del acta de inicio y las prórrogas, la que se reporta al SIRECI.
-                  } @else if (pactadaSugerida(); as sugerida) {
-                    Actualícela con cada prórroga: es la que se reporta al SIRECI. Sugerida con meses de 30 días:
-                    {{ formatearFecha(sugerida) }}.
-                  } @else {
-                    La del acta de inicio y las prórrogas; es la que se reporta al SIRECI. Se habilita con la fecha de inicio.
+                    La registra el administrador.
+                  }
+                  Fecha en que vence el plazo pactado, incluidas las prórrogas. Actualícela con cada otrosí de tiempo. Es
+                  la que se reporta al SIRECI.
+                  @if (pactadaSugerida(); as sugerida) {
+                    Sugerida (meses de 30 días): {{ formatearFecha(sugerida) }}.
                   }
                 </div>
                 @if (
@@ -848,7 +849,7 @@
               </div>
               <div class="col-sm-6 col-lg-4">
                 <div class="etiqueta-campo">
-                  <label class="form-label" for="c-terminacion">Fecha de terminación</label>
+                  <label class="form-label" for="c-terminacion">Fecha de terminación efectiva</label>
                   <app-boton-observaciones campo="FECHA_TERMINACION" />
                 </div>
                 <input
@@ -863,14 +864,13 @@
                 />
                 <div id="c-terminacion-ayuda" class="form-text">
                   @if (!esAdmin()) {
-                    La real; la registra el administrador.
-                    @if (c.resumen?.fechaTerminacionEstimada; as estimada) {
-                      Estimada: {{ formatearFecha(estimada) }}.
-                    }
-                  } @else if (c.resumen?.fechaTerminacionEstimada; as estimada) {
-                    La real. Estimada: {{ formatearFecha(estimada) }}.
-                  } @else {
-                    Se habilita con la fecha de inicio.
+                    La registra el administrador.
+                  }
+                  Fecha en que el contrato terminó realmente. Llénela al cerrar el contrato, incluso si terminó antes del
+                  plazo.
+                  @if (c.resumen?.fechaTerminacionEstimada; as estimada) {
+                    Estimada: {{ formatearFecha(estimada) }}. Puede diferir unos días de la sugerida porque cuenta días
+                    calendario.
                   }
                 </div>
                 <div id="c-terminacion-error" class="invalid-feedback" [class.d-block]="mensajeError('fechaTerminacion')">
@@ -917,7 +917,7 @@
                   [attr.aria-invalid]="mensajeError('fechaActaFinal') ? true : null"
                   aria-describedby="c-acta-final-ayuda c-acta-final-error"
                 />
-                <div id="c-acta-final-ayuda" class="form-text">Exige la terminación y todos los pagos pactados.</div>
+                <div id="c-acta-final-ayuda" class="form-text">Exige la terminación efectiva y todos los pagos pactados.</div>
                 <div id="c-acta-final-error" class="invalid-feedback" [class.d-block]="mensajeError('fechaActaFinal')">
                   {{ mensajeError('fechaActaFinal') }}
                 </div>

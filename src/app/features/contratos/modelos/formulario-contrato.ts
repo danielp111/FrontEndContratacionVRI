@@ -250,7 +250,7 @@ export function evaluarReglas(v: ValoresContrato, ctx: ContextoReglas): ErroresR
   encadenar(errores, v, 'fechaInicio', 'fechaSuscripcion', 'la suscripción');
   encadenar(errores, v, 'fechaTerminacionPactada', 'fechaInicio', 'el inicio');
   encadenar(errores, v, 'fechaTerminacion', 'fechaInicio', 'el inicio');
-  encadenar(errores, v, 'fechaActaFinal', 'fechaTerminacion', 'la terminación');
+  encadenar(errores, v, 'fechaActaFinal', 'fechaTerminacion', 'la terminación efectiva');
 
   if (v.fechaSuscripcion) {
     for (const r of REQUISITOS_SUSCRIPCION) {

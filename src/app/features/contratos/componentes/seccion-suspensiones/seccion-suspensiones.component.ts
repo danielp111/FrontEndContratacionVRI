@@ -134,7 +134,7 @@ export class SeccionSuspensionesComponent {
         if (e?.['required']) return 'Escriba la fecha de fin de la suspensión.';
         if (fechaInicio && fechaFin < fechaInicio) return 'No puede ser anterior a la fecha de inicio de la suspensión.';
         if (this.fechaTerminacionContrato() && fechaFin >= this.fechaTerminacionContrato()!) {
-          return `Debe terminar antes de la terminación del contrato (${formatearFecha(this.fechaTerminacionContrato())}).`;
+          return `Debe terminar antes de la terminación efectiva del contrato (${formatearFecha(this.fechaTerminacionContrato())}).`;
         }
         return null;
       default:

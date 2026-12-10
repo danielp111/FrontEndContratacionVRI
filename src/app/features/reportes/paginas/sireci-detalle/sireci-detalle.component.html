@@ -114,7 +114,7 @@
             </td>
             <td class="d-none d-lg-table-cell">
               <span class="detalle">Inicio: {{ formatearFecha(f.fechaInicio) || 'sin registrar' }}</span>
-              <span class="detalle">Terminación pactada: {{ formatearFecha(f.fechaTerminacion) || 'sin registrar' }}</span>
+              <span class="detalle">Vencimiento del plazo: {{ formatearFecha(f.fechaTerminacion) || 'sin registrar' }}</span>
               @if (f.fechaLiquidacion) {
                 <span class="detalle">Liquidación: {{ formatearFecha(f.fechaLiquidacion) }}</span>
               }
