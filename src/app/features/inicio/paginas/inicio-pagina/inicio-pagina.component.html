@@ -133,3 +133,21 @@
 
   <app-modal-contratos-pendientes />
 }
+
+@if (esAbogado()) {
+  <!-- Los contratos del abogado con observaciones pendientes (el backend le devuelve solo los suyos). -->
+  <section class="bloque" aria-labelledby="titulo-mis-observaciones">
+    <h2 class="titulo-seccion" id="titulo-mis-observaciones">
+      <span class="material-symbols-outlined" aria-hidden="true">rate_review</span>Sus contratos con observaciones por resolver
+    </h2>
+    <p class="bloque__ayuda">Abra el contrato para ver y atender cada observación junto al dato que hay que corregir.</p>
+    <app-tabla-contratos-pendientes
+      [consulta]="consultaAbogado"
+      descripcion="Sus contratos con observaciones pendientes y cuántas tiene cada uno"
+      [columnaAbogado]="false"
+      tituloVacio="No tiene observaciones por resolver"
+      textoVacio="Todas las observaciones de sus contratos están resueltas."
+      (abrir)="irAlExpediente($event)"
+    />
+  </section>
+}

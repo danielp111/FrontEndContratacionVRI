@@ -550,10 +550,11 @@ Paquete raíz `co.edu.unicauca.contratacionvri`. Dominios actuales: `abogado`, `
 
 ## Inicio
 
-Pantalla `/inicio` (`features/inicio`). Todos los roles ven el propósito del sistema y los estados del contrato. Solo el ADMIN ve además «Observaciones por resolver»: una tarjeta por tipo de contrato (`GET /api/contratos/observaciones-pendientes/por-tipo`) con el botón «Ver contratos».
-- «Ver contratos» abre `ModalContratosPendientesComponent`: los contratos de ese tipo con observaciones pendientes y cuántas tiene cada uno (`GET /api/contratos?tipoContratoId=&conObservaciones=true`, 10 o 20 por página). Para un tipo, el total de contratos coincide con el de la tarjeta, y la suma de pendientes, con su cifra.
+Pantalla `/inicio` (`features/inicio`). Todos los roles ven el propósito del sistema y los estados del contrato. El ADMIN ve además «Observaciones por resolver»: una tarjeta por tipo de contrato (`GET /api/contratos/observaciones-pendientes/por-tipo`) con el botón «Ver contratos». El ABOGADO ve «Sus contratos con observaciones por resolver»: sus contratos con observaciones pendientes y cuántas tiene cada uno (`GET /api/contratos?conObservaciones=true`; el backend le devuelve solo los suyos). El VICERRECTOR, por ahora, ninguna de las dos.
+- La tabla de las dos (`TablaContratosPendientesComponent`) carga, pagina (10 o 20) y muestra error, vacío, número (también el heredado), contratista, abogado (solo para el ADMIN), estado y pendientes.
+- «Ver contratos» abre `ModalContratosPendientesComponent`, con esa tabla filtrada por el tipo (`tipoContratoId`). Para un tipo, el total de contratos coincide con el de la tarjeta, y la suma de pendientes, con su cifra.
 - Es una **excepción** a la guía de diseño (modales solo para acciones irreversibles): es una consulta corta de solo lectura, sin salir del inicio.
-- El número enlaza al expediente con un `href` normal (no `routerLink`, que navegaría en el mismo clic): el modal se cierra y luego navega; con Ctrl o el botón central se abre en otra pestaña. Al cerrarlo, el foco vuelve al botón.
+- El número enlaza al expediente con un `href` normal (no `routerLink`, que navegaría en el mismo clic): la tabla emite `abrir` y quien la usa navega; el modal se cierra antes. Con Ctrl o el botón central se abre en otra pestaña. Al cerrar el modal, el foco vuelve al botón.
 
 ## Estadísticas
 
