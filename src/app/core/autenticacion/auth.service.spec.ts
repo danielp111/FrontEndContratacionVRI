@@ -4,6 +4,7 @@ import { TestBed } from '@angular/core/testing';
 import { Router, provideRouter } from '@angular/router';
 
 import { UsuarioAutenticado } from '@core/modelos/sesion';
+import { NotificacionService } from '@core/notificaciones/notificacion.service';
 import { environment } from '@env/environment';
 
 import { AuthService } from './auth.service';
@@ -108,5 +109,82 @@ describe('AuthService', () => {
     expect(auth.haySesion()).toBe(false);
     expect(sessionStorage.getItem('vri.sesion')).toBeNull();
     expect(navegar).toHaveBeenCalledWith(['/login']);
+  });
+
+  describe('vencimiento', () => {
+    const INICIO = Date.UTC(2026, 11, 10, 14, 0);
+    const UNA_HORA = 60 * 60_000;
+
+    beforeEach(() => vi.useFakeTimers({ now: INICIO, toFake: ['setTimeout', 'clearTimeout', 'Date'] }));
+    afterEach(() => vi.useRealTimers());
+
+    function iniciar(auth: AuthService, vence = INICIO + UNA_HORA): void {
+      auth.iniciarConGoogle('id', { exp: vence / 1000 } as ReclamosGoogle).subscribe();
+      http.expectOne(`${environment.apiUrl}/auth/yo`).flush(YO);
+    }
+
+    it('avisa 5 minutos antes y al vencer cierra la sesión y lleva a /login recordando la pantalla', () => {
+      const auth = crear();
+      const router = TestBed.inject(Router);
+      const navegar = vi.spyOn(router, 'navigate').mockResolvedValue(true);
+      vi.spyOn(router, 'url', 'get').mockReturnValue('/contratos/7');
+      const notificaciones = TestBed.inject(NotificacionService);
+      iniciar(auth);
+
+      vi.advanceTimersByTime(54 * 60_000);
+      expect(notificaciones.actual()).toBeNull();
+
+      vi.advanceTimersByTime(60_000);
+      expect(notificaciones.actual()).toMatchObject({
+        tipo: 'advertencia',
+        titulo: 'Su sesión vence en 5 minutos',
+        texto: 'Guarde sus cambios: después tendrá que iniciar sesión de nuevo.',
+      });
+      expect(navegar).not.toHaveBeenCalled();
+
+      vi.advanceTimersByTime(5 * 60_000);
+      expect(notificaciones.actual()).toMatchObject({ tipo: 'seguridad', titulo: 'Su sesión terminó' });
+      expect(auth.sesion()).toBeNull();
+      expect(sessionStorage.getItem('vri.sesion')).toBeNull();
+      expect(navegar).toHaveBeenCalledWith(['/login'], { queryParams: { volver: '/contratos/7' } });
+    });
+
+    it('al recargar con menos de 5 minutos avisa de una vez con los minutos que quedan', () => {
+      const usuario = { ...YO, fotoUrl: null };
+      sessionStorage.setItem('vri.sesion', JSON.stringify({ token: 't', expiraEn: INICIO + 3 * 60_000, usuario }));
+      crear();
+      vi.advanceTimersByTime(0);
+      expect(TestBed.inject(NotificacionService).actual()).toMatchObject({ titulo: 'Su sesión vence en 3 minutos' });
+    });
+
+    it('si el temporizador llega tarde (computador suspendido), la siguiente petición termina la sesión', () => {
+      const auth = crear();
+      const navegar = vi.spyOn(TestBed.inject(Router), 'navigate').mockResolvedValue(true);
+      iniciar(auth);
+
+      // El reloj avanza sin que corran los temporizadores.
+      vi.setSystemTime(INICIO + UNA_HORA + 60_000);
+      expect(auth.token()).toBeNull();
+      expect(TestBed.inject(NotificacionService).actual()).toMatchObject({ titulo: 'Su sesión terminó' });
+      // En la pantalla de inicio ('/') no hace falta recordar la ruta.
+      expect(navegar).toHaveBeenCalledWith(['/login'], { queryParams: undefined });
+
+      // Ya sin sesión, otra petición no repite el aviso ni la navegación.
+      navegar.mockClear();
+      auth.terminarSesion();
+      expect(navegar).not.toHaveBeenCalled();
+    });
+
+    it('al cerrar sesión no quedan avisos pendientes', () => {
+      const auth = crear();
+      vi.spyOn(TestBed.inject(Router), 'navigate').mockResolvedValue(true);
+      const notificaciones = TestBed.inject(NotificacionService);
+      iniciar(auth);
+      auth.cerrarSesion();
+      notificaciones.cerrar();
+
+      vi.advanceTimersByTime(UNA_HORA);
+      expect(notificaciones.actual()).toBeNull();
+    });
   });
 });
