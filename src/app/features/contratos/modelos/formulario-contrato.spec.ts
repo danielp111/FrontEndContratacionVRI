@@ -56,9 +56,16 @@ describe('formulario del contrato', () => {
     expect(evaluarReglas({ ...base(), fechaTerminacion: '2026-05-01' }, contexto()).fechaTerminacion).toBe(
       'Registre primero la fecha de inicio.',
     );
+    expect(evaluarReglas({ ...base(), fechaActaFinal: '2026-05-01' }, contexto()).fechaActaFinal).toBe(
+      'Registre primero la fecha de terminación efectiva.',
+    );
+    const terminado = { ...base(), fechaSuscripcion: '2026-02-01', fechaInicio: '2026-02-05', fechaTerminacion: '2026-06-30' };
+    expect(evaluarReglas({ ...terminado, fechaActaFinal: '2026-06-01' }, contexto()).fechaActaFinal).toBe(
+      'No puede ser anterior a la terminación efectiva (30/06/2026).',
+    );
   });
 
-  it('la terminación pactada exige el inicio y no puede ser anterior a él', () => {
+  it('la fecha de vencimiento del plazo exige el inicio y no puede ser anterior a él', () => {
     expect(evaluarReglas({ ...base(), fechaTerminacionPactada: '2026-05-01' }, contexto()).fechaTerminacionPactada).toBe(
       'Registre primero la fecha de inicio.',
     );

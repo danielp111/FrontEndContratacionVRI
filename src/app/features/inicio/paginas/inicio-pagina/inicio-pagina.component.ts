@@ -41,7 +41,7 @@ export const DESCRIPCION_ESTADOS: readonly DescripcionEstado[] = [
     icono: 'play_circle',
     descripcion:
       'Llegó su fecha de inicio. Se registran pagos, adiciones (otrosíes), pólizas, supervisión y suspensiones.',
-    paso: 'Pasa a terminado el día de la fecha de terminación: registrarla antes no lo termina.',
+    paso: 'Pasa a terminado el día de la fecha de terminación efectiva: registrarla antes no lo termina.',
   },
   {
     estado: 'SUSPENDIDO',
@@ -54,7 +54,7 @@ export const DESCRIPCION_ESTADOS: readonly DescripcionEstado[] = [
     estado: 'TERMINADO',
     icono: 'event_available',
     descripcion:
-      'Llegó su fecha de terminación y ya no admite suspensiones. Falta el acta final o liquidación.',
+      'Llegó su fecha de terminación efectiva y ya no admite suspensiones. Falta el acta final o liquidación.',
     paso: 'Pasa a liquidado el día de la fecha del acta final, que registra el administrador con todos los pagos pactados.',
   },
   {

@@ -236,13 +236,13 @@ export class EstadisticasPaginaComponent {
   /** Contratos del proyecto con más contratos: llena la barra en todas las páginas. */
   protected readonly mayorProyecto = computed(() => this.proyectosOrdenados()[0]?.cantidad ?? 0);
 
-  /** "3 contratos con terminación pactada en diciembre de 2026". */
+  /** "3 contratos con vencimiento del plazo en diciembre de 2026". */
   protected readonly textoTerminaciones = computed(() => {
     const r = this.terminaciones();
     const c = this.consultaTerminaciones();
     if (!r || !c) return '';
     const contratos = r.cantidad === 1 ? 'contrato' : 'contratos';
-    const fecha = c.tipo === 'pactada' ? 'terminación pactada' : 'terminación real';
+    const fecha = c.tipo === 'pactada' ? 'vencimiento del plazo' : 'terminación efectiva';
     return `${formatearNumero(r.cantidad)} ${contratos} con ${fecha} en ${textoMes(c.mes)}`;
   });
 

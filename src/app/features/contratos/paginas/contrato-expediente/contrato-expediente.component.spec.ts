@@ -164,8 +164,9 @@ describe('ContratoExpedienteComponent', () => {
     expect(completaFechas()).toBe(true);
   });
 
-  describe('fecha de terminación pactada', () => {
-    const ayuda = () => raiz().querySelector('#c-terminacion-pactada-ayuda')!.textContent!;
+  describe('fecha de vencimiento del plazo', () => {
+    const ayudaEfectiva = () => raiz().querySelector('#c-terminacion-ayuda')!.textContent!.replace(/\s+/g, ' ').trim();
+    const ayuda = () => raiz().querySelector('#c-terminacion-pactada-ayuda')!.textContent!.replace(/\s+/g, ' ').trim();
     const botonSugerida = () =>
       [...raiz().querySelectorAll<HTMLButtonElement>('#seccion-fechas button')].find((b) =>
         b.textContent!.includes('Usar la fecha sugerida'),
@@ -174,7 +175,9 @@ describe('ContratoExpedienteComponent', () => {
     it('sin fecha de inicio está deshabilitada y no sugiere nada', async () => {
       await abrir();
       expect(campo('c-terminacion-pactada').disabled).toBe(true);
-      expect(ayuda()).toContain('Se habilita con la fecha de inicio');
+      expect(ayuda()).toBe(
+        'Fecha en que vence el plazo pactado, incluidas las prórrogas. Actualícela con cada otrosí de tiempo. Es la que se reporta al SIRECI.',
+      );
       expect(botonSugerida()).toBeUndefined();
     });
 
@@ -182,7 +185,7 @@ describe('ContratoExpedienteComponent', () => {
       await abrir(contrato({ estado: 'EN_EJECUCION', fechaSuscripcion: '2026-03-05', fechaInicio: '2026-03-10', plazoDias: 90 }));
       expect(campo('c-terminacion-pactada').disabled).toBe(false);
       // Del 10 de marzo, 90 días comerciales: 9 de junio.
-      expect(ayuda()).toContain('09/06/2026');
+      expect(ayuda()).toContain('Es la que se reporta al SIRECI. Sugerida (meses de 30 días): 09/06/2026.');
 
       botonSugerida()!.click();
       await estable();
@@ -194,6 +197,39 @@ describe('ContratoExpedienteComponent', () => {
       await escribir('c-plazo', '100');
       expect(ayuda()).toContain('19/06/2026');
       expect(botonSugerida()).toBeDefined();
+    });
+
+    it('distingue el vencimiento del plazo de la terminación efectiva en etiquetas y ayudas', async () => {
+      const etiqueta = (id: string) => raiz().querySelector(`label[for="${id}"]`)!.textContent!.trim();
+      const intro = () => raiz().querySelector('#seccion-fechas > p')!.textContent!.replace(/\s+/g, ' ');
+
+      await abrir();
+      expect(etiqueta('c-terminacion-pactada')).toBe('Fecha de vencimiento del plazo');
+      expect(etiqueta('c-terminacion')).toBe('Fecha de terminación efectiva');
+      expect(intro()).toContain(
+        'El vencimiento del plazo incluye las prórrogas y se reporta al SIRECI; la terminación efectiva es la fecha real de cierre.',
+      );
+      // Sin inicio no hay estimada: se omite solo esa parte.
+      expect(ayudaEfectiva()).toBe(
+        'Fecha en que el contrato terminó realmente. Llénela al cerrar el contrato, incluso si terminó antes del plazo.',
+      );
+    });
+
+    it('con fecha estimada la agrega a la ayuda de la terminación efectiva', async () => {
+      await abrir(
+        contrato({
+          estado: 'EN_EJECUCION',
+          fechaSuscripcion: '2026-03-05',
+          fechaInicio: '2026-03-10',
+          plazoDias: 90,
+          resumen: { fechaTerminacionEstimada: '2026-06-07' } as ResumenContrato,
+        }),
+      );
+      expect(ayudaEfectiva()).toBe(
+        'Fecha en que el contrato terminó realmente. Llénela al cerrar el contrato, incluso si terminó antes del plazo. ' +
+          'Estimada: 07/06/2026. Puede diferir unos días de la sugerida porque cuenta días calendario.',
+      );
+      expect(ayuda()).toContain('Sugerida (meses de 30 días): 09/06/2026.');
     });
 
     it('marca el error si es anterior al inicio y ubica el del backend junto al campo', async () => {
@@ -378,7 +414,9 @@ describe('ContratoExpedienteComponent', () => {
       expect(campo('c-inicio').disabled).toBe(false);
       expect(campo('c-terminacion').disabled).toBe(true);
       expect(campo('c-terminacion-pactada').disabled).toBe(true);
-      expect(raiz().querySelector('#c-terminacion-ayuda')!.textContent).toContain('la registra el administrador');
+      expect(raiz().querySelector('#c-terminacion-ayuda')!.textContent!.replace(/\s+/g, ' ')).toContain(
+        'La registra el administrador. Fecha en que el contrato terminó realmente.',
+      );
       expect(raiz().querySelector('#c-terminacion-pactada-ayuda')!.textContent).toContain('La registra el administrador');
       const sugerida = [...raiz().querySelectorAll('#seccion-fechas button')].some((b) =>
         b.textContent!.includes('Usar la fecha sugerida'),
@@ -1057,7 +1095,7 @@ describe('ContratoExpedienteComponent', () => {
       seccion('.suspensiones__formulario .btn-secundario').dispatchEvent(new Event('click'));
       await estable();
       expect(seccion('app-seccion-suspensiones').textContent).toContain(
-        'Debe terminar antes de la terminación del contrato (01/01/2099).',
+        'Debe terminar antes de la terminación efectiva del contrato (01/01/2099).',
       );
       http.expectNone((r) => r.method === 'POST');
     });

@@ -90,7 +90,7 @@ export class ResumenContratoComponent {
         id: 'terminacion-estimada',
         etiqueta: 'Terminación estimada',
         valor: formatearFecha(r.fechaTerminacionEstimada),
-        ayuda: 'Inicio + plazo total − 1, mientras no haya fecha de terminación.',
+        ayuda: 'Inicio + plazo total − 1, mientras no haya fecha de terminación efectiva.',
       },
       { id: 'semestre', etiqueta: 'Semestre en que finaliza', valor: r.semestreFinalizacion ?? '' },
     ];

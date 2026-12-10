@@ -255,10 +255,10 @@ describe('EstadisticasPaginaComponent', () => {
     });
   });
 
-  it('lista los contratos que terminan en el mes y cambia a la terminación real', async () => {
+  it('lista los contratos que terminan en el mes y cambia a la terminación efectiva', async () => {
     await iniciar();
     const terminaciones = '.terminaciones';
-    expect(texto(terminaciones)).toContain('2 contratos con terminación pactada en');
+    expect(texto(terminaciones)).toContain('2 contratos con vencimiento del plazo en');
     const filasTabla = elemento.querySelectorAll('.tabla-terminaciones tbody tr');
     expect(filasTabla).toHaveLength(2);
     // El ADMIN abre el expediente desde el número.
@@ -276,7 +276,7 @@ describe('EstadisticasPaginaComponent', () => {
       .expectOne(`${url}/por-terminacion?desde=${desde}&hasta=${hasta}`)
       .flush(porFecha([], desde, hasta));
     await estable();
-    expect(texto(terminaciones)).toContain('0 contratos con terminación real en');
+    expect(texto(terminaciones)).toContain('0 contratos con terminación efectiva en');
     expect(elemento.querySelector('.tabla-terminaciones')).toBeNull();
 
     // Otro mes.
@@ -288,7 +288,7 @@ describe('EstadisticasPaginaComponent', () => {
       .expectOne(`${url}/por-terminacion?desde=2027-02-01&hasta=2027-02-28`)
       .flush(porFecha([contratoPorFecha(9)], '2027-02-01', '2027-02-28'));
     await estable();
-    expect(texto(terminaciones)).toContain('1 contrato con terminación real en febrero de 2027');
+    expect(texto(terminaciones)).toContain('1 contrato con terminación efectiva en febrero de 2027');
   });
 
   it('pagina los contratos que terminan en el mes y vuelve a la primera página al cambiar la consulta', async () => {
