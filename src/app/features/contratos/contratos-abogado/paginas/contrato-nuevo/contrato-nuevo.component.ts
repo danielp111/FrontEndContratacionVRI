@@ -11,7 +11,7 @@ import { TipoContrato } from '@features/maestros/tipos-contrato/modelos/tipo-con
 import { TipoContratoService } from '@features/maestros/tipos-contrato/servicios/tipo-contrato.service';
 import { textoRecortado } from '@shared/utilidades/validadores';
 
-import { LIMITES_CONTRATO, aniosParaCrear } from '../../../modelos/contrato';
+import { LIMITES_CONTRATO, OBJETO_MAXIMO_SIRECI, aniosParaCrear } from '../../../modelos/contrato';
 import { ContratoService } from '../../../servicios/contrato.service';
 
 type Campo = 'tipoContratoId' | 'anio' | 'objeto';
@@ -37,6 +37,7 @@ export class ContratoNuevoComponent {
   private readonly injector = inject(Injector);
 
   protected readonly maximoObjeto = LIMITES_CONTRATO.objeto;
+  protected readonly objetoMaximoSireci = OBJETO_MAXIMO_SIRECI;
   protected readonly anios = aniosParaCrear();
 
   protected readonly formulario = new FormGroup({

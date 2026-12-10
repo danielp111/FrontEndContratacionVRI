@@ -17,12 +17,23 @@ import {
 } from '@shared/utilidades/formato';
 import { normalizarParaBusqueda } from '@shared/utilidades/texto';
 
-import { FilaSireci, PeriodoSireci, documentoSireci, textoPeriodo } from '../../modelos/reporte-sireci';
+import {
+  FORMULARIOS_SIRECI,
+  FilaSireci,
+  FormularioSireci,
+  PeriodoSireci,
+  aFormularioSireci,
+  documentoSireci,
+  nombreFormulario,
+  textoPeriodo,
+} from '../../modelos/reporte-sireci';
 import { ReporteSireciService } from '../../servicios/reporte-sireci.service';
 
 /**
- * Un mes del reporte SIRECI F5.2 tal como se generó: las columnas principales de cada contrato y la
- * descarga del Excel con las 47 columnas. La búsqueda y la paginación se hacen en el navegador.
+ * Un mes del reporte SIRECI tal como se generó, con una pestaña por formulario: F5.2 (contratos) y
+ * F5.4 (convenios). Muestra las columnas principales de cada fila y descarga el Excel del formulario
+ * elegido. El formulario va en la URL (`?formulario=F5_4`). La búsqueda y la paginación se hacen en el
+ * navegador.
  */
 @Component({
   selector: 'app-sireci-detalle',
@@ -34,6 +45,8 @@ export class SireciDetalleComponent {
   /** De la ruta `reportes/sireci/:anio/:mes`. */
   readonly anio = input.required<string>();
   readonly mes = input.required<string>();
+  /** Del parámetro `?formulario=`; sin él, el F5.2. */
+  readonly formulario = input<string | undefined>();
 
   private readonly servicio = inject(ReporteSireciService);
   private readonly notificaciones = inject(NotificacionService);
@@ -45,6 +58,12 @@ export class SireciDetalleComponent {
   protected readonly formatearPesos = formatearPesos;
   protected readonly formatearPorcentaje = formatearPorcentaje;
   protected readonly documentoSireci = documentoSireci;
+  protected readonly formularios = FORMULARIOS_SIRECI;
+  protected readonly nombreFormulario = nombreFormulario;
+
+  /** El formulario que se muestra. */
+  protected readonly elegido = computed<FormularioSireci>(() => aFormularioSireci(this.formulario()));
+  protected readonly esF54 = computed(() => this.elegido() === 'F5_4');
 
   protected readonly periodo = signal<PeriodoSireci | null>(null);
   protected readonly cargando = signal(true);
@@ -71,7 +90,8 @@ export class SireciDetalleComponent {
     }
     return filas.filter((f) =>
       normalizarParaBusqueda(
-        `${f.numeroContrato} ${f.contratista.nombre ?? ''} ${documentoSireci(f.contratista)} ${f.objeto ?? ''}`,
+        `${f.numeroContrato} ${f.contratista.nombre ?? ''} ${documentoSireci(f.contratista)} ` +
+          `${f.entidadNombre ?? ''} ${f.entidadNit ?? ''} ${f.objeto ?? ''}`,
       ).includes(buscado),
     );
   });
@@ -85,13 +105,24 @@ export class SireciDetalleComponent {
     effect(() => {
       const anio = this.anio();
       const mes = this.mes();
-      untracked(() => this.cargar(anio, mes));
+      const formulario = this.elegido();
+      untracked(() => this.cargar(anio, mes, formulario));
     });
     this.buscar.valueChanges.pipe(takeUntilDestroyed()).subscribe(() => this.pagina.set(0));
   }
 
   protected recargar(): void {
-    this.cargar(this.anio(), this.mes());
+    this.cargar(this.anio(), this.mes(), this.elegido());
+  }
+
+  /** Filas de cada formulario en el periodo, para las pestañas. */
+  protected cantidad(p: PeriodoSireci, formulario: FormularioSireci): number {
+    return formulario === 'F5_4' ? p.convenios : p.contratos;
+  }
+
+  /** Valor del parámetro `formulario` en el enlace de la pestaña: sin parámetro para el F5.2. */
+  protected parametros(formulario: FormularioSireci): { formulario: string | null } {
+    return { formulario: formulario === 'F5_4' ? formulario : null };
   }
 
   protected cambiarTamanio(tamanio: number): void {
@@ -110,7 +141,7 @@ export class SireciDetalleComponent {
       return;
     }
     this.descargando.set(true);
-    this.servicio.guardarExcel(p.anio, p.mes).subscribe({
+    this.servicio.guardarExcel(p.anio, p.mes, this.elegido()).subscribe({
       next: () => this.descargando.set(false),
       error: (error: unknown) => {
         this.descargando.set(false);
@@ -119,16 +150,17 @@ export class SireciDetalleComponent {
     });
   }
 
-  private cargar(anio: string, mes: string): void {
+  private cargar(anio: string, mes: string, formulario: FormularioSireci): void {
     this.cargando.set(true);
     this.errorCarga.set(null);
     this.periodo.set(null);
+    this.pagina.set(0);
     if (!this.texto()) {
       this.errorCarga.set({ codigoError: '', mensaje: 'La dirección no corresponde a un mes válido.', codigoHttp: 404 });
       this.cargando.set(false);
       return;
     }
-    this.servicio.consultar(Number(anio), Number(mes)).subscribe({
+    this.servicio.consultar(Number(anio), Number(mes), formulario).subscribe({
       next: (periodo) => {
         this.periodo.set(periodo);
         this.cargando.set(false);

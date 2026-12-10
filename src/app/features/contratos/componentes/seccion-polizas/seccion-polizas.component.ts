@@ -71,6 +71,8 @@ export class SeccionPolizasComponent {
   /** Ítems del catálogo ASEGURADORA (activos e inactivos). */
   readonly aseguradoras = input<CatalogoItem[]>([]);
   readonly editable = input(true);
+  /** Convenio o contrato interadministrativo: el F5.4 reporta una sola póliza. */
+  readonly reporteF54 = input(false);
   readonly polizas = model.required<Poliza[]>();
 
   private readonly servicio = inject(ContratoService);

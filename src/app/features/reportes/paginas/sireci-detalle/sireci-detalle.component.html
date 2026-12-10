@@ -1,8 +1,13 @@
 <div class="encabezado">
   <h1 class="vri-titulo-pagina"><span>SIRECI</span> {{ texto() }}</h1>
-  <a class="btn btn-terciario" routerLink="../..">
-    <span class="material-symbols-outlined" aria-hidden="true">arrow_back</span>Volver a los reportes
-  </a>
+  <div class="encabezado__acciones">
+    <a class="btn btn-terciario" routerLink="../../ayuda">
+      <span class="material-symbols-outlined" aria-hidden="true">help</span>¿Qué contratos entran?
+    </a>
+    <a class="btn btn-terciario" routerLink="../..">
+      <span class="material-symbols-outlined" aria-hidden="true">arrow_back</span>Volver a los reportes
+    </a>
+  </div>
 </div>
 
 @if (cargando()) {
@@ -17,7 +22,8 @@
       @if (error.codigoHttp === 404) {
         <p class="vri-alerta__titulo">No hay reporte SIRECI de {{ texto() || 'ese mes' }}</p>
         <p class="vri-alerta__texto">
-          Aún no se ha generado o no tuvo contratos para reportar. Vuelva a los reportes para ver los meses generados.
+          Aún no se ha generado o no tuvo contratos ni convenios para reportar. Vuelva a los reportes para ver los meses
+          generados.
         </p>
       } @else {
         <p class="vri-alerta__titulo">No se pudo cargar el reporte</p>
@@ -34,8 +40,12 @@
   <div class="resumen">
     <dl class="resumen__datos">
       <div>
-        <dt>Contratos</dt>
+        <dt>Contratos (F5.2)</dt>
         <dd>{{ formatearNumero(p.contratos) }}</dd>
+      </div>
+      <div>
+        <dt>Convenios (F5.4)</dt>
+        <dd>{{ formatearNumero(p.convenios) }}</dd>
       </div>
       <div>
         <dt>Fecha de corte</dt>
@@ -51,12 +61,39 @@
         <span class="spinner-border spinner-border-sm me-2" aria-hidden="true"></span>Descargando…
       } @else {
         <span class="material-symbols-outlined" aria-hidden="true">download</span>Descargar Excel
+        {{ nombreFormulario(elegido()) }}
       }
     </button>
   </div>
+
+  <nav class="formularios" aria-label="Formularios del reporte">
+    <ul class="nav nav-tabs">
+      @for (f of formularios; track f) {
+        <li class="nav-item">
+          <a
+            class="nav-link"
+            [class.active]="f === elegido()"
+            [attr.aria-current]="f === elegido() ? 'page' : null"
+            [routerLink]="[]"
+            [queryParams]="parametros(f)"
+            queryParamsHandling="merge"
+          >
+            {{ nombreFormulario(f) }} {{ f === 'F5_4' ? 'Convenios' : 'Contratos' }}
+            <span class="cantidad">({{ formatearNumero(cantidad(p, f)) }})</span>
+          </a>
+        </li>
+      }
+    </ul>
+  </nav>
+
   <p class="form-text">
-    Los contratos están como quedaron al generar el reporte. Aquí se muestran las columnas principales; el Excel trae las
-    47 columnas del formulario F5.2, listas para el SIRECI.
+    @if (esF54()) {
+      Los convenios y contratos interadministrativos están como quedaron al generar el reporte. Aquí se muestran las
+      columnas principales; el Excel trae las 39 columnas del formulario F5.4, listas para el SIRECI.
+    } @else {
+      Los contratos están como quedaron al generar el reporte. Aquí se muestran las columnas principales; el Excel trae
+      las 47 columnas del formulario F5.2, listas para el SIRECI.
+    }
   </p>
 
   <form class="filtros" role="search" (submit)="$event.preventDefault()">
@@ -70,78 +107,121 @@
         [formControl]="buscar"
         aria-describedby="buscar-fila-ayuda"
       />
-      <div id="buscar-fila-ayuda" class="form-text">Número de contrato, contratista, documento u objeto.</div>
+      <div id="buscar-fila-ayuda" class="form-text">
+        Número, {{ esF54() ? 'entidad, NIT' : 'contratista, documento' }} u objeto.
+      </div>
     </div>
   </form>
 
-  <div class="table-responsive">
-    <table class="table vri-tabla table-hover">
-      <caption class="visually-hidden">Contratos del reporte SIRECI de {{ texto() }}, en el orden del formulario</caption>
-      <thead>
-        <tr>
-          <th scope="col">Contrato</th>
-          <th scope="col" class="d-none d-md-table-cell">Contratista</th>
-          <th scope="col" class="col-valor text-end d-none d-sm-table-cell">Valor inicial</th>
-          <th scope="col" class="col-veces text-end">Veces</th>
-          <th scope="col" class="col-fechas d-none d-lg-table-cell">Fechas</th>
-          <th scope="col" class="col-avance text-end d-none d-xl-table-cell">Avance real</th>
-        </tr>
-      </thead>
-      <tbody>
-        @for (f of filasPagina(); track f.contratoId) {
+  @if (!p.filas?.length) {
+    <div class="vri-alerta vri-alerta--info" role="status">
+      <span class="material-symbols-outlined vri-alerta__icono" aria-hidden="true">info</span>
+      <div class="vri-alerta__cuerpo">
+        <p class="vri-alerta__titulo">
+          En {{ texto() }} no hay {{ esF54() ? 'convenios' : 'contratos' }} para el {{ nombreFormulario(elegido()) }}
+        </p>
+        <p class="vri-alerta__texto">
+          El formulario se rinde igual cada mes: el Excel sale con la fila «2 NO» (sin información en el periodo).
+        </p>
+      </div>
+    </div>
+  } @else {
+    <div class="table-responsive">
+      <table class="table vri-tabla table-hover">
+        <caption class="visually-hidden">
+          {{ esF54() ? 'Convenios' : 'Contratos' }} del formulario {{ nombreFormulario(elegido()) }} del reporte SIRECI de
+          {{ texto() }}, en el orden del formulario
+        </caption>
+        <thead>
           <tr>
-            <td>
-              @if (esAdmin()) {
-                <a class="numero-contrato" [routerLink]="['/contratos', f.contratoId]">{{ f.numeroContrato }}</a>
-              } @else {
-                <span class="numero-contrato">{{ f.numeroContrato }}</span>
-              }
-              <span class="detalle">{{ f.claseContrato }}</span>
-              <!-- En pantallas angostas el contratista y el valor van bajo el número. -->
-              <span class="detalle d-md-none">{{ f.contratista.nombre }}</span>
-              <span class="detalle d-sm-none">{{ formatearPesos(f.valorInicial) }}</span>
-              @if (sinSupervision(f)) {
-                <span class="aviso">Sin supervisor ni interventor</span>
-              }
-            </td>
-            <td class="d-none d-md-table-cell">
-              <span class="nombre">{{ f.contratista.nombre }}</span>
-              <span class="detalle">{{ documentoSireci(f.contratista) }}</span>
-            </td>
-            <td class="text-end valor-moneda d-none d-sm-table-cell">{{ formatearPesos(f.valorInicial) }}</td>
-            <td class="text-end cifra">
-              <span [attr.aria-label]="f.vecesReportadoTexto">{{ f.vecesReportado }}</span>
-            </td>
-            <td class="d-none d-lg-table-cell">
-              <span class="detalle">Inicio: {{ formatearFecha(f.fechaInicio) || 'sin registrar' }}</span>
-              <span class="detalle">Vencimiento del plazo: {{ formatearFecha(f.fechaTerminacion) || 'sin registrar' }}</span>
-              @if (f.fechaLiquidacion) {
-                <span class="detalle">Liquidación: {{ formatearFecha(f.fechaLiquidacion) }}</span>
-              }
-            </td>
-            <td class="text-end d-none d-xl-table-cell">
-              <span class="detalle">Físico {{ formatearPorcentaje(f.avanceFisicoReal) }}</span>
-              <span class="detalle">Presupuestal {{ formatearPorcentaje(f.avancePresupuestalReal) }}</span>
-            </td>
+            <th scope="col">{{ esF54() ? 'Convenio' : 'Contrato' }}</th>
+            <th scope="col" class="d-none d-md-table-cell">{{ esF54() ? 'Entidad' : 'Contratista' }}</th>
+            <th scope="col" class="col-valor text-end d-none d-sm-table-cell">{{ esF54() ? 'Valor total' : 'Valor inicial' }}</th>
+            <th scope="col" class="col-veces text-end">Veces</th>
+            @if (esF54()) {
+              <th scope="col" class="col-garantia d-none d-lg-table-cell">Garantía</th>
+            }
+            <th scope="col" class="col-fechas d-none d-lg-table-cell">Fechas</th>
+            <th scope="col" class="col-avance text-end d-none d-xl-table-cell">Avance real</th>
           </tr>
-        } @empty {
-          <tr>
-            <td colspan="6" class="sin-resultados" appOcupaFila>
-              No hay contratos que coincidan con la búsqueda. Revise el texto o bórrelo.
-            </td>
-          </tr>
-        }
-      </tbody>
-    </table>
-  </div>
+        </thead>
+        <tbody>
+          @for (f of filasPagina(); track f.contratoId) {
+            <tr>
+              <td>
+                @if (esAdmin()) {
+                  <a class="numero-contrato" [routerLink]="['/contratos', f.contratoId]">{{ f.numeroContrato }}</a>
+                } @else {
+                  <span class="numero-contrato">{{ f.numeroContrato }}</span>
+                }
+                <span class="detalle">{{ f.claseContrato }}</span>
+                <!-- En pantallas angostas el contratista (o la entidad) y el valor van bajo el número. -->
+                <span class="detalle d-md-none">{{ esF54() ? f.entidadNombre : f.contratista.nombre }}</span>
+                <span class="detalle d-sm-none">{{ formatearPesos(esF54() ? f.valorTotal : f.valorInicial) }}</span>
+                @if (sinSupervision(f)) {
+                  <span class="aviso">Sin supervisor ni interventor</span>
+                }
+                @if (esF54() && !f.garantiaTipo) {
+                  <span class="aviso">Póliza sin tipo de garantía</span>
+                }
+              </td>
+              <td class="d-none d-md-table-cell">
+                @if (esF54()) {
+                  <span class="nombre">{{ f.entidadNombre }}</span>
+                  @if (f.entidadNit) {
+                    <span class="detalle">NIT {{ f.entidadNit }}{{ f.entidadDv !== null ? '-' + f.entidadDv : '' }}</span>
+                  }
+                } @else {
+                  <span class="nombre">{{ f.contratista.nombre }}</span>
+                  <span class="detalle">{{ documentoSireci(f.contratista) }}</span>
+                }
+              </td>
+              <td class="text-end valor-moneda d-none d-sm-table-cell">
+                {{ formatearPesos(esF54() ? f.valorTotal : f.valorInicial) }}
+                @if (esF54() && f.adicionesValor) {
+                  <span class="detalle">Incluye adiciones por {{ formatearPesos(f.adicionesValor) }}</span>
+                }
+              </td>
+              <td class="text-end cifra">
+                <span [attr.aria-label]="f.vecesReportadoTexto">{{ f.vecesReportado }}</span>
+              </td>
+              @if (esF54()) {
+                <td class="d-none d-lg-table-cell">
+                  <span class="detalle">{{ f.garantiaTipo || 'Sin tipo de garantía' }}</span>
+                  <span class="detalle">Riesgos: {{ f.garantiaRiesgos || 'sin registrar' }}</span>
+                </td>
+              }
+              <td class="d-none d-lg-table-cell">
+                <span class="detalle">Inicio: {{ formatearFecha(f.fechaInicio) || 'sin registrar' }}</span>
+                <span class="detalle">Vencimiento del plazo: {{ formatearFecha(f.fechaTerminacion) || 'sin registrar' }}</span>
+                @if (f.fechaLiquidacion) {
+                  <span class="detalle">Liquidación: {{ formatearFecha(f.fechaLiquidacion) }}</span>
+                }
+              </td>
+              <td class="text-end d-none d-xl-table-cell">
+                <span class="detalle">Físico {{ formatearPorcentaje(f.avanceFisicoReal) }}</span>
+                <span class="detalle">Presupuestal {{ formatearPorcentaje(f.avancePresupuestalReal) }}</span>
+              </td>
+            </tr>
+          } @empty {
+            <tr>
+              <td [attr.colspan]="esF54() ? 7 : 6" class="sin-resultados" appOcupaFila>
+                No hay {{ esF54() ? 'convenios' : 'contratos' }} que coincidan con la búsqueda. Revise el texto o bórrelo.
+              </td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
 
-  <app-paginador
-    etiqueta="contratos"
-    [pagina]="pagina()"
-    [tamanio]="tamanio()"
-    [tamanios]="[25, 50, 100]"
-    [totalElementos]="filas().length"
-    (paginaCambiada)="pagina.set($event)"
-    (tamanioCambiado)="cambiarTamanio($event)"
-  />
+    <app-paginador
+      [etiqueta]="esF54() ? 'convenios' : 'contratos'"
+      [pagina]="pagina()"
+      [tamanio]="tamanio()"
+      [tamanios]="[25, 50, 100]"
+      [totalElementos]="filas().length"
+      (paginaCambiada)="pagina.set($event)"
+      (tamanioCambiado)="cambiarTamanio($event)"
+    />
+  }
 }

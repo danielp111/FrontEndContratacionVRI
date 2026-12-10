@@ -3,6 +3,12 @@
     <p class="form-text m-0">
       Garantías que constituye el contratista. Opcionales: regístrelas si el contrato las exige. Se guardan al momento, aparte
       del botón «Guardar contrato».
+      @if (reporteF54()) {
+        <span class="ayuda-f54">
+          El F5.4 del SIRECI reporta una sola póliza: la de vigencia más larga que tenga tipo de garantía. Sin riesgos
+          asegurados se reporta «99999998 NO SE DILIGENCIA…»; sin pólizas, «6 NO CONSTITUYÓ GARANTÍAS».
+        </span>
+      }
     </p>
     <app-boton-observaciones campo="POLIZAS" />
   </div>

@@ -428,6 +428,43 @@ export function esSerieDeConvenio(serieCodigo: string): boolean {
   return serieCodigo.startsWith('6.1-18.');
 }
 
+/**
+ * Series de contratos interadministrativos: se reportan en el F5.4 con la clase de convenio
+ * "1 CONTRATO / CONVENIO INTERADMINISTRATIVO". Repite `vri.sireci.series-interadministrativas` del
+ * backend, que es quien valida.
+ */
+export const SERIES_INTERADMINISTRATIVAS: readonly string[] = ['6.1-17.17'];
+
+/** Código SIRECI de la clase de convenio "1 CONTRATO / CONVENIO INTERADMINISTRATIVO". */
+export const CLASE_INTERADMINISTRATIVA = 1;
+
+/** Caracteres del objeto que admite el SIRECI: uno más largo se guarda y se reporta completo, con un aviso. */
+export const OBJETO_MAXIMO_SIRECI = 390;
+
+export function esSerieInteradministrativa(serieCodigo: string): boolean {
+  return SERIES_INTERADMINISTRATIVAS.includes(serieCodigo);
+}
+
+/** ¿El contrato va al formulario F5.4 del SIRECI (convenios y contratos interadministrativos)? */
+export function seReportaEnF54(serieCodigo: string): boolean {
+  return esSerieDeConvenio(serieCodigo) || esSerieInteradministrativa(serieCodigo);
+}
+
+/**
+ * Clases que admite la serie, como valida el backend: las series de convenio, las de su ámbito; la
+ * interadministrativa, solo la clase de convenio 1; las demás, las del ámbito CONTRATO.
+ */
+export function clasesDeLaSerie<T extends { ambito: string; codigoSireci: number }>(
+  serieCodigo: string,
+  clases: readonly T[],
+): T[] {
+  if (esSerieInteradministrativa(serieCodigo)) {
+    return clases.filter((c) => c.ambito === 'CONVENIO' && c.codigoSireci === CLASE_INTERADMINISTRATIVA);
+  }
+  const ambito = esSerieDeConvenio(serieCodigo) ? 'CONVENIO' : 'CONTRATO';
+  return clases.filter((c) => c.ambito === ambito);
+}
+
 /** Valor inicial = valor sin IVA + IVA (null si falta alguno, como el backend). */
 export function valorInicial(valorSinIva: number | null, iva: number | null): number | null {
   if (valorSinIva === null || iva === null) {
@@ -493,7 +530,8 @@ export function separarBusquedaContrato(texto: string): { numero?: string; texto
 }
 
 export const LIMITES_CONTRATO = {
-  objeto: 390,
+  /** El SIRECI admite 390 (`OBJETO_MAXIMO_SIRECI`): más da un aviso, no un error. */
+  objeto: 1000,
   otraClase: 150,
   paa: 40,
   motivo: 390,

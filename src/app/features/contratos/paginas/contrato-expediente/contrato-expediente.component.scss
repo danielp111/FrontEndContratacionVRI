@@ -237,3 +237,10 @@ legend.form-label {
     }
   }
 }
+
+// Aviso (no bloquea): el objeto pasa de lo que admite el SIRECI.
+.aviso-sireci {
+  display: block;
+  font-weight: 600;
+  color: var(--vri-advertencia-acento, var(--vri-texto-secundario));
+}

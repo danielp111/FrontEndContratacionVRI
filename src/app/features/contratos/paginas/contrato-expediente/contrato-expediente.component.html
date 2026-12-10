@@ -219,7 +219,7 @@
                   }
                 </select>
                 <div id="c-clase-ayuda" class="form-text">
-                  Clase del SIRECI ({{ esConvenio() ? 'convenios' : 'contratos' }}).
+                  Clase del SIRECI ({{ vaAlF54() ? 'convenios: se reporta en el F5.4' : 'contratos' }}).
                 </div>
                 <div id="c-clase-error" class="invalid-feedback" [class.d-block]="mensajeError('claseContratoId')">
                   {{ mensajeError('claseContratoId') }}
@@ -261,8 +261,13 @@
                   [attr.aria-invalid]="mensajeError('objeto') ? true : null"
                   aria-describedby="c-objeto-ayuda c-objeto-error"
                 ></textarea>
-                <div id="c-objeto-ayuda" class="form-text">
+                <div id="c-objeto-ayuda" class="form-text" aria-live="polite">
                   {{ valores().objeto.length }} de {{ limites.objeto }} caracteres.
+                  @if (valores().objeto.trim().length > objetoMaximoSireci) {
+                    <span class="aviso-sireci">
+                      El SIRECI admite {{ objetoMaximoSireci }}: se reportará completo y el reporte lo avisará.
+                    </span>
+                  }
                 </div>
                 <div id="c-objeto-error" class="invalid-feedback" [class.d-block]="mensajeError('objeto')">
                   {{ mensajeError('objeto') }}
@@ -750,6 +755,7 @@
             <app-seccion-polizas
               [contratoId]="c.id"
               [aseguradoras]="listas().aseguradoras"
+              [reporteF54]="vaAlF54()"
               [editable]="!soloLectura()"
               [(polizas)]="polizas"
             />

@@ -11,7 +11,16 @@ import { TooltipDirective } from '@shared/directivas/tooltip.directive';
 import { formatearFecha, formatearFechaHora, formatearNumero } from '@shared/utilidades/formato';
 import { entero } from '@shared/utilidades/validadores';
 
-import { MESES, PeriodoSireci, clavePeriodo, textoPeriodo, tituloPeriodo } from '../../modelos/reporte-sireci';
+import {
+  FORMULARIOS_SIRECI,
+  FormularioSireci,
+  MESES,
+  PeriodoSireci,
+  clavePeriodo,
+  nombreFormulario,
+  textoPeriodo,
+  tituloPeriodo,
+} from '../../modelos/reporte-sireci';
 import { ReporteSireciService } from '../../servicios/reporte-sireci.service';
 
 /** Mes en curso según el reloj del navegador (el backend usa la hora de Colombia). */
@@ -20,9 +29,14 @@ function mesActual(): { anio: number; mes: number } {
   return { anio: hoy.getFullYear(), mes: hoy.getMonth() + 1 };
 }
 
+/** "3 contratos", "1 convenio". */
+function cantidad(n: number, singular: string, plural: string): string {
+  return `${n} ${n === 1 ? singular : plural}`;
+}
+
 /**
- * Reporte SIRECI F5.2 por mes: los periodos generados (ver y descargar el Excel, ADMIN y VICERRECTOR)
- * y, para el ADMIN, generar un mes. Solo se puede generar un mes nuevo o volver a generar el último:
+ * Reporte SIRECI por mes, con sus dos formularios: F5.2 (contratos) y F5.4 (convenios). Los periodos
+ * generados (ver y descargar cada Excel, ADMIN y VICERRECTOR) y, para el ADMIN, generar un mes. Solo se puede generar un mes nuevo o volver a generar el último:
  * cada periodo suma una vez a las veces reportado de sus contratos.
  */
 @Component({
@@ -42,6 +56,8 @@ export class SireciPeriodosComponent {
   protected readonly formatearFecha = formatearFecha;
   protected readonly formatearFechaHora = formatearFechaHora;
   protected readonly formatearNumero = formatearNumero;
+  protected readonly formularios = FORMULARIOS_SIRECI;
+  protected readonly nombreFormulario = nombreFormulario;
 
   protected readonly periodos = signal<PeriodoSireci[]>([]);
   protected readonly cargando = signal(true);
@@ -50,7 +66,7 @@ export class SireciPeriodosComponent {
   protected readonly errorGenerar = signal<string | null>(null);
   /** Resultado de la última generación, con sus advertencias. */
   protected readonly resultado = signal<PeriodoSireci | null>(null);
-  /** Periodo cuyo Excel se está descargando ("2026-11"), o null. */
+  /** Excel que se está descargando ("2026-11-F5_4"), o null. */
   protected readonly descargando = signal<string | null>(null);
 
   private readonly actual = mesActual();
@@ -178,17 +194,18 @@ export class SireciPeriodosComponent {
       next: (generado) => {
         this.generando.set(false);
         this.modal?.hide();
-        if (generado.contratos === 0) {
+        if (generado.contratos + generado.convenios === 0) {
           this.resultado.set(null);
           this.notificaciones.info(
-            'Sin contratos para reportar',
-            `En ${textoPeriodo(p.anio, p.mes)} no hay contratos suscritos y vivos: no se generó el reporte.`,
+            'Sin contratos ni convenios para reportar',
+            `En ${textoPeriodo(p.anio, p.mes)} no hay contratos ni convenios suscritos y vivos: no se generó el reporte.`,
           );
         } else {
           this.resultado.set(generado);
           this.notificaciones.exito(
             'Reporte SIRECI generado',
-            `${tituloPeriodo(p.anio, p.mes)}: ${generado.contratos} ${generado.contratos === 1 ? 'contrato' : 'contratos'}.`,
+            `${tituloPeriodo(p.anio, p.mes)}: ${cantidad(generado.contratos, 'contrato', 'contratos')} (F5.2) y ` +
+              `${cantidad(generado.convenios, 'convenio', 'convenios')} (F5.4).`,
           );
         }
         this.cargar();
@@ -222,12 +239,17 @@ export class SireciPeriodosComponent {
     return `${p.anio}-${p.mes}`;
   }
 
-  protected descargar(p: { anio: number; mes: number }): void {
+  protected claveDescarga(p: { anio: number; mes: number }, formulario: FormularioSireci): string {
+    return `${this.claveDe(p)}-${formulario}`;
+  }
+
+  /** Un formulario sin filas en el mes también se descarga: el Excel sale con la fila "2 NO". */
+  protected descargar(p: { anio: number; mes: number }, formulario: FormularioSireci = 'F5_2'): void {
     if (this.descargando()) {
       return;
     }
-    this.descargando.set(this.claveDe(p));
-    this.servicio.guardarExcel(p.anio, p.mes).subscribe({
+    this.descargando.set(this.claveDescarga(p, formulario));
+    this.servicio.guardarExcel(p.anio, p.mes, formulario).subscribe({
       next: () => this.descargando.set(null),
       error: (error: unknown) => {
         this.descargando.set(null);

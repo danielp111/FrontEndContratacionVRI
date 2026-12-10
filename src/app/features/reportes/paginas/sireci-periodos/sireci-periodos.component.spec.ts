@@ -58,17 +58,27 @@ describe('SireciPeriodosComponent', () => {
 
   afterEach(() => http.verify());
 
-  it('lista los meses generados con su corte, contratos y acciones', async () => {
-    await iniciar([periodoSireci(ANTERIOR, { contratos: 128 }), periodoSireci(ANTEANTERIOR, { contratos: 1 })]);
+  it('lista los meses generados con su corte, contratos, convenios y acciones', async () => {
+    await iniciar([
+      periodoSireci(ANTERIOR, { contratos: 128, convenios: 7 }),
+      periodoSireci(ANTEANTERIOR, { contratos: 1 }),
+    ]);
+    expect([...elemento.querySelectorAll('thead th')].map((th) => th.textContent!.trim())).toContain('Convenios');
+    expect(elemento.querySelector('.enlace-ayuda')!.getAttribute('href')).toBe('/ayuda');
     const filas = elemento.querySelectorAll('tbody tr');
     expect(filas.length).toBe(2);
     expect(filas[0].querySelector('.periodo')!.textContent).toBe(tituloPeriodo(ANTERIOR.anio, ANTERIOR.mes));
     expect(filas[0].querySelector('.periodo')!.getAttribute('href')).toBe(`/${ANTERIOR.anio}/${ANTERIOR.mes}`);
-    expect(filas[0].textContent).toContain('128');
+    const cifras = [...filas[0].querySelectorAll('.cifra')].map((c) => c.textContent!.trim());
+    expect(cifras).toEqual(['128', '7']);
     expect(filas[0].textContent).toContain('Corte:');
-    expect(filas[0].querySelector('button')!.getAttribute('aria-label')).toBe(
-      `Descargar el Excel de ${textoPeriodo(ANTERIOR.anio, ANTERIOR.mes)}`,
-    );
+    // Un botón de descarga por formulario, con el nombre visible.
+    const descargas = [...filas[0].querySelectorAll<HTMLButtonElement>('.boton-descarga')];
+    expect(descargas.map((b) => b.querySelector('span:last-child')!.textContent)).toEqual(['F5.2', 'F5.4']);
+    expect(descargas.map((b) => b.getAttribute('aria-label'))).toEqual([
+      `Descargar el Excel del F5.2 de ${textoPeriodo(ANTERIOR.anio, ANTERIOR.mes)}`,
+      `Descargar el Excel del F5.4 de ${textoPeriodo(ANTERIOR.anio, ANTERIOR.mes)}`,
+    ]);
   });
 
   it('propone el último mes terminado y, si ya está generado, pide confirmar antes de reemplazarlo', async () => {
@@ -104,6 +114,7 @@ describe('SireciPeriodosComponent', () => {
     peticion.flush(
       periodoSireci(ACTUAL, {
         contratos: 3,
+        convenios: 1,
         advertencias: ['El contrato 6.1-17.13/001 no tiene fecha de terminación pactada: se reportó la sugerida'],
       }),
     );
@@ -111,7 +122,7 @@ describe('SireciPeriodosComponent', () => {
     http.expectOne(url).flush([periodoSireci(ACTUAL, { contratos: 3 }), periodoSireci(ANTERIOR)]);
     await estable();
 
-    expect(notificacion()?.texto).toBe(`${tituloPeriodo(ACTUAL.anio, ACTUAL.mes)}: 3 contratos.`);
+    expect(notificacion()?.texto).toBe(`${tituloPeriodo(ACTUAL.anio, ACTUAL.mes)}: 3 contratos (F5.2) y 1 convenio (F5.4).`);
     const aviso = elemento.querySelector('.vri-alerta--advertencia')!;
     expect(aviso.textContent).toContain('1 aviso');
     expect(aviso.textContent).toContain('no tiene fecha de terminación pactada');
@@ -131,16 +142,32 @@ describe('SireciPeriodosComponent', () => {
     http.expectNone((r) => r.method === 'POST');
   });
 
-  it('sin contratos en el mes avisa que no se generó', async () => {
+  it('sin contratos ni convenios en el mes avisa que no se generó', async () => {
     await iniciar([]);
     expect(ayuda()).toContain('Aún no se ha generado ningún mes');
     await enviar();
-    http.expectOne({ method: 'POST', url: `${url}/${ANTERIOR.anio}/${ANTERIOR.mes}` }).flush(periodoSireci(ANTERIOR, { contratos: 0, advertencias: [] }));
+    http
+      .expectOne({ method: 'POST', url: `${url}/${ANTERIOR.anio}/${ANTERIOR.mes}` })
+      .flush(periodoSireci(ANTERIOR, { contratos: 0, convenios: 0, advertencias: [] }));
     await estable();
     http.expectOne(url).flush([]);
     await estable();
-    expect(notificacion()?.titulo).toBe('Sin contratos para reportar');
+    expect(notificacion()?.titulo).toBe('Sin contratos ni convenios para reportar');
     expect(elemento.querySelector('.vri-alerta--exito')).toBeNull();
+  });
+
+  it('un mes solo con convenios sí se genera', async () => {
+    await iniciar([]);
+    await enviar();
+    http
+      .expectOne({ method: 'POST', url: `${url}/${ANTERIOR.anio}/${ANTERIOR.mes}` })
+      .flush(periodoSireci(ANTERIOR, { contratos: 0, convenios: 2, advertencias: [] }));
+    await estable();
+    http.expectOne(url).flush([periodoSireci(ANTERIOR, { contratos: 0, convenios: 2 })]);
+    await estable();
+    expect(notificacion()?.titulo).toBe('Reporte SIRECI generado');
+    expect(notificacion()?.texto).toContain('0 contratos (F5.2) y 2 convenios (F5.4)');
+    expect(texto()).toContain('se generó sin avisos');
   });
 
   it('muestra el error del backend al generar', async () => {
@@ -156,21 +183,29 @@ describe('SireciPeriodosComponent', () => {
     expect(elemento.querySelector('.vri-alerta--error')!.textContent).toContain('es un periodo futuro');
   });
 
-  it('descarga el Excel con el nombre del formulario', async () => {
+  it('descarga el Excel de cada formulario con su nombre', async () => {
     const crearUrl = vi.fn(() => 'blob:sireci');
     const liberarUrl = vi.fn();
     Object.assign(URL, { createObjectURL: crearUrl, revokeObjectURL: liberarUrl });
+    const nombres: string[] = [];
     const clic = vi.spyOn(HTMLAnchorElement.prototype, 'click').mockImplementation(function (this: HTMLAnchorElement) {
-      expect(this.download).toBe(`SIRECI-F5.2-${ANTERIOR.anio}-${String(ANTERIOR.mes).padStart(2, '0')}.xlsx`);
+      nombres.push(this.download);
     });
     await iniciar([periodoSireci(ANTERIOR)]);
+    const mes = String(ANTERIOR.mes).padStart(2, '0');
 
-    elemento.querySelector<HTMLButtonElement>('tbody button')!.click();
+    const [f52, f54] = [...elemento.querySelectorAll<HTMLButtonElement>('tbody .boton-descarga')];
+    f52.click();
     await estable();
-    http.expectOne(`${url}/${ANTERIOR.anio}/${ANTERIOR.mes}/excel`).flush(new Blob(['xlsx']));
+    http.expectOne(`${url}/${ANTERIOR.anio}/${ANTERIOR.mes}/excel?formulario=F5_2`).flush(new Blob(['xlsx']));
     await estable();
-    expect(crearUrl).toHaveBeenCalled();
-    expect(clic).toHaveBeenCalledTimes(1);
+    f54.click();
+    await estable();
+    http.expectOne(`${url}/${ANTERIOR.anio}/${ANTERIOR.mes}/excel?formulario=F5_4`).flush(new Blob(['xlsx']));
+    await estable();
+
+    expect(crearUrl).toHaveBeenCalledTimes(2);
+    expect(nombres).toEqual([`SIRECI-F5.2-${ANTERIOR.anio}-${mes}.xlsx`, `SIRECI-F5.4-${ANTERIOR.anio}-${mes}.xlsx`]);
     clic.mockRestore();
   });
 

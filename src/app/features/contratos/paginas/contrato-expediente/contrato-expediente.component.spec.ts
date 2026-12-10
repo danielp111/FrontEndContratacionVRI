@@ -284,6 +284,32 @@ describe('ContratoExpedienteComponent', () => {
     expect(TestBed.inject(NotificacionService).actual()?.texto).toContain('La fecha de suscripción quedó escrita sin guardar');
   });
 
+  const opcionesClase = () => [...campo<HTMLSelectElement>('c-clase').options].map((o) => o.textContent!.trim());
+
+  it('un contrato ofrece solo las clases del ámbito CONTRATO', async () => {
+    await abrir();
+    expect(opcionesClase()).toEqual(['Sin definir', '23 PRESTACIÓN DE SERVICIOS', '30 OTROS']);
+    expect(raiz().querySelector('#c-clase-ayuda')!.textContent).not.toContain('F5.4');
+  });
+
+  it('el contrato interadministrativo (6.1-17.17) ofrece solo la clase de convenio 1 y va al F5.4', async () => {
+    await abrir(contrato({ serieCodigo: '6.1-17.17', claseContratoId: null }));
+    const opciones = opcionesClase;
+    expect(opciones()).toEqual(['Sin definir', '1 CONTRATO / CONVENIO INTERADMINISTRATIVO']);
+    expect(raiz().querySelector('#c-clase-ayuda')!.textContent).toContain('se reporta en el F5.4');
+  });
+
+  it('el objeto admite 1000 caracteres y avisa, sin bloquear, si pasa de lo que admite el SIRECI', async () => {
+    await abrir();
+    expect(campo('c-objeto').getAttribute('maxlength')).toBe('1000');
+    await escribir('c-objeto', 'a'.repeat(390));
+    expect(raiz().querySelector('#c-objeto-ayuda .aviso-sireci')).toBeNull();
+    await escribir('c-objeto', 'a'.repeat(450));
+    expect(raiz().querySelector('#c-objeto-ayuda')!.textContent).toContain('450 de 1000');
+    expect(raiz().querySelector('#c-objeto-ayuda .aviso-sireci')!.textContent).toContain('El SIRECI admite 390');
+    expect(error('c-objeto')).toBe('');
+  });
+
   it('el anticipo «No pactados» fija el valor en 0 y otra clase aparece solo con 30 OTROS', async () => {
     await abrir();
     await elegir('c-anticipo', 'NO PACTADOS');

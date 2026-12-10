@@ -117,8 +117,13 @@
           [attr.aria-invalid]="mensajeError('objeto') ? true : null"
           aria-describedby="nuevo-objeto-ayuda nuevo-objeto-error"
         ></textarea>
-        <div id="nuevo-objeto-ayuda" class="form-text">
+        <div id="nuevo-objeto-ayuda" class="form-text" aria-live="polite">
           {{ formulario.controls.objeto.value.length }} de {{ maximoObjeto }} caracteres.
+          @if (formulario.controls.objeto.value.trim().length > objetoMaximoSireci) {
+            <span class="aviso-sireci">
+              El SIRECI admite {{ objetoMaximoSireci }}: se reportará completo y el reporte lo avisará.
+            </span>
+          }
         </div>
         <div id="nuevo-objeto-error" class="invalid-feedback" [class.d-block]="mensajeError('objeto')">
           {{ mensajeError('objeto') }}
