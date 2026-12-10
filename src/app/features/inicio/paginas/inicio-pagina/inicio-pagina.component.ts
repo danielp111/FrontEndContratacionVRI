@@ -1,9 +1,10 @@
 import { Component, computed, effect, inject, signal, untracked, viewChild } from '@angular/core';
-import { RouterLink } from '@angular/router';
+import { Router, RouterLink } from '@angular/router';
 
 import { UsuarioActualService } from '@core/autenticacion/usuario-actual.service';
 import { ErrorRespuesta, aErrorRespuesta } from '@core/modelos/error-respuesta';
 import {
+  ContratoFila,
   ETIQUETAS_ESTADO,
   EstadoContrato,
   claseEstado,
@@ -13,6 +14,10 @@ import { ObservacionService } from '@features/contratos/servicios/observacion.se
 import { formatearNumero } from '@shared/utilidades/formato';
 
 import { ModalContratosPendientesComponent } from '../../componentes/modal-contratos-pendientes/modal-contratos-pendientes.component';
+import {
+  ConsultaPendientes,
+  TablaContratosPendientesComponent,
+} from '../../componentes/tabla-contratos-pendientes/tabla-contratos-pendientes.component';
 
 /** Qué significa cada estado y qué lo hace avanzar (ver "Ciclo de vida del contrato" en CLAUDE.md). */
 export interface DescripcionEstado {
@@ -75,18 +80,24 @@ export const DESCRIPCION_ESTADOS: readonly DescripcionEstado[] = [
 ];
 
 /**
- * Inicio. Todos los roles ven el propósito del sistema y los estados del contrato; el administrador
- * ve además las observaciones pendientes por tipo de contrato y, con «Ver contratos», cuáles las tienen.
+ * Inicio. Todos los roles ven el propósito del sistema y los estados del contrato. El administrador
+ * ve además las observaciones pendientes por tipo de contrato y, con «Ver contratos», cuáles las
+ * tienen; el abogado, cuáles de sus contratos tienen observaciones pendientes y cuántas.
  */
 @Component({
   selector: 'app-inicio-pagina',
-  imports: [ModalContratosPendientesComponent, RouterLink],
+  imports: [ModalContratosPendientesComponent, RouterLink, TablaContratosPendientesComponent],
   templateUrl: './inicio-pagina.component.html',
   styleUrl: './inicio-pagina.component.scss',
 })
 export class InicioPaginaComponent {
   private readonly observaciones = inject(ObservacionService);
-  protected readonly esAdmin = inject(UsuarioActualService).esAdmin;
+  private readonly router = inject(Router);
+  private readonly usuario = inject(UsuarioActualService);
+  protected readonly esAdmin = this.usuario.esAdmin;
+  protected readonly esAbogado = computed(() => this.usuario.usuario()?.rol === 'ABOGADO');
+  /** Sin tipo: todos los contratos del abogado con observaciones pendientes. */
+  protected readonly consultaAbogado: ConsultaPendientes = {};
 
   protected readonly estados = DESCRIPCION_ESTADOS;
   protected readonly etiquetasEstado = ETIQUETAS_ESTADO;
@@ -117,6 +128,10 @@ export class InicioPaginaComponent {
   protected textoVerContratos(p: PendientesPorTipo): string {
     const contratos = p.contratos === 1 ? 'el contrato' : `los ${formatearNumero(p.contratos)} contratos`;
     return `Ver ${contratos} de ${p.tipoContratoNombre} con observaciones pendientes`;
+  }
+
+  protected irAlExpediente(contrato: ContratoFila): void {
+    void this.router.navigate(['/contratos', contrato.id]);
   }
 
   protected cargar(): void {

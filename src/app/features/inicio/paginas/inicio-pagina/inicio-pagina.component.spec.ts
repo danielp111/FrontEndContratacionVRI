@@ -1,17 +1,20 @@
 import { provideHttpClient } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
-import { provideRouter } from '@angular/router';
+import { Router, provideRouter } from '@angular/router';
 
 import { UsuarioActualService } from '@core/autenticacion/usuario-actual.service';
 import { Rol } from '@core/modelos/rol';
 import { environment } from '@env/environment';
+import { fila } from '@features/contratos/datos-prueba';
 import { PendientesPorTipo } from '@features/contratos/modelos/observacion';
 
 import { InicioPaginaComponent } from './inicio-pagina.component';
 
 describe('InicioPaginaComponent', () => {
   const url = `${environment.apiUrl}/contratos/observaciones-pendientes/por-tipo`;
+  const busqueda = `${environment.apiUrl}/contratos`;
+  const vacia = { contenido: [], pagina: 0, tamanio: 10, totalElementos: 0, totalPaginas: 0, primera: true, ultima: true };
   let fixture: ComponentFixture<InicioPaginaComponent>;
   let http: HttpTestingController;
   let elemento: HTMLElement;
@@ -117,6 +120,47 @@ describe('InicioPaginaComponent', () => {
       expect(elemento.querySelector('#titulo-observaciones')).toBeNull();
       expect(elemento.querySelector('app-modal-contratos-pendientes')).toBeNull();
       expect(elemento.textContent).not.toContain('Aquí verá el resumen de sus contratos');
+      // El abogado pide sus contratos con pendientes (ver la prueba siguiente); el vicerrector, nada.
+      if (rol === 'ABOGADO') {
+        http.expectOne((r) => r.url === busqueda).flush(vacia);
+      } else {
+        expect(elemento.querySelector('#titulo-mis-observaciones')).toBeNull();
+      }
     });
   }
+
+  it('al abogado le muestra cuáles de sus contratos tienen observaciones pendientes y cuántas', async () => {
+    const navegar = vi.spyOn(TestBed.inject(Router), 'navigate').mockResolvedValue(true);
+    await iniciar('ABOGADO');
+    const peticion = http.expectOne((r) => r.url === busqueda);
+    expect(peticion.request.params.get('conObservaciones')).toBe('true');
+    expect(peticion.request.params.has('tipoContratoId')).toBe(false);
+    peticion.flush({
+      ...vacia,
+      contenido: [
+        fila(7, '6.1-17.13/024', { observacionesPendientes: 3 }),
+        fila(9, '6.1-17.13/031', { observacionesPendientes: 1 }),
+      ],
+      totalElementos: 2,
+      totalPaginas: 1,
+    });
+    await fixture.whenStable();
+
+    const seccion = elemento.querySelector('#titulo-mis-observaciones')!.closest('section')!;
+    expect(seccion.querySelector('h2')!.textContent).toContain('Sus contratos con observaciones por resolver');
+    const filas = [...seccion.querySelectorAll('tbody tr')];
+    expect(filas.map((f) => f.querySelector('.cifra')!.textContent!.trim())).toEqual(['3', '1']);
+    // Son todos suyos: sin columna de abogado.
+    expect([...seccion.querySelectorAll('th')].map((th) => th.textContent!.trim())).not.toContain('Abogado');
+
+    filas[1].querySelector<HTMLAnchorElement>('a')!.click();
+    expect(navegar).toHaveBeenCalledWith(['/contratos', 9]);
+  });
+
+  it('al abogado sin pendientes se lo dice', async () => {
+    await iniciar('ABOGADO');
+    http.expectOne((r) => r.url === busqueda).flush(vacia);
+    await fixture.whenStable();
+    expect(elemento.textContent).toContain('No tiene observaciones por resolver');
+  });
 });
