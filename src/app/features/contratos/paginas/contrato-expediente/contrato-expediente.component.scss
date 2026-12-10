@@ -7,6 +7,14 @@
 }
 
 // Cabecera -----------------------------------------------------------------------
+// Contrato migrado: su número no lo asignó el sistema. Va justo debajo del título.
+.cabecera__heredado {
+  margin: -8px 0 8px;
+  font-size: 12px;
+  line-height: 18px;
+  color: var(--vri-texto-secundario);
+}
+
 .cabecera {
   display: flex;
   flex-wrap: wrap;

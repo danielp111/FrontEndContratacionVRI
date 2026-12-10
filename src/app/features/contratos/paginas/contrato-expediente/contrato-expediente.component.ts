@@ -57,12 +57,14 @@ import {
   ETIQUETAS_NATURALEZA_GASTO,
   LIMITES_CONTRATO,
   Modificacion,
+  NOTA_NUMERO_HEREDADO,
   NaturalezaGasto,
   Poliza,
   RolSeguimiento,
   Seguimiento,
   claseEstado,
   esSerieDeConvenio,
+  numeroPrincipal,
   porcentajeAnticipo,
   rolesAdmitidos,
   terminacionPactadaSugerida,
@@ -298,6 +300,8 @@ export class ContratoExpedienteComponent implements OnInit, ConCambiosSinGuardar
   protected readonly etiquetasNaturaleza = ETIQUETAS_NATURALEZA_GASTO;
   protected readonly naturalezas = Object.keys(ETIQUETAS_NATURALEZA_GASTO) as NaturalezaGasto[];
   protected readonly claseEstado = claseEstado;
+  protected readonly numeroPrincipal = numeroPrincipal;
+  protected readonly notaNumeroHeredado = NOTA_NUMERO_HEREDADO;
   protected readonly formatearFecha = formatearFecha;
   protected readonly formatearPesos = formatearPesos;
   protected readonly formatearPorcentaje = formatearPorcentaje;

@@ -37,6 +37,7 @@ export function contrato(cambios: Partial<Contrato> = {}): Contrato {
   return {
     id: 7,
     numero: '6.1-17.13/024',
+    numeroHeredado: null,
     serieCodigo: '6.1-17.13',
     anio: 2026,
     consecutivo: 24,
@@ -107,6 +108,7 @@ export function fila(id: number, numero: string, cambios: Partial<ContratoFila> 
   return {
     id,
     numero,
+    numeroHeredado: null,
     anio: 2026,
     estado: 'EN_TRAMITE',
     tipoContratoNombre: 'Prestación de servicios',

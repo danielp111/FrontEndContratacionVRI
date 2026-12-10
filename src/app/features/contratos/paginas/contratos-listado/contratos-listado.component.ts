@@ -16,6 +16,7 @@ import { TooltipDirective } from '@shared/directivas/tooltip.directive';
 import { formatearPesos, formatearPorcentaje } from '@shared/utilidades/formato';
 import { OcupaFilaDirective } from '@shared/directivas/ocupa-fila.directive';
 
+import { NumeroContratoComponent } from '../../componentes/numero-contrato/numero-contrato.component';
 import {
   ContratoFila,
   ESTADOS_CONTRATO,
@@ -41,7 +42,7 @@ type Resultado = { pagina: PaginaRespuesta<ContratoFila> } | { error: ErrorRespu
  */
 @Component({
   selector: 'app-contratos-listado',
-  imports: [OcupaFilaDirective, ReactiveFormsModule, RouterLink, PaginadorComponent, TooltipDirective],
+  imports: [NumeroContratoComponent, OcupaFilaDirective, PaginadorComponent, ReactiveFormsModule, RouterLink, TooltipDirective],
   templateUrl: './contratos-listado.component.html',
   styleUrl: './contratos-listado.component.scss',
 })
