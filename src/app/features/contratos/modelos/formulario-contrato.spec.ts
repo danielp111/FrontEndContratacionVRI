@@ -135,6 +135,12 @@ describe('formulario del contrato', () => {
     expect(campoDeClave('presupuesto.rubroId')).toBe('rubro');
     expect(campoDeClave('objeto')).toBe('objeto');
     expect(campoDeMensaje('La fecha de inicio exige la fecha de suscripción')).toBe('fechaInicio');
+    expect(campoDeMensaje('La fecha de vencimiento del plazo exige la fecha de inicio')).toBe('fechaTerminacionPactada');
+    expect(
+      campoDeMensaje('La fecha de terminación efectiva (01/02/2026) no puede ser anterior a la fecha de inicio (05/02/2026)'),
+    ).toBe('fechaTerminacion');
+    expect(campoDeMensaje('La fecha de acta final exige la fecha de terminación efectiva')).toBe('fechaActaFinal');
+    // Nombres anteriores, por si responde un backend sin actualizar.
     expect(campoDeMensaje('La fecha de terminación pactada exige la fecha de inicio')).toBe('fechaTerminacionPactada');
     expect(campoDeMensaje('La fecha de terminación (01/02/2026) no puede ser anterior a la fecha de inicio (05/02/2026)')).toBe(
       'fechaTerminacion',

@@ -328,10 +328,16 @@ export function campoDeClave(clave: string): CampoFormulario | null {
 
 const CAMPOS_FORMULARIO = new Set<string>(Object.keys(crearFormularioContrato().controls));
 
+/**
+ * Nombre de la fecha en los mensajes del backend ("La fecha de vencimiento del plazo exige…") → control.
+ * Se conservan los nombres anteriores ("terminación pactada") por si responde un backend sin actualizar.
+ */
 const POR_FECHA: Record<string, CampoFormulario> = {
   suscripción: 'fechaSuscripcion',
   inicio: 'fechaInicio',
+  'vencimiento del plazo': 'fechaTerminacionPactada',
   'terminación pactada': 'fechaTerminacionPactada',
+  'terminación efectiva': 'fechaTerminacion',
   terminación: 'fechaTerminacion',
   'acta final': 'fechaActaFinal',
 };
@@ -357,7 +363,7 @@ const PATRONES: readonly [RegExp, CampoFormulario | 'seguimiento'][] = [
 
 export function campoDeMensaje(mensaje: string): CampoFormulario | 'seguimiento' | null {
   const m = mensaje.toLowerCase();
-  const fecha = /^la fecha de (suscripción|inicio|terminación pactada|terminación|acta final)/.exec(m);
+  const fecha = /^la fecha de (suscripción|inicio|vencimiento del plazo|terminación pactada|terminación efectiva|terminación|acta final)/.exec(m);
   if (fecha) {
     return POR_FECHA[fecha[1]];
   }
