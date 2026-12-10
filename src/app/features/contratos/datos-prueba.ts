@@ -266,7 +266,12 @@ export function clase(id: number, codigo: number, nombre: string, esOtros = fals
   };
 }
 
-export const CLASES = [clase(23, 23, 'PRESTACIÓN DE SERVICIOS'), clase(30, 30, 'OTROS', true)];
+export const CLASES = [
+  clase(23, 23, 'PRESTACIÓN DE SERVICIOS'),
+  clase(30, 30, 'OTROS', true),
+  { ...clase(101, 1, 'CONTRATO / CONVENIO INTERADMINISTRATIVO'), ambito: 'CONVENIO' as const },
+  { ...clase(102, 2, 'CONVENIO DE COOPERACIÓN (NACIONAL / INTERNACIONAL)'), ambito: 'CONVENIO' as const },
+];
 
 export const CAMPOS: CampoContrato[] = [
   { codigo: 'OBJETO', etiqueta: 'Objeto del contrato' },

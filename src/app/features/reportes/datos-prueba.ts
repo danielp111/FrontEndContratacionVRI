@@ -17,6 +17,8 @@ export function periodoSireci(p: { anio: number; mes: number }, cambios: Partial
     fechaCorte: ultimoDia(p.anio, p.mes),
     fechaGeneracion: `${ultimoDia(p.anio, p.mes)}T16:30:00`,
     contratos: 128,
+    convenios: 3,
+    formulario: null,
     advertencias: null,
     filas: null,
     ...cambios,
@@ -75,6 +77,36 @@ export function filaSireci(posicion: number, cambios: Partial<FilaSireci> = {}):
     avancePresupuestalProgramado: 100,
     avancePresupuestalReal: 50,
     observaciones: null,
+    valorTotal: null,
+    entidadNombre: null,
+    garantiaTipo: null,
+    garantiaRiesgos: null,
     ...cambios,
   };
+}
+
+/** Fila del F5.4: un convenio con la DIAN, valor total con una adición y una póliza. */
+export function filaConvenio(posicion: number, cambios: Partial<FilaSireci> = {}): FilaSireci {
+  return filaSireci(posicion, {
+    contratoId: 900 + posicion,
+    numeroContrato: `6.1-18.1/${String(posicion).padStart(3, '0')}`,
+    claseContrato: '1 CONTRATO / CONVENIO INTERADMINISTRATIVO',
+    objeto: 'Aunar esfuerzos para la investigación conjunta.',
+    contratista: persona({ tipoIdentificacion: null }),
+    contratistaNaturaleza: null,
+    recursosDeConvenio: null,
+    recursosDeConvenioTexto: null,
+    tipoAnticipo: null,
+    valorAnticipo: null,
+    entidadNit: '800197268',
+    entidadDv: '4',
+    entidadDvTexto: '5 DV 4',
+    entidadNombre: 'DIAN',
+    valorTotal: 12500000,
+    adicionesValor: 2500000,
+    tipoAdicion: '1 ADICIÓN EN VALOR (DIFERENTE A PRÓRROGAS)',
+    garantiaTipo: '1 PÓLIZA',
+    garantiaRiesgos: '2 CUMPLIMIENTO',
+    ...cambios,
+  });
 }

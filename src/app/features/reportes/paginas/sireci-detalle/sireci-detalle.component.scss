@@ -82,3 +82,18 @@
 .col-avance {
   width: 150px;
 }
+
+// Pestañas de los formularios: debajo del resumen, antes de la explicación.
+.formularios {
+  margin-top: 24px;
+  margin-bottom: 8px;
+
+  .cantidad {
+    font-variant-numeric: tabular-nums;
+    color: var(--vri-texto-secundario);
+  }
+}
+
+.col-garantia {
+  width: 220px;
+}

@@ -8,11 +8,13 @@ import { UsuarioActualService } from '@core/autenticacion/usuario-actual.service
 import { Rol } from '@core/modelos/rol';
 import { environment } from '@env/environment';
 
-import { filaSireci, periodoSireci } from '../../datos-prueba';
+import { filaConvenio, filaSireci, periodoSireci } from '../../datos-prueba';
 import { SireciDetalleComponent } from './sireci-detalle.component';
 
 describe('SireciDetalleComponent', () => {
   const url = `${environment.apiUrl}/reportes-sireci/2026/11`;
+  const F52 = `${url}?formulario=F5_2`;
+  const F54 = `${url}?formulario=F5_4`;
   let http: HttpTestingController;
   let harness: RouterTestingHarness;
 
@@ -53,7 +55,7 @@ describe('SireciDetalleComponent', () => {
 
   it('muestra el mes, el resumen y las columnas principales de cada contrato', async () => {
     await abrir();
-    http.expectOne(url).flush(periodoSireci({ anio: 2026, mes: 11 }, { contratos: 2, filas: FILAS }));
+    http.expectOne(F52).flush(periodoSireci({ anio: 2026, mes: 11 }, { contratos: 2, filas: FILAS }));
     await estable();
 
     expect(raiz().querySelector('h1')!.textContent).toContain('noviembre de 2026');
@@ -72,7 +74,7 @@ describe('SireciDetalleComponent', () => {
 
   it('busca por número, contratista o documento sin tildes', async () => {
     await abrir();
-    http.expectOne(url).flush(periodoSireci({ anio: 2026, mes: 11 }, { contratos: 2, filas: FILAS }));
+    http.expectOne(F52).flush(periodoSireci({ anio: 2026, mes: 11 }, { contratos: 2, filas: FILAS }));
     await estable();
 
     const buscar = raiz().querySelector<HTMLInputElement>('#buscar-fila')!;
@@ -94,7 +96,7 @@ describe('SireciDetalleComponent', () => {
 
   it('el vicerrector ve el número sin enlace al expediente', async () => {
     await abrir('VICERRECTOR');
-    http.expectOne(url).flush(periodoSireci({ anio: 2026, mes: 11 }, { contratos: 2, filas: FILAS }));
+    http.expectOne(F52).flush(periodoSireci({ anio: 2026, mes: 11 }, { contratos: 2, filas: FILAS }));
     await estable();
     expect(raiz().querySelector('tbody a.numero-contrato')).toBeNull();
     expect(numeros().length).toBe(2);
@@ -103,7 +105,7 @@ describe('SireciDetalleComponent', () => {
   it('un mes sin generar dice qué pasó y no ofrece reintentar', async () => {
     await abrir();
     http
-      .expectOne(url)
+      .expectOne(F52)
       .flush(
         { codigoError: 'GC-0003', mensaje: 'No hay reporte SIRECI generado para 2026-11', codigoHttp: 404 },
         { status: 404, statusText: 'Not Found' },
@@ -111,6 +113,62 @@ describe('SireciDetalleComponent', () => {
     await estable();
     expect(raiz().textContent).toContain('No hay reporte SIRECI de noviembre de 2026');
     expect(raiz().textContent).not.toContain('Intentar de nuevo');
+  });
+
+  it('las pestañas muestran cuántas filas tiene cada formulario y llevan al F5.4', async () => {
+    await abrir();
+    http.expectOne(F52).flush(periodoSireci({ anio: 2026, mes: 11 }, { contratos: 2, convenios: 1, filas: FILAS }));
+    await estable();
+
+    const pestanas = [...raiz().querySelectorAll<HTMLAnchorElement>('.formularios .nav-link')];
+    expect(pestanas.map((a) => a.textContent!.replace(/\s+/g, ' ').trim())).toEqual([
+      'F5.2 Contratos (2)',
+      'F5.4 Convenios (1)',
+    ]);
+    expect(pestanas[0].getAttribute('aria-current')).toBe('page');
+    expect(pestanas[1].getAttribute('aria-current')).toBeNull();
+
+    pestanas[1].click();
+    await estable();
+    http.expectOne(F54).flush(
+      periodoSireci({ anio: 2026, mes: 11 }, { contratos: 2, convenios: 1, formulario: 'F5_4', filas: [filaConvenio(1)] }),
+    );
+    await estable();
+
+    expect(raiz().querySelector('.formularios .nav-link.active')!.textContent).toContain('F5.4');
+    const encabezados = [...raiz().querySelectorAll('thead th')].map((th) => th.textContent!.trim());
+    expect(encabezados).toEqual(['Convenio', 'Entidad', 'Valor total', 'Veces', 'Garantía', 'Fechas', 'Avance real']);
+    const fila = raiz().querySelector('tbody tr')!;
+    expect(numeros()).toEqual(['6.1-18.1/001']);
+    expect(fila.textContent).toContain('DIAN');
+    expect(fila.textContent).toContain('NIT 800197268-4');
+    expect(fila.textContent).toContain('1 PÓLIZA');
+    expect(fila.textContent).toContain('2 CUMPLIMIENTO');
+    expect(fila.textContent).toContain('Incluye adiciones');
+    expect(raiz().querySelector('.btn-primary')!.textContent).toContain('Descargar Excel F5.4');
+  });
+
+  it('un formulario sin filas en el mes lo explica y deja descargar el Excel con «2 NO»', async () => {
+    const crearUrl = vi.fn(() => 'blob:sireci');
+    Object.assign(URL, { createObjectURL: crearUrl, revokeObjectURL: vi.fn() });
+    const nombres: string[] = [];
+    const clic = vi.spyOn(HTMLAnchorElement.prototype, 'click').mockImplementation(function (this: HTMLAnchorElement) {
+      nombres.push(this.download);
+    });
+    await abrir('ADMIN', '/reportes/sireci/2026/11?formulario=F5_4');
+    http.expectOne(F54).flush(periodoSireci({ anio: 2026, mes: 11 }, { contratos: 2, convenios: 0, formulario: 'F5_4', filas: [] }));
+    await estable();
+
+    expect(raiz().querySelector('table')).toBeNull();
+    expect(raiz().querySelector('.vri-alerta--info')!.textContent).toContain('no hay convenios para el F5.4');
+    expect(raiz().textContent).toContain('«2 NO»');
+
+    raiz().querySelector<HTMLButtonElement>('.btn-primary')!.click();
+    await estable();
+    http.expectOne(`${url}/excel?formulario=F5_4`).flush(new Blob(['xlsx']));
+    await estable();
+    expect(nombres).toEqual(['SIRECI-F5.4-2026-11.xlsx']);
+    clic.mockRestore();
   });
 
   it('una dirección con un mes inválido no consulta al backend', async () => {

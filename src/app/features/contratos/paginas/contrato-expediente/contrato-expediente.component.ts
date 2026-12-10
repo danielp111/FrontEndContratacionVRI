@@ -59,14 +59,17 @@ import {
   Modificacion,
   NOTA_NUMERO_HEREDADO,
   NaturalezaGasto,
+  OBJETO_MAXIMO_SIRECI,
   Poliza,
   RolSeguimiento,
   Seguimiento,
   claseEstado,
+  clasesDeLaSerie,
   esSerieDeConvenio,
   numeroPrincipal,
   porcentajeAnticipo,
   rolesAdmitidos,
+  seReportaEnF54,
   terminacionPactadaSugerida,
   valorInicial,
 } from '../../modelos/contrato';
@@ -381,14 +384,16 @@ export class ContratoExpedienteComponent implements OnInit, ConCambiosSinGuardar
   });
   protected readonly enTramite = computed(() => this.contrato()?.estado === 'EN_TRAMITE');
   protected readonly esConvenio = computed(() => esSerieDeConvenio(this.contrato()?.serieCodigo ?? ''));
+  /** Convenios y contratos interadministrativos: se reportan en el F5.4. */
+  protected readonly vaAlF54 = computed(() => seReportaEnF54(this.contrato()?.serieCodigo ?? ''));
+  protected readonly objetoMaximoSireci = OBJETO_MAXIMO_SIRECI;
 
   protected readonly abogados = computed(() =>
     opcionesActivas(this.listas().abogados, this.contrato()?.responsableId ?? null, (a) => nombreCompleto(a)),
   );
   protected readonly clases = computed(() => {
-    const ambito = this.esConvenio() ? 'CONVENIO' : 'CONTRATO';
     return opcionesActivas(
-      this.listas().clases.filter((c) => c.ambito === ambito),
+      clasesDeLaSerie(this.contrato()?.serieCodigo ?? '', this.listas().clases),
       this.contrato()?.claseContratoId ?? null,
       (c) => c.etiqueta,
     );

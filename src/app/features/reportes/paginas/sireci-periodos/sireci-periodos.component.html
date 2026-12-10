@@ -1,8 +1,9 @@
 <h1 class="vri-titulo-pagina"><span>Reporte</span> SIRECI</h1>
 
 <p>
-  Formulario F5.2 «Gestión contractual» de la Contraloría, por mes. Cada reporte trae los contratos suscritos y vivos
-  en el mes, tal como estaban el último día, y se descarga en Excel con las 47 columnas del formulario.
+  Formularios «Gestión contractual» de la Contraloría, por mes: el F5.2 con los contratos y el F5.4 con los convenios
+  y contratos interadministrativos. Cada reporte trae los suscritos y vivos en el mes, tal como estaban el último día,
+  y cada formulario se descarga en Excel listo para el SIRECI. Un formulario sin filas en el mes sale con «2 NO».
 </p>
 
 @if (esAdmin()) {
@@ -129,6 +130,7 @@
         <tr>
           <th scope="col">Mes</th>
           <th scope="col" class="col-numero text-end">Contratos</th>
+          <th scope="col" class="col-numero text-end">Convenios</th>
           <th scope="col" class="col-generado d-none d-md-table-cell">Generado</th>
           <th scope="col" class="col-acciones text-end">Acciones</th>
         </tr>
@@ -142,6 +144,7 @@
               <span class="detalle d-md-none">Generado: {{ formatearFechaHora(p.fechaGeneracion) }}</span>
             </td>
             <td class="text-end cifra">{{ formatearNumero(p.contratos) }}</td>
+            <td class="text-end cifra">{{ formatearNumero(p.convenios) }}</td>
             <td class="d-none d-md-table-cell">{{ formatearFechaHora(p.fechaGeneracion) }}</td>
             <td class="text-end acciones">
               <a
@@ -152,25 +155,28 @@
               >
                 <span class="material-symbols-outlined" aria-hidden="true">visibility</span>
               </a>
-              <button
-                type="button"
-                class="btn btn-terciario boton-icono"
-                [disabled]="descargando() !== null"
-                [attr.aria-label]="'Descargar el Excel de ' + textoPeriodo(p.anio, p.mes)"
-                appTooltip="Descargar Excel"
-                (click)="descargar(p)"
-              >
-                @if (descargando() === claveDe(p)) {
-                  <span class="spinner-border spinner-border-sm" aria-hidden="true"></span>
-                } @else {
-                  <span class="material-symbols-outlined" aria-hidden="true">download</span>
-                }
-              </button>
+              @for (f of formularios; track f) {
+                <button
+                  type="button"
+                  class="btn btn-terciario boton-descarga"
+                  [disabled]="descargando() !== null"
+                  [attr.aria-label]="'Descargar el Excel del ' + nombreFormulario(f) + ' de ' + textoPeriodo(p.anio, p.mes)"
+                  [appTooltip]="'Excel ' + nombreFormulario(f) + (f === 'F5_4' ? ' (convenios)' : ' (contratos)')"
+                  (click)="descargar(p, f)"
+                >
+                  @if (descargando() === claveDescarga(p, f)) {
+                    <span class="spinner-border spinner-border-sm" aria-hidden="true"></span>
+                  } @else {
+                    <span class="material-symbols-outlined" aria-hidden="true">download</span>
+                  }
+                  <span aria-hidden="true">{{ nombreFormulario(f) }}</span>
+                </button>
+              }
             </td>
           </tr>
         } @empty {
           <tr>
-            <td colspan="4" class="sin-resultados">
+            <td colspan="5" class="sin-resultados">
               Aún no se ha generado ningún reporte SIRECI.
               @if (esAdmin()) {
                 Elija el mes y use «Generar reporte».

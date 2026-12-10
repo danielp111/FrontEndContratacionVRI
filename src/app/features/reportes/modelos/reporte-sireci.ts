@@ -1,7 +1,24 @@
 /**
- * Reporte SIRECI, formulario 424 F5.2 "Gestión contractual", por periodo (año y mes). El backend
- * calcula y guarda la fila de cada contrato al generar; el Excel sale de lo guardado.
+ * Reporte SIRECI "Gestión contractual" por periodo (año y mes), con dos formularios: 424 F5.2
+ * (contratos) y 426 F5.4 (convenios y contratos interadministrativos). El ámbito de la clase del
+ * contrato decide el formulario. El backend calcula y guarda la fila de cada contrato al generar; el
+ * Excel sale de lo guardado.
  */
+
+/** `FormularioSireci` del backend. */
+export type FormularioSireci = 'F5_2' | 'F5_4';
+
+export const FORMULARIOS_SIRECI: readonly FormularioSireci[] = ['F5_2', 'F5_4'];
+
+/** "F5.2" / "F5.4", como en los nombres de archivo y en el SIRECI. */
+export function nombreFormulario(formulario: FormularioSireci): string {
+  return formulario === 'F5_4' ? 'F5.4' : 'F5.2';
+}
+
+/** Lee el formulario de la URL (`?formulario=F5_4`); cualquier otro valor es el F5.2. */
+export function aFormularioSireci(valor: string | null | undefined): FormularioSireci {
+  return valor === 'F5_4' ? 'F5_4' : 'F5_2';
+}
 
 /** `PeriodoSireciDTORespuesta`. */
 export interface PeriodoSireci {
@@ -11,7 +28,12 @@ export interface PeriodoSireci {
   fechaCorte: string;
   /** AAAA-MM-DDTHH:mm:ss. */
   fechaGeneracion: string;
+  /** Filas del F5.2. */
   contratos: number;
+  /** Filas del F5.4 (convenios y contratos interadministrativos). */
+  convenios: number;
+  /** Solo al consultar: el formulario de las `filas`. */
+  formulario: FormularioSireci | null;
   /** Solo al generar: avisos que no impidieron generar. */
   advertencias: string[] | null;
   /** Solo al consultar el periodo. */
@@ -31,7 +53,10 @@ export interface IdentificacionSireci {
   nombre: string | null;
 }
 
-/** `FilaSireciDTORespuesta`: una fila del F5.2 (columnas A a AU) tal como quedó en el periodo. */
+/**
+ * `FilaSireciDTORespuesta`: una fila del F5.2 o del F5.4 tal como quedó en el periodo. Los dos
+ * formularios comparten la fila; las columnas propias del F5.4 van al final y son nulas en el F5.2.
+ */
 export interface FilaSireci {
   contratoId: number;
   posicion: number;
@@ -73,6 +98,14 @@ export interface FilaSireci {
   avancePresupuestalProgramado: number | null;
   avancePresupuestalReal: number | null;
   observaciones: string | null;
+  /** F5.4: valor inicial + adiciones en valor. */
+  valorTotal: number | null;
+  /** F5.4: la entidad con la que se suscribe el convenio (el contratista); su NIT va en `entidadNit`. */
+  entidadNombre: string | null;
+  /** F5.4: "1 PÓLIZA", o "6 NO CONSTITUYÓ GARANTÍAS" sin pólizas. */
+  garantiaTipo: string | null;
+  /** F5.4: "2 CUMPLIMIENTO", o "99999998 NO SE DILIGENCIA…". */
+  garantiaRiesgos: string | null;
 }
 
 export const MESES = [
@@ -106,9 +139,9 @@ export function clavePeriodo(anio: number, mes: number): number {
   return anio * 12 + (mes - 1);
 }
 
-/** "SIRECI-F5.2-2026-11.xlsx", el mismo nombre que da el backend. */
-export function nombreExcel(anio: number, mes: number): string {
-  return `SIRECI-F5.2-${anio}-${String(mes).padStart(2, '0')}.xlsx`;
+/** "SIRECI-F5.2-2026-11.xlsx" o "SIRECI-F5.4-2026-11.xlsx", el mismo nombre que da el backend. */
+export function nombreExcel(anio: number, mes: number, formulario: FormularioSireci = 'F5_2'): string {
+  return `SIRECI-${nombreFormulario(formulario)}-${anio}-${String(mes).padStart(2, '0')}.xlsx`;
 }
 
 /** Identificación del contratista, interventor o supervisor en una línea: "CC 1061… (DV 3)". */

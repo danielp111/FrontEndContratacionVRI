@@ -89,7 +89,16 @@
 }
 
 .col-acciones {
-  width: 112px;
+  width: 236px;
+}
+
+// Descargar el Excel de cada formulario: ícono y "F5.2" / "F5.4".
+.boton-descarga {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding-inline: 8px;
+  font-variant-numeric: tabular-nums;
 }
 
 // En el celular el mes necesita el espacio: cifras y acciones, lo justo.
@@ -99,7 +108,7 @@
   }
 
   .col-acciones {
-    width: 92px;
+    width: 188px;
   }
 
   .acciones .boton-icono {
