@@ -115,7 +115,7 @@ describe('SireciPeriodosComponent', () => {
       periodoSireci(ACTUAL, {
         contratos: 3,
         convenios: 1,
-        advertencias: ['El contrato 6.1-17.13/001 no tiene fecha de terminación pactada: se reportó la sugerida'],
+        advertencias: ['El contrato 6.1-17.13/001 no tiene fecha de vencimiento del plazo: se reportó la sugerida'],
       }),
     );
     await estable();
@@ -125,7 +125,7 @@ describe('SireciPeriodosComponent', () => {
     expect(notificacion()?.texto).toBe(`${tituloPeriodo(ACTUAL.anio, ACTUAL.mes)}: 3 contratos (F5.2) y 1 convenio (F5.4).`);
     const aviso = elemento.querySelector('.vri-alerta--advertencia')!;
     expect(aviso.textContent).toContain('1 aviso');
-    expect(aviso.textContent).toContain('no tiene fecha de terminación pactada');
+    expect(aviso.textContent).toContain('no tiene fecha de vencimiento del plazo');
     expect(aviso.querySelector('a')!.getAttribute('href')).toBe(`/${ACTUAL.anio}/${ACTUAL.mes}`);
     expect(elemento.querySelectorAll('tbody tr').length).toBe(2);
   });
