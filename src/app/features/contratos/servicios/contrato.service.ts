@@ -43,7 +43,7 @@ export class ContratoService {
         params = params.set(clave, valor);
       }
     }
-    for (const clave of ['anio', 'estado', 'tipoContratoId', 'claseContratoId', 'responsableId'] as const) {
+    for (const clave of ['anio', 'estado', 'tipoContratoId', 'claseContratoId', 'responsableId', 'conObservaciones'] as const) {
       const valor = filtro[clave];
       if (valor !== undefined && valor !== null) {
         params = params.set(clave, valor);

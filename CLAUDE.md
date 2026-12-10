@@ -548,6 +548,13 @@ Paquete raíz `co.edu.unicauca.contratacionvri`. Dominios actuales: `abogado`, `
 - Llaves asignadas a mano (`proyecto`, `consecutivo`): la entidad implementa `Persistable` para que crear haga INSERT y no merge (un merge sobrescribiría el registro existente).
 - Lo que dependa de bloqueos o concurrencia se prueba también contra MySQL real: H2 no reproduce los bloqueos de InnoDB. Se puede correr una prueba apuntando a una base temporal con `-Dspring.datasource.url=jdbc:mysql://…/contratacion_vri_prueba` (y usuario/clave/driver de MySQL).
 
+## Inicio
+
+Pantalla `/inicio` (`features/inicio`). Todos los roles ven el propósito del sistema y los estados del contrato. Solo el ADMIN ve además «Observaciones por resolver»: una tarjeta por tipo de contrato (`GET /api/contratos/observaciones-pendientes/por-tipo`) con el botón «Ver contratos».
+- «Ver contratos» abre `ModalContratosPendientesComponent`: los contratos de ese tipo con observaciones pendientes y cuántas tiene cada uno (`GET /api/contratos?tipoContratoId=&conObservaciones=true`, 10 o 20 por página). Para un tipo, el total de contratos coincide con el de la tarjeta, y la suma de pendientes, con su cifra.
+- Es una **excepción** a la guía de diseño (modales solo para acciones irreversibles): es una consulta corta de solo lectura, sin salir del inicio.
+- El número enlaza al expediente con un `href` normal (no `routerLink`, que navegaría en el mismo clic): el modal se cierra y luego navega; con Ctrl o el botón central se abre en otra pestaña. Al cerrarlo, el foco vuelve al botón.
+
 ## Estadísticas
 
 Pantalla `/estadisticas` (`features/estadisticas`, ítem «Estadísticas» del menú para los tres roles, sin guardia de rol): consume `GET /api/estadisticas/contratos/…` del backend (rama `feature-estadisticas`). No cuentan los anulados.

@@ -1,72 +1,69 @@
-@if (!esAdmin()) {
-  <h1 class="vri-titulo-pagina"><span>Inicio</span></h1>
-  <p>Aquí verá el resumen de sus contratos y las tareas pendientes.</p>
-} @else {
-  <!-- Sin título visible: el H1 queda para los lectores de pantalla y la página abre con el propósito. -->
-  <h1 class="visually-hidden">Inicio</h1>
+<!-- Sin título visible: el H1 queda para los lectores de pantalla y la página abre con el propósito. -->
+<h1 class="visually-hidden">Inicio</h1>
 
-  <!-- Propósito del sistema, contado desde lo que gana la Vicerrectoría -->
-  <section class="card proposito" aria-label="Propósito del sistema">
-    <div class="card-body">
-      <p class="proposito__lema">
-        Cada contrato de la Vicerrectoría de Investigaciones, en un solo lugar y al día: desde que se pide el número hasta
-        su liquidación.
-      </p>
-      <ul class="ventajas">
-        <li class="ventaja">
-          <span class="material-symbols-outlined ventaja__icono" aria-hidden="true">verified</span>
-          <h2 class="ventaja__titulo">Información confiable</h2>
-          <p class="ventaja__texto">
-            Cada dato se registra una sola vez y el sistema revisa que el contrato esté completo antes de avanzar. Las observaciones quedan junto al dato que hay que corregir.
-          </p>
-        </li>
-        <li class="ventaja">
-          <span class="material-symbols-outlined ventaja__icono" aria-hidden="true">monitoring</span>
-          <h2 class="ventaja__titulo">Recursos bajo control</h2>
-          <p class="ventaja__texto">
-            Pagos, saldo y avance de cada contrato siempre a la vista, sin hacer cuentas a mano. Cada abogado lleva sus contratos y el administrador los ve todos juntos.
-          </p>
-        </li>
-        <li class="ventaja">
-          <span class="material-symbols-outlined ventaja__icono" aria-hidden="true">event_available</span>
-          <h2 class="ventaja__titulo">Cumplimiento a tiempo</h2>
-          <p class="ventaja__texto">
-            El reporte mensual para la Contraloría sale listo con los datos ya registrados en el sistema, sin volver a digitarlos, con menos riesgo de errores y de sanciones.
-          </p>
-        </li>
-      </ul>
-    </div>
-  </section>
-
-  <!-- Estados del contrato -->
-  <section class="bloque" aria-labelledby="titulo-estados">
-    <h2 class="titulo-seccion" id="titulo-estados">
-      <span class="material-symbols-outlined" aria-hidden="true">conversion_path</span>Estados de un contrato
-    </h2>
-    <p class="bloque__ayuda">
-      El estado no se elige: el sistema lo calcula con las fechas del contrato. Anular es la única acción explícita.
+<!-- Propósito del sistema y estados del contrato: para todos los roles. -->
+<section class="card proposito" aria-label="Propósito del sistema">
+  <div class="card-body">
+    <p class="proposito__lema">
+      Cada contrato de la Vicerrectoría de Investigaciones, en un solo lugar y al día: desde que se pide el número hasta
+      su liquidación.
     </p>
-    <ol class="row g-3 tarjetas">
-      @for (e of estados; track e.estado) {
-        <li class="col-md-6 col-xl-4">
-          <article class="card estado h-100" [attr.aria-labelledby]="'estado-' + e.estado">
-            <div class="card-body">
-              <div class="estado__encabezado">
-                <span class="material-symbols-outlined estado__icono" aria-hidden="true">{{ e.icono }}</span>
-                <h3 class="estado__titulo" [id]="'estado-' + e.estado">
-                  <span [class]="'vri-estado ' + claseEstado(e.estado)">{{ etiquetasEstado[e.estado] }}</span>
-                </h3>
-              </div>
-              <p class="estado__descripcion">{{ e.descripcion }}</p>
-              <p class="estado__paso">{{ e.paso }}</p>
-            </div>
-          </article>
-        </li>
-      }
-    </ol>
-  </section>
+    <ul class="ventajas">
+      <li class="ventaja">
+        <span class="material-symbols-outlined ventaja__icono" aria-hidden="true">verified</span>
+        <h2 class="ventaja__titulo">Información confiable</h2>
+        <p class="ventaja__texto">
+          Cada dato se registra una sola vez y el sistema revisa que el contrato esté completo antes de avanzar. Las observaciones quedan junto al dato que hay que corregir.
+        </p>
+      </li>
+      <li class="ventaja">
+        <span class="material-symbols-outlined ventaja__icono" aria-hidden="true">monitoring</span>
+        <h2 class="ventaja__titulo">Recursos bajo control</h2>
+        <p class="ventaja__texto">
+          Pagos, saldo y avance de cada contrato siempre a la vista, sin hacer cuentas a mano. Cada abogado lleva sus contratos y el administrador los ve todos juntos.
+        </p>
+      </li>
+      <li class="ventaja">
+        <span class="material-symbols-outlined ventaja__icono" aria-hidden="true">event_available</span>
+        <h2 class="ventaja__titulo">Cumplimiento a tiempo</h2>
+        <p class="ventaja__texto">
+          El reporte mensual para la Contraloría sale listo con los datos ya registrados en el sistema, sin volver a digitarlos, con menos riesgo de errores y de sanciones.
+        </p>
+      </li>
+    </ul>
+  </div>
+</section>
 
-  <!-- Observaciones pendientes por tipo de contrato -->
+<!-- Estados del contrato -->
+<section class="bloque" aria-labelledby="titulo-estados">
+  <h2 class="titulo-seccion" id="titulo-estados">
+    <span class="material-symbols-outlined" aria-hidden="true">conversion_path</span>Estados de un contrato
+  </h2>
+  <p class="bloque__ayuda">
+    El estado no se elige: el sistema lo calcula con las fechas del contrato. Anular es la única acción explícita.
+  </p>
+  <ol class="row g-3 tarjetas">
+    @for (e of estados; track e.estado) {
+      <li class="col-md-6 col-xl-4">
+        <article class="card estado h-100" [attr.aria-labelledby]="'estado-' + e.estado">
+          <div class="card-body">
+            <div class="estado__encabezado">
+              <span class="material-symbols-outlined estado__icono" aria-hidden="true">{{ e.icono }}</span>
+              <h3 class="estado__titulo" [id]="'estado-' + e.estado">
+                <span [class]="'vri-estado ' + claseEstado(e.estado)">{{ etiquetasEstado[e.estado] }}</span>
+              </h3>
+            </div>
+            <p class="estado__descripcion">{{ e.descripcion }}</p>
+            <p class="estado__paso">{{ e.paso }}</p>
+          </div>
+        </article>
+      </li>
+    }
+  </ol>
+</section>
+
+@if (esAdmin()) {
+  <!-- Observaciones pendientes por tipo de contrato: solo el administrador. -->
   <section class="bloque" aria-labelledby="titulo-observaciones">
     <div class="bloque__encabezado">
       <h2 class="titulo-seccion" id="titulo-observaciones">
@@ -108,6 +105,14 @@
                 <p class="pendiente__detalle">
                   Serie {{ p.serieCodigo }} · en {{ p.contratos }} {{ p.contratos === 1 ? 'contrato' : 'contratos' }}
                 </p>
+                <button
+                  type="button"
+                  class="btn btn-terciario btn-sm px-0 pendiente__ver"
+                  [attr.aria-label]="textoVerContratos(p)"
+                  (click)="modalPendientes()?.abrir(p)"
+                >
+                  Ver contratos
+                </button>
               </div>
             </article>
           </li>
@@ -125,4 +130,6 @@
       </ul>
     }
   </section>
+
+  <app-modal-contratos-pendientes />
 }

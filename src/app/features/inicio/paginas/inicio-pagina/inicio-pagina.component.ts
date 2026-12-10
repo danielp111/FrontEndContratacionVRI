@@ -1,4 +1,4 @@
-import { Component, computed, effect, inject, signal, untracked } from '@angular/core';
+import { Component, computed, effect, inject, signal, untracked, viewChild } from '@angular/core';
 import { RouterLink } from '@angular/router';
 
 import { UsuarioActualService } from '@core/autenticacion/usuario-actual.service';
@@ -11,6 +11,8 @@ import {
 import { PendientesPorTipo } from '@features/contratos/modelos/observacion';
 import { ObservacionService } from '@features/contratos/servicios/observacion.service';
 import { formatearNumero } from '@shared/utilidades/formato';
+
+import { ModalContratosPendientesComponent } from '../../componentes/modal-contratos-pendientes/modal-contratos-pendientes.component';
 
 /** Qué significa cada estado y qué lo hace avanzar (ver "Ciclo de vida del contrato" en CLAUDE.md). */
 export interface DescripcionEstado {
@@ -73,12 +75,12 @@ export const DESCRIPCION_ESTADOS: readonly DescripcionEstado[] = [
 ];
 
 /**
- * Inicio. El administrador ve el propósito del sistema, los estados del contrato y las observaciones
- * pendientes por tipo de contrato; los demás roles, por ahora, el texto de bienvenida.
+ * Inicio. Todos los roles ven el propósito del sistema y los estados del contrato; el administrador
+ * ve además las observaciones pendientes por tipo de contrato y, con «Ver contratos», cuáles las tienen.
  */
 @Component({
   selector: 'app-inicio-pagina',
-  imports: [RouterLink],
+  imports: [ModalContratosPendientesComponent, RouterLink],
   templateUrl: './inicio-pagina.component.html',
   styleUrl: './inicio-pagina.component.scss',
 })
@@ -95,6 +97,9 @@ export class InicioPaginaComponent {
   protected readonly cargando = signal(false);
   protected readonly errorCarga = signal<ErrorRespuesta | null>(null);
 
+  /** Modal con los contratos de una tarjeta; solo existe para el administrador. */
+  protected readonly modalPendientes = viewChild(ModalContratosPendientesComponent);
+
   protected readonly totalPendientes = computed(() =>
     this.pendientes().reduce((suma, p) => suma + p.pendientes, 0),
   );
@@ -106,6 +111,12 @@ export class InicioPaginaComponent {
         untracked(() => this.cargar());
       }
     });
+  }
+
+  /** "Ver los 4 contratos de Prestación de servicios con observaciones pendientes". */
+  protected textoVerContratos(p: PendientesPorTipo): string {
+    const contratos = p.contratos === 1 ? 'el contrato' : `los ${formatearNumero(p.contratos)} contratos`;
+    return `Ver ${contratos} de ${p.tipoContratoNombre} con observaciones pendientes`;
   }
 
   protected cargar(): void {
